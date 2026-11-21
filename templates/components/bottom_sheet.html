@@ -1,0 +1,72 @@
+{# Mobile Bottom Sheet Component #}
+{# Props: id, title, subtitle #}
+<div
+  x-data="{ open: false, startY: 0, currentY: 0 }"
+  x-show="open"
+  @keydown.escape.window="open = false"
+  :data-dialog-open="open ? 'true' : 'false'"
+  class="relative z-50"
+  style="display: none;"
+  id="{{ id|default:'bottom-sheet' }}"
+>
+  <!-- Backdrop -->
+  <div
+    x-show="open"
+    x-transition:enter="transition-motion"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition-fast"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="fixed inset-0 bg-ink/50 backdrop-blur-sm"
+    @click="open = false"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Sheet Container -->
+  <div class="fixed inset-x-0 bottom-0 z-10 max-h-[90vh] flex flex-col justify-end pointer-events-none">
+    <div
+      x-show="open"
+      x-transition:enter="transition-motion"
+      x-transition:enter-start="translate-y-full"
+      x-transition:enter-end="translate-y-0"
+      x-transition:leave="transition-fast"
+      x-transition:leave-start="translate-y-0"
+      x-transition:leave-end="translate-y-full"
+      @click.stop
+      class="pointer-events-auto w-full max-w-2xl mx-auto rounded-t-2xl border-t border-line bg-surface p-6 shadow-warm-lg flex flex-col max-h-[85vh] overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <!-- Drag handle indicator for mobile gesture -->
+      <div class="w-12 h-1.5 bg-line rounded-full mx-auto mb-4 cursor-grab select-none"></div>
+
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-4 pb-3 border-b border-line">
+        <div>
+          <h2 class="font-display text-lg font-bold text-ink">{{ title }}</h2>
+          {% if subtitle %}
+            <p class="text-xs text-ink-muted mt-0.5">{{ subtitle }}</p>
+          {% endif %}
+        </div>
+        <button
+          type="button"
+          @click="open = false"
+          class="touch-target p-1 text-ink-muted hover:text-ink rounded-sm"
+          aria-label="Close sheet"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable content area -->
+      <div class="flex-1 overflow-y-auto py-4 space-y-4">
+        {% block sheet_content %}
+          {{ content }}
+        {% endblock %}
+      </div>
+    </div>
+  </div>
+</div>

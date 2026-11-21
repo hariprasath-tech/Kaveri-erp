@@ -1,0 +1,39 @@
+{# Floating-label Input Component #}
+{# Props: id, name, label, type, value, placeholder, required, error, help_text, disabled #}
+{% with input_name=name|default:"input_field" input_id=id|default:"input_field" %}
+<div class="relative w-full {{ wrapper_class }}" x-data="{ focused: false, hasVal: Boolean('{{ value|default:'' }}') }">
+  <div class="relative rounded-md border {% if error %}border-danger{% else %}border-line focus-within:border-brand focus-within:ring-1 focus-within:ring-brand{% endif %} bg-surface transition-motion">
+    <input
+      type="{{ type|default:'text' }}"
+      name="{{ input_name }}"
+      id="{{ input_id }}"
+      value="{{ value|default:'' }}"
+      placeholder=" "
+      {% if required %}required aria-required="true"{% endif %}
+      {% if disabled %}disabled aria-disabled="true"{% endif %}
+      {% if error %}aria-invalid="true" aria-describedby="{{ input_id }}-error"{% endif %}
+      @focus="focused = true"
+      @blur="focused = false; hasVal = $el.value.length > 0"
+      @input="hasVal = $el.value.length > 0"
+      class="peer block w-full appearance-none bg-transparent px-3.5 pt-4 pb-2 text-sm text-ink placeholder-transparent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+      {{ extra_attrs|safe }}
+    />
+    <label
+      for="{{ input_id }}"
+      class="pointer-events-none absolute left-3.5 top-3 z-10 origin-[0] -translate-y-2.5 scale-75 transform text-xs font-medium text-ink-muted duration-150 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-2.5 peer-focus:scale-75 {% if error %}text-danger{% else %}peer-focus:text-brand{% endif %}"
+    >
+      {{ label }}{% if required %}<span class="text-danger ml-0.5">*</span>{% endif %}
+    </label>
+  </div>
+  {% if error %}
+    <p id="{{ input_id }}-error" class="mt-1 text-xs text-danger anim-shake flex items-center gap-1" role="alert">
+      <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+      <span>{{ error }}</span>
+    </p>
+  {% elif help_text %}
+    <p class="mt-1 text-xs text-ink-muted">{{ help_text }}</p>
+  {% endif %}
+</div>
+{% endwith %}

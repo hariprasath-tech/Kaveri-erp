@@ -1,0 +1,16 @@
+{# Currency Display Component (Indian Numbering Format) #}
+{# Formats decimals as ₹12,34,567.00 #}
+{# Props: amount (string or number), prefix (default ₹), size (sm|md|lg|xl) #}
+{% with s=size|default:"md" %}
+<span class="inline-flex items-baseline font-mono tabular-nums font-semibold tracking-tight text-ink
+  {% if s == 'sm' %} text-xs
+  {% elif s == 'lg' %} text-lg
+  {% elif s == 'xl' %} text-2xl font-bold
+  {% else %} text-sm {% endif %}
+  {{ extra_class }}"
+  data-currency="{{ amount }}"
+>
+  <span class="text-ink-muted mr-0.5 font-sans font-normal">{{ prefix|default:'₹' }}</span>
+  <span>{{ amount }}</span>
+</span>
+{% endwith %}

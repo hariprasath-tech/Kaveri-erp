@@ -1,0 +1,20 @@
+{# Stock Status Badge Component #}
+{# Props: status (in_stock|low_stock|shortage|critical), qty, unit, reorder_level #}
+{% with s=status|default:"in_stock" %}
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border text-xs font-semibold
+  {% if s == 'in_stock' %} bg-leaf/10 text-leaf border-leaf/30
+  {% elif s == 'low_stock' %} bg-warn/10 text-warn border-warn/30
+  {% elif s == 'shortage' or s == 'critical' %} bg-danger/10 text-danger border-danger/30
+  {% else %} bg-surface-2 text-ink-muted border-line {% endif %}
+  {{ extra_class }}"
+>
+  <span class="w-2 h-2 rounded-full {% if s == 'in_stock' %}bg-leaf{% elif s == 'low_stock' %}bg-warn animate-pulse{% elif s == 'shortage' %}bg-danger animate-ping{% else %}bg-ink-muted{% endif %}"></span>
+  <span class="font-mono tabular-nums">{{ qty }} {{ unit|default:'' }}</span>
+  <span class="text-[10px] uppercase font-bold tracking-wider opacity-85">
+    {% if s == 'in_stock' %}In Stock
+    {% elif s == 'low_stock' %}Low Stock (Reorder: {{ reorder_level }})
+    {% elif s == 'shortage' %}Shortage
+    {% else %}{{ s }}{% endif %}
+  </span>
+</div>
+{% endwith %}

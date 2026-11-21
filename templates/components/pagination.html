@@ -1,0 +1,37 @@
+{# Pagination Component #}
+{# Props: current_page, total_pages, has_previous, has_next, count #}
+<nav class="flex items-center justify-between border-t border-line px-4 py-3 sm:px-6" aria-label="Pagination">
+  <div class="hidden sm:block">
+    <p class="text-xs text-ink-muted">
+      Showing page <span class="font-semibold text-ink font-mono">{{ current_page|default:1 }}</span> of <span class="font-semibold text-ink font-mono">{{ total_pages|default:1 }}</span>
+      {% if count %}(<span class="font-semibold text-ink font-mono">{{ count }}</span> total items){% endif %}
+    </p>
+  </div>
+  <div class="flex flex-1 justify-between sm:justify-end gap-2">
+    <button
+      type="button"
+      {% if not has_previous %}disabled aria-disabled="true"{% endif %}
+      class="touch-target px-3 py-1.5 text-xs font-semibold rounded-md border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      aria-label="Previous page"
+    >
+      &larr; Previous
+    </button>
+    <div class="flex items-center gap-1">
+      <span class="px-3 py-1 text-xs font-mono font-bold bg-brand text-white rounded-md">
+        {{ current_page|default:1 }}
+      </span>
+      {% if total_pages and total_pages > 1 %}
+        <span class="text-xs text-ink-muted px-1">...</span>
+        <span class="px-2 py-1 text-xs font-mono text-ink-muted">{{ total_pages }}</span>
+      {% endif %}
+    </div>
+    <button
+      type="button"
+      {% if not has_next %}disabled aria-disabled="true"{% endif %}
+      class="touch-target px-3 py-1.5 text-xs font-semibold rounded-md border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      aria-label="Next page"
+    >
+      Next &rarr;
+    </button>
+  </div>
+</nav>

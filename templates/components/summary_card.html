@@ -1,0 +1,27 @@
+{# Summary Card Component #}
+{# Props: title, subtitle, badge_label, badge_variant #}
+<div class="rounded-lg border border-line bg-surface p-6 shadow-warm {{ extra_class }}">
+  <div class="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-line/60">
+    <div>
+      <h3 class="font-display text-base font-bold text-ink">{{ title }}</h3>
+      {% if subtitle %}
+        <p class="text-xs text-ink-muted mt-0.5">{{ subtitle }}</p>
+      {% endif %}
+    </div>
+    {% if badge_label %}
+      <span class="chip-packet border-{{ badge_variant|default:'brand' }} text-{{ badge_variant|default:'brand' }}">
+        {{ badge_label }}
+      </span>
+    {% endif %}
+  </div>
+  <div class="space-y-3">
+    {% block card_content %}
+      {{ content }}
+    {% endblock %}
+  </div>
+  {% if footer %}
+    <div class="mt-4 pt-3 border-t border-line/60 text-xs text-ink-muted flex items-center justify-between">
+      {{ footer|safe }}
+    </div>
+  {% endif %}
+</div>

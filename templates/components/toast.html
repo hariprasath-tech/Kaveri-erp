@@ -1,0 +1,75 @@
+{# Toast Notification Component #}
+{# Props: message, title, variant (success|warning|danger|info), duration (ms) #}
+{% with v=variant|default:"success" d=duration|default:4000 %}
+<div
+  x-data="{ show: true, progress: 100 }"
+  x-show="show"
+  x-init="
+    const startTime = Date.now();
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      progress = Math.max(0, 100 - (elapsed / {{ d }}) * 100);
+      if (progress === 0) {
+        clearInterval(interval);
+        show = false;
+      }
+    }, 50);
+  "
+  x-transition:enter="transition-motion"
+  x-transition:enter-start="opacity-0 translate-y-3 sm:translate-y-0 sm:translate-x-4"
+  x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+  x-transition:leave="transition-fast"
+  x-transition:leave-start="opacity-100"
+  x-transition:leave-end="opacity-0 scale-95"
+  class="pointer-events-auto relative w-full max-w-sm rounded-lg border border-line bg-surface p-4 shadow-warm-lg overflow-hidden flex items-start gap-3 select-none"
+  role="{% if v == 'danger' %}alert{% else %}status{% endif %}"
+  aria-live="polite"
+>
+  <!-- Icon Indicator -->
+  <div class="flex-shrink-0 mt-0.5">
+    {% if v == 'success' %}
+      <div class="w-6 h-6 rounded-full bg-leaf/15 text-leaf flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+    {% elif v == 'warning' %}
+      <div class="w-6 h-6 rounded-full bg-warn/15 text-warn flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+    {% elif v == 'danger' %}
+      <div class="w-6 h-6 rounded-full bg-danger/15 text-danger flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </div>
+    {% else %}
+      <div class="w-6 h-6 rounded-full bg-brand/15 text-brand flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="flex-1">
+    {% if title %}
+      <p class="text-sm font-semibold text-ink leading-tight mb-0.5">{{ title }}</p>
+    {% endif %}
+    <p class="text-xs text-ink-muted leading-relaxed">{{ message }}</p>
+  </div>
+
+  <button
+    type="button"
+    @click="show = false"
+    class="text-ink-muted hover:text-ink p-1 rounded transition-colors"
+    aria-label="Dismiss toast"
+  >
+    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+    </svg>
+  </button>
+
+  <!-- Auto-dismiss countdown bar at bottom -->
+  <div class="absolute bottom-0 inset-x-0 h-0.5 bg-line">
+    <div
+      class="h-full {% if v == 'success' %}bg-leaf{% elif v == 'warning' %}bg-warn{% elif v == 'danger' %}bg-danger{% else %}bg-brand{% endif %} transition-all linear"
+      :style="'width: ' + progress + '%;'"
+    ></div>
+  </div>
+</div>
+{% endwith %}

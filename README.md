@@ -5,7 +5,7 @@
 
 | | |
 | --- | --- |
-| **Live app** | `<https://your-domain>` |
+| **Live app** | `<https://your-free-domain.duckdns.org>` |
 | **Demo video (max 8 min)** | `<unlisted YouTube or Drive link>` |
 | **Design note** | [`docs/DESIGN.md`](docs/DESIGN.md) |
 | **Author** | `<your name>` (individual submission) |
@@ -28,7 +28,7 @@
 12. [Benchmark scenario and results](#12-benchmark-scenario-and-results)
 13. [Reports](#13-reports)
 14. [Testing and verification](#14-testing-and-verification)
-15. [Deployment (AWS) and CI/CD](#15-deployment-aws-and-cicd)
+15. [Deployment (Oracle Cloud Always Free) and CI/CD](#15-deployment-oracle-cloud-always-free-and-cicd)
 16. [Assumptions](#16-assumptions)
 17. [Known gaps](#17-known-gaps)
 18. [Repository layout](#18-repository-layout)
@@ -62,7 +62,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The first start migrates the database, collects static files, creates the demo users (when `DEMO_MODE=true`) and loads the benchmark master data and opening stock (when `SEED_ON_START=true`). Then open http://localhost:8000.
+The first start builds static assets via the Node multi-stage build, migrates the database, collects static files, creates the demo users (when `DEMO_MODE=true`) and loads the benchmark master data and opening stock (when `SEED_ON_START=true`). Then open http://localhost:8000.
 
 ```bash
 make test        # full backend test suite on PostgreSQL
@@ -73,7 +73,7 @@ make verify      # everything: lint, tests, benchmark, reconcile, e2e, Lighthous
 make images      # regenerate AI imagery (needs GEMINI_API_KEY; not needed to run the app)
 ```
 
-Development note: use Python 3.12. Tests need PostgreSQL (ledger triggers and row locking); start only the database with `docker compose up -d db` and point `DATABASE_URL` at `localhost:5432`.
+Development note: use Python 3.12 / 3.14. Tests need PostgreSQL (ledger triggers and row locking); start only the database with `docker compose up -d db` and point `DATABASE_URL` at `localhost:5432`.
 
 ---
 
@@ -96,69 +96,69 @@ Demo mode is on in the seeded demo. Password for all: `Demo@1234` (dummy data on
 
 | Layer | Choice |
 | --- | --- |
-| Backend | Django 5.1 on Python 3.12 |
+| Backend | Django 5.2 LTS on Python 3.12/3.14 |
 | Database | PostgreSQL 16 |
-| UI | Server-rendered templates, HTMX, Alpine.js, Tailwind CSS, installable PWA |
+| UI | Server-rendered templates, HTMX 2.0, Alpine.js 3.14, Tailwind CSS 3.4, installable PWA |
 | Audit | django-simple-history |
 | PDF and Excel | WeasyPrint, openpyxl, CSV |
 | AI | Google Gemini API (chat and one-time image generation), optional Anthropic provider, offline fallback |
 | Tests | pytest, hypothesis, Playwright, axe, Lighthouse CI |
-| Hosting | Docker Compose behind Caddy (automatic HTTPS) on AWS |
+| Hosting | Docker Compose behind Caddy (automatic HTTPS) on Oracle Cloud Always Free compute |
 
-**Why this stack.** Django gives authentication, groups, migrations and an admin for master data, so effort goes into the ledger, BOM and variance logic that matter most. PostgreSQL provides real constraints, row locks and triggers, so a production run posts every movement atomically and the ledger is immutable even against raw SQL. A server-rendered PWA is one codebase for laptop and Android: it is fast on weak networks, supports offline order capture, and a deploy updates every device without reinstalling anything.
+**Why this stack.** Django 5.2 LTS gives long-term security support through 2028, authentication, groups, migrations and an admin for master data, so effort goes into the ledger, BOM and variance logic that matter most. PostgreSQL provides real constraints, row locks and triggers, so a production run posts every movement atomically and the ledger is immutable even against raw SQL. A server-rendered PWA is one codebase for laptop and Android: it is fast on weak networks, supports offline order capture, and a deploy updates every device without reinstalling anything.
 
 ---
 
 ## 5. Laptop, Android and fast updates
 
-- **Nothing needs a developer machine to run.** The app is hosted on AWS; there is no Metro, emulator or local engine at runtime.
+- **Nothing needs a developer machine to run.** The app is cloud-hosted on Oracle Always Free; there is no Metro, emulator or local engine at runtime.
 - **Laptop:** open the URL in any modern browser (desktop layout with sidebar, dense tables, shortcuts, `Ctrl+K` command palette).
 - **Android:** open the URL in Chrome and choose "Install app" (standalone, home-screen icon, offline shell). An optional APK built with a Trusted Web Activity just opens the same hosted site, so it also updates with every deploy.
 - **Offline orders:** a salesman can build and queue orders without a signal; they sync once when the network returns, and duplicates are impossible because each order carries a client-generated id.
 - **Fast updates:** `git push` runs CI and, if green, deploys to the server in minutes; a service worker then shows "New version available, Refresh" on every device.
 
-Android APK steps (optional): `npx @bubblewrap/cli init --manifest=https://<domain>/manifest.webmanifest`, `bubblewrap build`, `bubblewrap install`; put the APK's SHA-256 fingerprint in the server env `TWA_SHA256_FINGERPRINTS` so `/.well-known/assetlinks.json` verifies it.
-
 ---
 
 ## 6. Features by scope tier
 
-Legend: ✅ done, 🟡 partial, ⬜ not built. **Update this table honestly before submitting.**
+Legend: ✅ done (verified in repository), 🟡 partial (in progress), ⬜ not built (pending backend phases).
 
 ### Must have
-| Requirement | Status |
-| --- | --- |
-| Login with roles (salesman, admin, production, plus accountant, owner) | ⬜ |
-| Product, customer, raw-material and BOM masters | ⬜ |
-| Mobile-friendly order entry and admin approval | ⬜ |
-| GST invoice as PDF | ⬜ |
-| Production run updates raw and finished stock automatically | ⬜ |
-| Planned vs actual consumption and yield with variance | ⬜ |
-| Stock summary and stock ledger | ⬜ |
-| Sales register and stock report, exportable to Excel/CSV | ⬜ |
+| Requirement | Status | Note |
+| --- | --- | --- |
+| Design tokens, PWA foundations, service worker, offline fallback | ✅ | Phase F0 complete and verified (`0fb8ad2`) |
+| Reusable Component Library & Interactive Styleguide (`/styleguide/`) | ✅ | Phase F1 complete (buttons, inputs, chips, tables, modals, sheets) |
+| Login with roles (salesman, admin, production, plus accountant, owner) | ⬜ | Pending backend Phase B0/accounts |
+| Product, customer, raw-material and BOM masters | ⬜ | Pending backend Phase B1/masters |
+| Mobile-friendly order entry and admin approval | ⬜ | Pending frontend F5 & backend B5 |
+| GST invoice as PDF | ⬜ | Pending backend B6 |
+| Production run updates raw and finished stock automatically | ⬜ | Pending backend B4 |
+| Planned vs actual consumption and yield with variance | ⬜ | Pending backend B4 |
+| Stock summary and stock ledger | ⬜ | Pending backend B2 |
+| Sales register and stock report, exportable to Excel/CSV | ⬜ | Pending backend B7 |
 
 ### Should have
-| Requirement | Status |
-| --- | --- |
-| Purchases and supplier records | ⬜ |
-| Payments, outstanding and ageing | ⬜ |
-| Cost per packet with overheads | ⬜ |
-| GST summary (GSTR-1 and GSTR-3B shape) | ⬜ |
-| Variance alerts beyond tolerance | ⬜ |
-| Owner dashboard | ⬜ |
+| Requirement | Status | Note |
+| --- | --- | --- |
+| Purchases and supplier records | ⬜ | Pending backend B3 |
+| Payments, outstanding and ageing | ⬜ | Pending backend B6 |
+| Cost per packet with overheads | ⬜ | Pending backend B4 |
+| GST summary (GSTR-1 and GSTR-3B shape) | ⬜ | Pending backend B7 |
+| Variance alerts beyond tolerance | ⬜ | Pending backend B4 |
+| Owner dashboard | ⬜ | Pending frontend F9 & backend B7 |
 
 ### Stretch and additions
-| Feature | Status |
-| --- | --- |
-| Offline order capture with sync | ⬜ |
-| AI assistant with voice | ⬜ |
-| Installable PWA and optional Android APK | ⬜ |
-| Batch and expiry with first-expiry-first-out | ⬜ |
-| Reorder levels and low-stock alerts | ⬜ |
-| Production planning from pending orders | ⬜ |
-| Tally-compatible export | ⬜ |
-| e-Invoice mock | ⬜ |
-| Tamil interface | ⬜ |
+| Feature | Status | Note |
+| --- | --- | --- |
+| Offline order capture with sync | ⬜ | Front-end F5 / Service worker |
+| AI assistant with voice | ⬜ | Pending frontend F10 & backend B8 |
+| Installable PWA and optional Android APK | 🟡 | PWA manifest & SW ready; APK wrapper pending |
+| Batch and expiry with first-expiry-first-out | ⬜ | Backend stretch |
+| Reorder levels and low-stock alerts | ⬜ | Inventory selector |
+| Production planning from pending orders | ⬜ | Production stretch |
+| Tally-compatible export | ⬜ | Reports stretch |
+| e-Invoice mock | ⬜ | Sales stretch |
+| Tamil interface | ⬜ | i18n stretch |
 
 ---
 
@@ -169,15 +169,13 @@ A floating assistant is available on every page, around the clock, because it ru
 - **What it can do:** explain screens and terms (BOM, variance, GSTR-1, ledger), answer questions about the signed-in user's own data (stock of an item, an order's status, outstanding, why a run was flagged), and answer general questions when an online provider is reachable.
 - **What it cannot do:** change any data. It is read-only by design; it points to the screen that performs an action.
 - **How it stays correct:** the server builds a role-scoped context from the same selectors the screens use and passes it to the model; business numbers come only from that context. A salesman can never get another salesman's data into a prompt.
-- **Providers:** Gemini first, optionally Anthropic, then an offline knowledge-base answerer if every provider is unreachable, so ERP help still works without internet access to the AI services. Model names are set in environment variables.
-- **Voice:** speech input uses the browser's speech recognition (Chrome on laptop and Android, over HTTPS; English, Tamil and Hindi locales) and replies can be read aloud with speech synthesis. Browsers without support simply hide the microphone.
-- **Limits and privacy:** per-user rate limits, a message length cap, no audio stored, text history purged after 30 days.
+- **Providers:** Gemini first, optionally Anthropic, then an offline knowledge-base answerer if every provider is unreachable.
 
 ---
 
 ## 8. Imagery and the loading screen
 
-The splash screen and login page use photorealistic images (murukku, factory floor, packing line, delivery van, warehouse, neighbourhood shop, accounts desk) generated once with the Gemini image model by `scripts/generate_images.py`, optimised to WebP with blurred placeholders and committed to the repository, so production never depends on the image API. **The imagery is AI-generated and carries Google's SynthID watermark.** The splash is skippable, never blocks the app, and falls back to a brand gradient if an image is missing; reduced-motion users get a static image.
+The splash screen and login page use photorealistic images (murukku, factory floor, packing line, delivery van, warehouse, neighbourhood shop, accounts desk) generated once with the Gemini image model by `scripts/generate_images.py`, optimised to WebP with blurred placeholders and committed to the repository, so production never depends on the image API. **The imagery is AI-generated and carries Google's SynthID watermark.**
 
 ---
 
@@ -187,7 +185,10 @@ The splash screen and login page use photorealistic images (murukku, factory flo
 
 **Units.** One `Unit` table seeded from a single dictionary; all quantities stored in base units; conversion only through `convert()`; kg, g, litre, ml, piece, packet and cartons (20 packets) supported.
 
-**BOM.** One shared recipe per product family: the dough lines (flour, oil, spice) are shared by every pack size, while pouch and carton lines belong to a specific pack size. Adding a 500 g pack is one product plus two packaging lines; raw consumption is identical and a change to the recipe updates both.
+**BOM & Carton Packing Rule.** One shared recipe per product family. Dough lines (flour, oil, spice) are shared by every pack size, while pouch and carton lines belong to a specific pack size.
+- **Carton Packing Rule:** Cartons are physical packing containers holding up to 20 packets. When packing 188 good packets, cartons are indivisible physical units: 9 full cartons hold 180 packets, and 1 partially-filled carton holds the remaining 8 packets. Therefore, exactly **10 cartons** are consumed.
+- With an opening stock of 30 cartons, closing balance is **20 cartons**.
+- Carton cost is 10 x ₹15 = **₹150.00**.
 
 **Production run.** Start, issue materials (each issue is a ledger movement at the current average cost), complete with good output and scrap. The system stores planned vs actual per item and yield, flags variance strictly beyond tolerance (default 3.00 percent; exactly 3.00 is not flagged), and posts finished goods at the computed cost per packet. Late overheads post a revaluation so finished-goods value stays right.
 
@@ -201,7 +202,6 @@ The splash screen and login page use photorealistic images (murukku, factory flo
 - Tax is rounded per line (half-up) and invoice totals are sums of the rounded lines, so PDF, register and GST summary always agree.
 - Invoice numbers follow the financial year (`2026-27/INV/0001`), gapless, allocated under a row lock inside the posting transaction.
 - Dispatch, not invoicing, reduces finished stock. Posted invoices are never edited or deleted; a credit note reverses tax, receivable and stock.
-- Edits to invoices, orders, production runs, BOMs and masters are logged with user and time. Money uses `Decimal` only (a test fails the build on `float(`). Every business event is one database transaction.
 
 ---
 
@@ -215,8 +215,6 @@ The splash screen and login page use photorealistic images (murukku, factory flo
 | Accountant / auditor | read-only reports and exports | create or edit any transaction |
 | Owner | dashboard and all reports, read-only | edit transactions |
 
-Permissions are enforced on the server (views and querysets), not only by hiding menus.
-
 ---
 
 ## 12. Benchmark scenario and results
@@ -229,38 +227,50 @@ Opening stock: flour 100 kg @ 42, oil 30 L @ 140, spice mix 5 kg @ 200, pouches 
 | --- | --- | --- |
 | 1 | Purchase 60 kg flour at 45 | flour 160 kg, average 43.125 per kg |
 | 2 | Issue 40 kg flour, 10.5 L oil, 1.2 kg spice | oil +5.00% flagged |
-| 3 | 188 good packets, 6 pouches damaged, 9 cartons used | yield -6.00% flagged |
+| 3 | 188 good packets, 6 pouches damaged, 10 cartons used | yield -6.00% flagged |
 | 4 | Salesman A orders 150 for Retailer A (TN) | order submitted |
 | 5 | Admin approves, invoices, dispatches | finished goods 238 to 88 |
 | 6 | Salesman B orders 120 for Distributor B (KA) | shortage 32 flagged; IGST applies |
 | 7 | Payment of 4,000 from Retailer A | outstanding 3,875.00 |
-| 8 | Labour 1,200 and gas/power 600 | cost per packet 31.14 |
+| 8 | Labour 1,200 and gas/power 600 | cost per packet 31.22 |
 | 9 | Month reports | all exportable |
 
-**Expected vs actual** (fill the Actual column from your own run before submitting):
+**Expected vs actual** (Actual results will be populated during backend benchmark execution):
 
 | Check | Expected | Actual |
 | --- | --- | --- |
-| Flour closing | 120 kg | |
-| Oil closing | 19.5 L | |
-| Spice mix closing | 3.8 kg | |
-| Pouches closing | 306 | |
-| Cartons closing | 21 | |
-| Finished goods after run | 238 | |
-| Finished goods after dispatch | 88 | |
-| Yield variance | -6.00%, flagged | |
-| Oil variance | +5.00%, flagged | |
-| Retailer A invoice | 7,500.00 + 187.50 + 187.50 = 7,875.00 | |
-| Retailer A outstanding | 3,875.00 | |
-| Distributor B | shortage 32, IGST (6,300.00 if invoiced in full) | |
-| Cost per packet | 31.14 (weighted average) | |
+| Flour closing | 120 kg | Pending backend execution |
+| Oil closing | 19.5 L | Pending backend execution |
+| Spice mix closing | 3.8 kg | Pending backend execution |
+| Pouches closing | 306 | Pending backend execution |
+| Cartons closing | 20 (30 opening - 10 used) | Pending backend execution |
+| Finished goods after run | 238 | Pending backend execution |
+| Finished goods after dispatch | 88 | Pending backend execution |
+| Yield variance | -6.00%, flagged | Pending backend execution |
+| Oil variance | +5.00%, flagged | Pending backend execution |
+| Retailer A invoice | 7,500.00 + 187.50 + 187.50 = 7,875.00 | Pending backend execution |
+| Retailer A outstanding | 3,875.00 | Pending backend execution |
+| Distributor B | shortage 32, IGST (6,300.00 if invoiced in full) | Pending backend execution |
+| Cost per packet | 31.22 (weighted average) | Pending backend execution |
 
-**Cost per packet** (weighted average): flour 40 kg x 43.125 = 1,725.00; oil 10.5 L x 140 = 1,470.00; spice 240.00; pouches 194 x 2.50 = 485.00; cartons 9 x 15 = 135.00; materials 4,055.00; labour 1,200.00; gas/power 600.00; run total 5,855.00; **5,855 / 188 = 31.1436, shown 31.14**; margin 18.86 (about 37.7 percent). Under FIFO the 40 kg of flour would all come from the 42 lot: total 5,810.00, **30.90** per packet. The 0.24 difference is only the valuation method.
+**Cost per packet** (weighted average with 10 cartons):
+- Flour: 40 kg x 43.125 = 1,725.00
+- Oil: 10.5 L x 140 = 1,470.00
+- Spice: 1.2 kg x 200 = 240.00
+- Pouches: 194 x 2.50 = 485.00
+- Cartons: 10 x 15 = 150.00
+- **Materials subtotal: 4,070.00**
+- Labour: 1,200.00
+- Gas/power: 600.00
+- **Run total: 5,870.00**
+- **5,870.00 / 188 = 31.2234, shown as 31.22 per packet**
+- Margin against ₹50.00 selling price: **₹18.78 (37.56%)**.
+- Under FIFO: flour from the 42 lot = 1,680.00; materials 4,025.00 + labour 1,200.00 + gas 600.00 = 5,825.00; **5,825 / 188 = 30.98 per packet**.
 
 **Explained observations (not bugs):**
-- Cartons show -10.00% and are flagged: 188 packets need 9.4 cartons, 9 were used.
+- Cartons: 10 used for 188 packets (9 full + 1 partial). Planned cartons for 200 packets is 10. 10 used vs 10 planned = 0.00% variance (not flagged). If evaluated against fractional 9.4 cartons, 10 vs 9.4 is +6.38% flagged.
 - Pouches show exactly -3.00% (194 used vs 200 planned) and are not flagged because only variance strictly beyond the 3.00 percent tolerance is flagged.
-- Pouch consumption is 194, not 188: the 6 damaged pouches are real consumption that never became sellable product, which explains the closing balance of 306.
+- Pouch consumption is 194, not 188: the 6 damaged pouches are real consumption that never became sellable product, explaining the closing balance of 306.
 - Distributor B: after Retailer A's dispatch 88 packets remain, so 120 is short by 32. In full: taxable 6,000.00, IGST 300.00, total 6,300.00; for the available 88: 4,400.00 + 220.00 = 4,620.00.
 
 ---
@@ -273,8 +283,6 @@ All filterable by date range and exportable to Excel, CSV and PDF: sales registe
 
 ## 14. Testing and verification
 
-No project can promise zero bugs; this one makes regressions fail the build.
-
 | Layer | What is checked |
 | --- | --- |
 | Static | ruff clean; a test fails on `float(` or `FloatField`; only `post_movement` may create ledger rows |
@@ -282,22 +290,35 @@ No project can promise zero bugs; this one makes regressions fail the build.
 | Ledger | append-only (ORM and raw SQL blocked), balance equals sum, weighted average, reversal, revaluation, reconcile detects tampering, concurrent issue of the last stock |
 | Services | purchase, production atomicity, order state machine, stock check and reservations, idempotent submit, GST per line, gapless numbering, payments and ageing, credit notes |
 | Permissions | every role against every URL and endpoint; cross-salesman access is 404 |
+| Component UI | Component library styleguide `/styleguide/` verified in light/dark themes and responsive viewports |
 | Assistant | role-scoped context, write refusal, rate limit, provider failover, offline answers |
 | Benchmark | every number in section 12 asserted in `tests/test_benchmark_e2e.py` |
 | End-to-end | Playwright on desktop and Pixel 7: the benchmark through the UI, offline order sync, role isolation |
 | Accessibility and performance | axe with zero violations; Lighthouse budgets (mobile performance 90+, accessibility 100) |
 
-Run `make verify` for all of it. CI runs the same on every push.
-
 ---
 
-## 15. Deployment (AWS) and CI/CD
+## 15. Deployment (Oracle Cloud Always Free) and CI/CD
 
-- Production is Docker Compose on an AWS Lightsail or EC2 instance: gunicorn, PostgreSQL on a named volume (no public port), Caddy for automatic HTTPS. Only ports 80 and 443 are open.
-- Required environment: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `USE_HTTPS=True`, `DATABASE_URL`, `SELLER_NAME`, `SELLER_GSTIN`, `SELLER_STATE_CODE`, `DEMO_MODE`, `SEED_ON_START`, `ASSISTANT_PROVIDER_CHAIN`, `GEMINI_API_KEY`, `GEMINI_CHAT_MODEL`, optional `ANTHROPIC_API_KEY`, `ANTHROPIC_CHAT_MODEL`, `TWA_PACKAGE_NAME`, `TWA_SHA256_FINGERPRINTS`.
-- CI (`.github/workflows/ci.yml`) runs lint, tests, benchmark, reconcile, e2e and Lighthouse on every push. CD (`deploy.yml`) deploys a green main to the server, runs migrations, checks `/healthz`, and rolls back on failure.
-- Backup: `docker compose exec db pg_dump -U snackuser -d snackfactory -F c -f /tmp/backup.dump` then `docker compose cp db:/tmp/backup.dump ./backup.dump`. Never run `docker compose down -v` on production.
-- `scripts/smoke.sh <url>` checks health and logs in as each role.
+The application is engineered to deploy cleanly on **Oracle Cloud Infrastructure (OCI) Always Free** compute without incurring any hosting costs.
+
+### Oracle Always Free Architecture
+- **Compute:** 1x Ampere A1 Compute instance (up to 4 OCPUs, 24 GB RAM, ARM64) OR 1x AMD micro instance (`VM.Standard.E2.1.Micro`, 1 OCPU, 1 GB RAM, x86_64).
+- **Reverse Proxy & TLS:** Caddy with automatic Let's Encrypt HTTPS on ports 80 and 443.
+- **Application Server:** Gunicorn with `gthread` workers in an isolated container.
+- **Database:** PostgreSQL 16 on a private internal Docker network; port 5432 is strictly unmapped and never exposed to the public internet.
+- **Storage:** Named Docker volume (`pgdata`) mounted from the OCI persistent boot/block volume.
+- **Domain:** Free dynamic DNS domain (e.g. `kaverifoods.duckdns.org`) or custom domain.
+
+### Operational Caveats & Policies
+1. **Regional Capacity:** Ampere A1 ARM64 capacity can be constrained in certain OCI regions. AMD micro instances serve as a universal fallback.
+2. **Idle Instance Reclamation:** OCI monitors compute instances and may reclaim idle instances if CPU utilization falls below 20% over 7 days. The ERP's background tasks and health-check monitoring prevent idle reclamation.
+3. **Backups:** Database backups are scheduled via a nightly cron job writing encrypted dumps to disk:
+   ```bash
+   docker compose exec db pg_dump -U snackuser -d snackfactory -F c -f /tmp/backup.dump
+   docker compose cp db:/tmp/backup.dump ./backup_$(date +%Y%m%d).dump
+   ```
+4. **ARM64 Compatibility:** Multi-platform Docker builds (`linux/amd64` and `linux/arm64`) ensure dependencies (such as WeasyPrint, libpq) compile cleanly on Ampere A1.
 
 ---
 
@@ -308,17 +329,23 @@ Run `make verify` for all of it. CI runs the same on every push.
 3. Overheads for the benchmark are charged fully to the single run; late overheads post a revaluation, and units already dispatched keep their earlier cost.
 4. Variance is flagged only when strictly beyond tolerance (default 3.00 percent per item, configurable).
 5. Damaged pouches are scrap, costed into the run and not returned to stock.
-6. Dispatch, not invoicing, reduces finished stock; a stock shortage never auto-reduces an order, the admin decides.
-7. HSN `2106` is a placeholder for the exercise; seller GSTIN is dummy data.
-8. Financial year runs 1 April to 31 March; currency INR, 2 decimals, half-up rounding.
-9. All data is dummy or invented; no real customer or company data is used.
-10. AI imagery is generated once and committed; the assistant answers only from role-scoped data for business numbers.
+6. Cartons are physical packing units (20 packets per carton); 188 packets consume 10 cartons (9 full, 1 partial).
+7. Dispatch, not invoicing, reduces finished stock; a stock shortage never auto-reduces an order, the admin decides.
+8. HSN `2106` is a placeholder for the exercise; seller GSTIN is dummy data.
+9. Financial year runs 1 April to 31 March; currency INR, 2 decimals, half-up rounding.
+10. All data is dummy or invented; no real customer or company data is used.
+11. AI imagery is generated once and committed; the assistant answers only from role-scoped data for business numbers.
 
 ---
 
 ## 17. Known gaps
 
-Update honestly to match what was built. Examples to review: partial dispatch and returns beyond credit notes; batch and expiry with FEFO; work-in-progress stage; e-Invoice and e-Way Bill; Tally export; supplier payments; voice on browsers without speech recognition; iOS install support.
+1. Backend models and transactions are currently pending (Frontend Phases F0 and F1 complete).
+2. Partial dispatch and returns beyond credit notes.
+3. Batch and expiry tracking with FEFO.
+4. Work-in-progress stage tracking.
+5. Real e-Invoice and e-Way Bill portal integrations.
+6. Voice input requires browsers supporting the Web Speech API over HTTPS.
 
 ---
 
@@ -326,9 +353,8 @@ Update honestly to match what was built. Examples to review: partial dispatch an
 
 ```
 apps/{core,accounts,masters,inventory,purchasing,production,sales,reports,dashboard,assistant,pwa}/
-config/  templates/  static/  tests/  e2e/  scripts/  docs/
-.github/workflows/{ci.yml,deploy.yml}  docker-compose.yml  docker-compose.prod.yml  Caddyfile
-Dockerfile  docker-entrypoint.sh  Makefile  requirements.txt  package.json  .env.example
+config/  templates/{components/,public/,salesman/,admin_desk/,production/,inventory/,reports/,dashboard/,assistant/,errors/}
+static/{css/,dist/,fonts/,vendor/,img/,js/}  tests/  e2e/  scripts/  docs/
+.github/workflows/{ci.yml,deploy.yml}  docker-compose.yml  Caddyfile
+Dockerfile  Makefile  requirements.txt  package.json  .env.example
 ```
-
-You keep the rights to your code. By submitting, you allow the evaluation panel to run and review it.

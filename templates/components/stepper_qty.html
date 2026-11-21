@@ -1,0 +1,80 @@
+{# Quantity Stepper Component #}
+{# Props: id, name, value, min, max, step, unit, quick_chips #}
+<div
+  class="inline-flex flex-col gap-1.5 {{ wrapper_class }}"
+  x-data="{
+    qty: parseInt('{{ value|default:0 }}', 10),
+    min: parseInt('{{ min|default:0 }}', 10),
+    max: parseInt('{{ max|default:999999 }}', 10),
+    step: parseInt('{{ step|default:1 }}', 10),
+    inc(amt) {
+      this.qty = Math.min(this.max, this.qty + (amt || this.step));
+      this.haptic();
+      $dispatch('qty-change', { name: '{{ name }}', value: this.qty });
+    },
+    dec(amt) {
+      this.qty = Math.max(this.min, this.qty - (amt || this.step));
+      this.haptic();
+      $dispatch('qty-change', { name: '{{ name }}', value: this.qty });
+    },
+    haptic() {
+      if ('vibrate' in navigator) navigator.vibrate(10);
+    }
+  }"
+>
+  <div class="inline-flex items-center rounded-md border border-line bg-surface shadow-warm-sm overflow-hidden">
+    <button
+      type="button"
+      @click="dec()"
+      :disabled="qty <= min"
+      class="touch-target w-11 h-11 flex items-center justify-center text-ink hover:bg-surface-2 active:bg-line transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none"
+      aria-label="Decrease quantity"
+    >
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+      </svg>
+    </button>
+
+    <div class="flex-1 min-w-[60px] px-2 text-center">
+      <input
+        type="number"
+        name="{{ name }}"
+        id="{{ id|default:name }}"
+        x-model.number="qty"
+        :min="min"
+        :max="max"
+        @input="haptic()"
+        class="w-full text-center bg-transparent border-none text-base font-bold font-mono tabular-nums text-ink focus:outline-none focus:ring-0 p-0"
+      />
+      {% if unit %}
+        <span class="block text-[10px] uppercase font-mono text-ink-muted -mt-0.5">{{ unit }}</span>
+      {% endif %}
+    </div>
+
+    <button
+      type="button"
+      @click="inc()"
+      :disabled="qty >= max"
+      class="touch-target w-11 h-11 flex items-center justify-center text-ink hover:bg-surface-2 active:bg-line transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none"
+      aria-label="Increase quantity"
+    >
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+    </button>
+  </div>
+
+  {% if quick_chips %}
+    <div class="flex items-center gap-1.5">
+      {% for chip in quick_chips %}
+        <button
+          type="button"
+          @click="inc({{ chip }})"
+          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
+        >
+          +{{ chip }}
+        </button>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

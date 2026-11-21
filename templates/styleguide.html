@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Component Library Styleguide - Kaveri Foods ERP{% endblock %}
+
+{% block header %}
+<header class="w-full border-b border-line bg-surface/90 backdrop-blur-md sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="/" class="flex items-center gap-2 group">
+        <img src="{% static 'img/icons/icon.svg' %}" alt="Kaveri Foods Logo" class="w-8 h-8 object-contain group-hover:scale-105 transition-motion">
+        <span class="font-display font-bold text-lg text-ink">Kaveri ERP</span>
+      </a>
+      <span class="text-line">•</span>
+      <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand bg-brand/10 px-2 py-0.5 rounded">
+        F1 Styleguide
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Quick Theme Switcher -->
+      <button
+        type="button"
+        onclick="window.Kaveri.Theme.toggle()"
+        class="touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors"
+        aria-label="Toggle light/dark theme"
+      >
+        <svg class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      <!-- Motion Toggle -->
+      <button
+        type="button"
+        onclick="window.Kaveri.Motion.toggle()"
+        class="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-ink-muted hover:text-ink border border-line rounded-md hover:bg-surface-2 transition-colors"
+      >
+        Motion Toggle
+      </button>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+  <!-- Styleguide Introduction Banner -->
+  <section class="rounded-xl border border-line bg-surface p-6 sm:p-8 shadow-warm">
+    <div class="max-w-3xl">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="chip-packet border-brand text-brand">Warm Industrial Craft</span>
+        <span class="text-xs font-mono text-ink-muted">Phase F1 - Design System Atoms & Molecules</span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3">
+        Kaveri Foods Component Library
+      </h1>
+      <p class="text-sm text-ink-muted leading-relaxed">
+        Production-grade, accessible components designed for high-density business software and mobile factory floor use.
+        Strict 44px minimum touch targets, WCAG 2.2 AA contrast compliance, keyboard navigation, and reduced-motion safety.
+      </p>
+    </div>
+  </section>
+
+  <!-- Section 1: Buttons -->
+  <section class="space-y-4" id="section-buttons">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">1. Button Hierarchy & States</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/button.html</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Variants -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Variants</h3>
+        <div class="flex flex-wrap gap-2.5 items-center">
+          {% include "components/button.html" with variant="primary" text="Primary Action" %}
+          {% include "components/button.html" with variant="secondary" text="Secondary" %}
+          {% include "components/button.html" with variant="outline" text="Outline" %}
+          {% include "components/button.html" with variant="ghost" text="Ghost" %}
+          {% include "components/button.html" with variant="danger" text="Danger" %}
+        </div>
+      </div>
+
+      <!-- Sizes -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Sizes</h3>
+        <div class="flex flex-wrap gap-2.5 items-center">
+          {% include "components/button.html" with variant="primary" size="sm" text="Small (36px)" %}
+          {% include "components/button.html" with variant="primary" size="md" text="Medium (44px)" %}
+          {% include "components/button.html" with variant="primary" size="lg" text="Large (48px)" %}
+        </div>
+      </div>
+
+      <!-- Interactive States -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">States</h3>
+        <div class="flex flex-wrap gap-2.5 items-center">
+          {% include "components/button.html" with variant="primary" loading=True text="Processing..." %}
+          {% include "components/button.html" with variant="primary" disabled=True text="Disabled" %}
+          {% include "components/button.html" with variant="secondary" disabled=True text="Disabled Sec" %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Form Inputs -->
+  <section class="space-y-4" id="section-forms">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">2. Form & Data Entry Controls</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/input.html</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Floating Label Inputs -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Floating Label Inputs</h3>
+        {% include "components/input.html" with id="cust_name" name="cust_name" label="Customer Name" value="Retailer A" required=True %}
+        {% include "components/input.html" with id="gstin" name="gstin" label="Customer GSTIN" value="33AAAAA0000A1Z5" help_text="State code must match TN (33)" %}
+        {% include "components/input.html" with id="err_input" name="err_input" label="Invoice Series" error="Invoice gap detected. Gapless sequence required." %}
+      </div>
+
+      <!-- Numeric & Search Inputs -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Numeric & Search</h3>
+        {% include "components/search_input.html" with placeholder="Search 200g Murukku, flour..." shortcut_badge="Ctrl+K" %}
+        {% include "components/number_input.html" with label="Unit Selling Price" prefix="₹" value="50.00" suffix="per pkt" %}
+        {% include "components/number_input.html" with label="Benchmark Flour Quantity" value="120.00" suffix="kg" %}
+      </div>
+
+      <!-- Select, Textarea & Checkbox -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Selections & Flags</h3>
+        {% include "components/select.html" with label="Tax Rate Category" placeholder="Select GST Bracket" error="" %}
+        {% include "components/textarea.html" with label="Auditor Note / Dispatch Reason" max_length=150 value="Goods dispatched via vehicle TN-45-AB-1234. All quality checks passed." %}
+        <div class="space-y-1">
+          {% include "components/checkbox.html" with label="Reserve stock immediately upon submission" checked=True help_text="Locks inventory rows against concurrent sales" %}
+          {% include "components/checkbox.html" with type="radio" name="demo_radio" label="CGST + SGST (Intra-state Tamil Nadu 33)" checked=True %}
+          {% include "components/checkbox.html" with type="radio" name="demo_radio" label="IGST (Inter-state supply)" %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: ERP Specific Badges & Variance -->
+  <section class="space-y-4" id="section-erp">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">3. ERP Badges, Steppers & Variance Indicators</h2>
+      <span class="text-xs text-ink-muted font-mono">Benchmark Metrics (Murukku 200g)</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Packet & Item Chips -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Packet Chips & Statuses</h3>
+        <div class="flex flex-wrap gap-2">
+          {% include "components/packet_chip.html" with label="Finished Goods" variant="brand" %}
+          {% include "components/packet_chip.html" with label="Raw Material" variant="leaf" %}
+          {% include "components/packet_chip.html" with label="Packaging" variant="warn" %}
+          {% include "components/packet_chip.html" with label="Reversed" variant="danger" %}
+          {% include "components/packet_chip.html" with label="Standard Rate" variant="muted" %}
+        </div>
+        <div class="space-y-2 pt-2">
+          {% include "components/stock_badge.html" with status="in_stock" qty="238" unit="pkts" %}
+          {% include "components/stock_badge.html" with status="low_stock" qty="88" unit="pkts" reorder_level="100" %}
+          {% include "components/stock_badge.html" with status="shortage" qty="32" unit="pkts" %}
+        </div>
+      </div>
+
+      <!-- Variance Bars (Benchmark Steps 2, 3, 8) -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Recipe Variance (3.00% Tolerance)</h3>
+        <!-- Step 2: Oil (+5.00% FLAGGED) -->
+        {% include "components/variance_indicator.html" with label="Oil Consumption (Step 2)" pct=5.00 tolerance_pct=3.00 planned="10.0" actual="10.5" unit="L" %}
+        <!-- Step 3: Yield (-6.00% FLAGGED) -->
+        {% include "components/variance_indicator.html" with label="Yield Output (Step 3)" pct=-6.00 tolerance_pct=3.00 planned="200" actual="188" unit="pkts" %}
+        <!-- Pouch Damaged (-3.00% EXACT TOLERANCE - NOT FLAGGED) -->
+        {% include "components/variance_indicator.html" with label="Pouch Consumption (Damage: 6)" pct=-3.00 tolerance_pct=3.00 planned="200" actual="194" unit="pcs" %}
+      </div>
+
+      <!-- Steppers & Currency -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Mobile Stepper & Indian Currency</h3>
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted mb-1.5">Murukku 200g Order Quantity</label>
+          {% include "components/stepper_qty.html" with name="order_qty" value=150 min=0 max=500 unit="pkts" quick_chips="10,50,100" %}
+        </div>
+        <div class="pt-3 border-t border-line space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-ink-muted">Benchmark Invoice:</span>
+            {% include "components/currency.html" with amount="7,875.00" size="lg" %}
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-ink-muted">Retailer A Outstanding:</span>
+            {% include "components/currency.html" with amount="3,875.00" size="md" %}
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-ink-muted">Cost Per Packet (Revised):</span>
+            {% include "components/currency.html" with amount="31.22" size="md" %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: KPI & Summary Cards -->
+  <section class="space-y-4" id="section-kpis">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">4. Metric & Summary Cards</h2>
+      <span class="text-xs text-ink-muted font-mono">Owner & Production KPIs</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% include "components/kpi_card.html" with title="Today's Orders" value="₹7,875" delta="+12.4%" delta_type="up" subtitle="Retailer ATN" %}
+      {% include "components/kpi_card.html" with title="Finished Murukku" value="238" unit="pkts" delta="-62.2%" delta_type="down" subtitle="Dispatched 150 -> 88 left" %}
+      {% include "components/kpi_card.html" with title="Outstanding Dues" value="₹3,875" delta="Paid ₹4,000" delta_type="neutral" subtitle="Due in 30 days" %}
+      {% include "components/kpi_card.html" with title="Cost Per Packet" value="₹31.22" unit="200g" delta="Margin ₹18.78" delta_type="up" subtitle="Weighted average method" %}
+    </div>
+  </section>
+
+  <!-- Section 5: Interactive Modals, Sheets & Toasts -->
+  <section class="space-y-4" id="section-interactive" x-data="{ modalOpen: false, sheetOpen: false }">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">5. Interactive Dialogs, Sheets & Toasts</h2>
+      <span class="text-xs text-ink-muted font-mono">Accessible ARIA Modals & Bottom Sheets</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Modal Trigger -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Modal Dialog</h3>
+        <p class="text-xs text-ink-muted leading-relaxed">
+          Traps focus, supports Escape key dismissal, and returns focus to the triggering element.
+        </p>
+        <button
+          type="button"
+          @click="modalOpen = true"
+          class="w-full px-4 py-2 bg-brand text-white font-semibold text-xs rounded-md shadow-warm hover:brightness-105 active:scale-98 transition-motion"
+        >
+          Open Confirmation Modal
+        </button>
+      </div>
+
+      <!-- Bottom Sheet Trigger -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Mobile Bottom Sheet</h3>
+        <p class="text-xs text-ink-muted leading-relaxed">
+          Slide-up sheet optimized for mobile salesmen and tablets, featuring gesture grab handle.
+        </p>
+        <button
+          type="button"
+          @click="sheetOpen = true"
+          class="w-full px-4 py-2 bg-surface text-ink border border-line font-semibold text-xs rounded-md hover:bg-surface-2 active:scale-98 transition-motion"
+        >
+          Open Bottom Sheet
+        </button>
+      </div>
+
+      <!-- Dropdown & Tooltips -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Dropdowns & Tooltips</h3>
+        <div class="flex items-center justify-between pt-1">
+          {% include "components/dropdown.html" with label="Ledger Options" align="left" %}
+          {% include "components/tooltip.html" with text="Cost includes materials ₹4,070 + labour ₹1,200 + power ₹600" %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Toast Demonstrations -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+      {% include "components/toast.html" with variant="success" title="Invoice Generated" message="2026-27/INV/0001 created for ₹7,875.00" duration=8000 %}
+      {% include "components/toast.html" with variant="warning" title="Shortage Warning" message="Distributor B requested 120, only 88 available" duration=8000 %}
+      {% include "components/toast.html" with variant="danger" title="Tolerance Exceeded" message="Oil consumption (+5.00%) strictly exceeds 3.00%" duration=8000 %}
+      {% include "components/toast.html" with variant="info" title="Offline Queue" message="Order draft safely stored locally on device" duration=8000 %}
+    </div>
+
+    <!-- The actual Modal instance for testing -->
+    <div
+      x-show="modalOpen"
+      x-cloak
+      class="relative z-50"
+      @keydown.escape.window="modalOpen = false"
+      :data-dialog-open="modalOpen ? 'true' : 'false'"
+    >
+      <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="modalOpen = false"></div>
+      <div class="fixed inset-0 z-10 p-4 flex items-center justify-center">
+        <div class="w-full max-w-md rounded-lg bg-surface border border-line p-6 shadow-warm-lg" @click.stop>
+          <h3 class="font-display text-lg font-bold text-ink mb-2">Confirm Goods Dispatch?</h3>
+          <p class="text-xs text-ink-muted mb-6 leading-relaxed">
+            Dispatching invoice 2026-27/INV/0001 will decrement finished stock from 238 to 88 packets on the immutable ledger. This action cannot be undone.
+          </p>
+          <div class="flex justify-end gap-3">
+            <button type="button" @click="modalOpen = false" class="px-4 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-2 rounded-md">
+              Cancel
+            </button>
+            <button type="button" @click="modalOpen = false" class="px-4 py-2 text-xs font-semibold bg-brand text-white rounded-md shadow-warm hover:brightness-105">
+              Confirm Dispatch
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- The actual Bottom Sheet instance for testing -->
+    <div
+      x-show="sheetOpen"
+      x-cloak
+      class="relative z-50"
+      @keydown.escape.window="sheetOpen = false"
+      :data-dialog-open="sheetOpen ? 'true' : 'false'"
+    >
+      <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="sheetOpen = false"></div>
+      <div class="fixed inset-x-0 bottom-0 z-10 flex flex-col justify-end">
+        <div class="w-full max-w-xl mx-auto rounded-t-2xl border-t border-line bg-surface p-6 shadow-warm-lg" @click.stop>
+          <div class="w-12 h-1.5 bg-line rounded-full mx-auto mb-4"></div>
+          <h3 class="font-display text-lg font-bold text-ink mb-1">Select Customer</h3>
+          <p class="text-xs text-ink-muted mb-4">Quick search for salesman order placement</p>
+          <div class="space-y-2 mb-6">
+            <button type="button" @click="sheetOpen = false" class="w-full p-3 rounded-md border border-line bg-surface-2 text-left hover:border-brand transition-colors">
+              <span class="block text-xs font-bold text-ink">Retailer A (Tamil Nadu - 33)</span>
+              <span class="block text-[11px] text-ink-muted">Assigned: Salesman A • Price: ₹50.00/pkt</span>
+            </button>
+            <button type="button" @click="sheetOpen = false" class="w-full p-3 rounded-md border border-line bg-surface-2 text-left hover:border-brand transition-colors">
+              <span class="block text-xs font-bold text-ink">Distributor B (Karnataka - 29)</span>
+              <span class="block text-[11px] text-ink-muted">Assigned: Salesman B • Price: ₹50.00/pkt (IGST)</span>
+            </button>
+          </div>
+          <button type="button" @click="sheetOpen = false" class="w-full py-2.5 bg-surface text-ink border border-line font-semibold text-xs rounded-md">
+            Close Sheet
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Data Table & Alternate Views -->
+  <section class="space-y-4" id="section-tables">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">6. Responsive Ledger Table & Pagination</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/table.html</span>
+    </div>
+
+    <!-- Tabs for filtering -->
+    {% include "components/tabs.html" with active_tab=0 %}
+
+    <!-- Data Table -->
+    {% include "components/table.html" %}
+
+    <!-- Pagination -->
+    {% include "components/pagination.html" with current_page=1 total_pages=4 count=38 has_previous=False has_next=True %}
+  </section>
+
+  <!-- Section 7: Empty States & Skeletons -->
+  <section class="space-y-4" id="section-states">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">7. Empty States & Loading Skeletons</h2>
+      <span class="text-xs text-ink-muted font-mono">Graceful Feedback</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {% include "components/empty_state.html" with title="No Outstanding Payments" description="All retailer and distributor invoices have been fully settled." action_text="View Sales Register" action_url="#" %}
+      <div class="rounded-lg border border-line bg-surface p-6 shadow-warm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Shimmer Loading Skeleton</h3>
+        {% include "components/skeleton.html" with type="text" %}
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

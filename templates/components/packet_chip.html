@@ -1,0 +1,18 @@
+{# Packet Chip Component #}
+{# Distinctive asymmetrical pill: rounded-tl-full rounded-br-full rounded-tr-sm rounded-bl-sm #}
+{# Props: label, variant (brand|leaf|warn|danger|muted), size (sm|md), icon #}
+{% with v=variant|default:"brand" s=size|default:"md" %}
+<span class="inline-flex items-center gap-1.5 font-semibold leading-none border select-none transition-motion
+  {% if s == 'sm' %} text-[11px] px-2 py-0.5 rounded-tl-lg rounded-br-lg rounded-tr-[3px] rounded-bl-[3px]
+  {% else %} text-xs px-2.5 py-1 rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm {% endif %}
+  {% if v == 'brand' %} bg-brand/10 text-brand border-brand/30
+  {% elif v == 'leaf' %} bg-leaf/10 text-leaf border-leaf/30
+  {% elif v == 'warn' %} bg-warn/10 text-warn border-warn/30
+  {% elif v == 'danger' %} bg-danger/10 text-danger border-danger/30
+  {% else %} bg-surface-2 text-ink-muted border-line {% endif %}
+  {{ extra_class }}"
+>
+  {% if icon %}{{ icon|safe }}{% endif %}
+  <span>{{ label }}</span>
+</span>
+{% endwith %}

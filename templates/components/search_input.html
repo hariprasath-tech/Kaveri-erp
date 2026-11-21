@@ -1,0 +1,38 @@
+{# Search Input Component #}
+{# Props: id, name, placeholder, value, shortcut_badge #}
+<div class="relative w-full {{ wrapper_class }}" x-data="{ query: '{{ value|default:'' }}' }">
+  <div class="relative flex items-center rounded-md border border-line bg-surface focus-within:border-brand focus-within:ring-1 focus-within:ring-brand transition-motion shadow-warm-sm">
+    <div class="pl-3.5 pr-2 pointer-events-none text-ink-muted flex items-center">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <input
+      type="search"
+      name="{{ name|default:'q' }}"
+      id="{{ id|default:'search-input' }}"
+      x-model="query"
+      placeholder="{{ placeholder|default:'Search items, customers, orders...' }}"
+      class="block w-full bg-transparent py-2.5 pr-10 text-sm text-ink placeholder-ink-muted/70 focus:outline-none"
+      {{ extra_attrs|safe }}
+    />
+    <div class="absolute right-2.5 flex items-center gap-1.5">
+      <button
+        type="button"
+        x-show="query.length > 0"
+        @click="query = ''; $nextTick(() => $el.previousElementSibling?.focus())"
+        class="text-ink-muted hover:text-ink p-1 rounded-sm transition-motion"
+        aria-label="Clear search"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      {% if shortcut_badge %}
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-medium text-ink-muted bg-surface-2 border border-line rounded">
+          {{ shortcut_badge }}
+        </kbd>
+      {% endif %}
+    </div>
+  </div>
+</div>
