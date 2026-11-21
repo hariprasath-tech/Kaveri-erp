@@ -1,0 +1,29 @@
+/* ============================================================================
+   Kaveri Foods ERP - Typography System
+   Self-hosted font stacks:
+   - UI: Inter
+   - Headings: Fraunces (warm editorial display serif)
+   - Tables & Numbers: JetBrains Mono (with tabular figures)
+   Zero external runtime CDN dependency.
+   ============================================================================ */
+
+/* Tabular figures utility for accounting and ledger columns */
+.tabular-nums,
+[data-numeric] {
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-feature-settings: "tnum" 1, "lnum" 1;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Serif Display Heading Styling */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Dense Mono Numbers */
+.font-mono-numbers {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}

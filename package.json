@@ -1,0 +1,22 @@
+{
+  "name": "kaveri-foods-erp",
+  "version": "1.0.0",
+  "description": "Kaveri Foods Order-to-Audit ERP - One installable PWA for laptop and Android",
+  "private": true,
+  "scripts": {
+    "copy:vendor": "node scripts/copy-vendor.js",
+    "build:css": "tailwindcss -i ./static/css/app.css -o ./static/dist/app.css --minify",
+    "dev:css": "tailwindcss -i ./static/css/app.css -o ./static/dist/app.css --watch",
+    "generate:icons": "python scripts/generate_icons.py",
+    "build": "npm run copy:vendor && npm run build:css"
+  },
+  "dependencies": {
+    "alpinejs": "^3.14.8",
+    "htmx.org": "^2.0.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.10",
+    "@tailwindcss/typography": "^0.5.16",
+    "tailwindcss": "^3.4.17"
+  }
+}

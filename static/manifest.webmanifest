@@ -1,0 +1,63 @@
+{
+  "name": "Kaveri Foods Order-to-Audit ERP",
+  "short_name": "Kaveri ERP",
+  "description": "One cloud-hosted system from salesman order to monthly audit for snack manufacturing",
+  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF7F0",
+  "theme_color": "#D9541E",
+  "icons": [
+    {
+      "src": "/static/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/img/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Order",
+      "short_name": "Order",
+      "description": "Fast mobile order capture",
+      "url": "/sales/orders/new/",
+      "icons": [{ "src": "/static/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Stock Ledger",
+      "short_name": "Stock",
+      "description": "Real-time inventory and ledger balances",
+      "url": "/inventory/ledger/",
+      "icons": [{ "src": "/static/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Production",
+      "short_name": "Runs",
+      "description": "Production runs, planned vs actual variance",
+      "url": "/production/runs/",
+      "icons": [{ "src": "/static/img/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "categories": ["business", "productivity", "finance"],
+  "screenshots": []
+}

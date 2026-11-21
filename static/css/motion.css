@@ -1,0 +1,127 @@
+/* ============================================================================
+   Kaveri Foods ERP - Motion System
+   Durations: instant 100ms, fast 180ms, base 280ms, slow 480ms, hero 900ms
+   Easings: standard cubic-bezier(0.2,0,0,1), entrance cubic-bezier(0.05,0.7,0.1,1),
+            exit cubic-bezier(0.3,0,0.8,0.15)
+   Full reduced-motion support and ?motion=off / [data-motion="off"]
+   ============================================================================ */
+
+:root {
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-entrance: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --duration-instant: 100ms;
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+  --duration-slow: 480ms;
+  --duration-hero: 900ms;
+}
+
+/* Animation Utilities */
+.transition-motion {
+  transition-property: transform, opacity;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+}
+
+.transition-fast {
+  transition-property: transform, opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* Keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spinSpiral {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseGently {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.98); }
+}
+
+@keyframes rowHighlight {
+  0% { background-color: rgb(var(--color-brand-2) / 0.25); }
+  100% { background-color: transparent; }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.anim-fade-in {
+  animation: fadeIn var(--duration-base) var(--ease-entrance) forwards;
+}
+
+.anim-fade-up {
+  animation: fadeUp var(--duration-base) var(--ease-entrance) forwards;
+}
+
+.anim-scale-in {
+  animation: scaleIn var(--duration-fast) var(--ease-entrance) forwards;
+}
+
+.anim-spin-spiral {
+  animation: spinSpiral 18s linear infinite;
+}
+
+.anim-shake {
+  animation: shakeError var(--duration-base) var(--ease-standard);
+}
+
+.htmx-swapped {
+  animation: rowHighlight 1.5s var(--ease-standard);
+}
+
+/* Reduced Motion and Motion-Off Overrides */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

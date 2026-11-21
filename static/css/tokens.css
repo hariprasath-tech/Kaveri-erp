@@ -1,0 +1,83 @@
+/* ============================================================================
+   Kaveri Foods ERP - Design Tokens: "Warm Industrial Craft"
+   Meets WCAG 2.2 AA Contrast in both light and dark themes
+   RGB channels enable Tailwind opacity modifiers (e.g. bg-brand/10)
+   ============================================================================ */
+
+:root {
+  /* Color RGB values (Light Theme) */
+  --color-bg: 251 247 240;            /* #FBF7F0 - warm parchment base */
+  --color-surface: 255 255 255;       /* #FFFFFF - crisp white card */
+  --color-surface-2: 243 235 221;     /* #F3EBDD - subtle tinted container */
+  --color-ink: 31 26 20;              /* #1F1A14 - deep espresso ink */
+  --color-ink-muted: 107 95 80;       /* #6B5F50 - warm taupe secondary */
+  --color-brand: 217 84 30;           /* #D9541E - roasted chilli/turmeric terracotta */
+  --color-brand-2: 242 181 46;        /* #F2B52E - warm sesame golden yellow */
+  --color-leaf: 47 125 79;            /* #2F7D4F - fresh banana leaf green */
+  --color-warn: 201 138 11;           /* #C98A0B - amber spice alert */
+  --color-danger: 194 58 43;          /* #C23A2B - bright cayenne red */
+  --color-line: 230 220 203;          /* #E6DCCB - ledger hairline */
+
+  /* Raw Hex References */
+  --hex-bg: #FBF7F0;
+  --hex-surface: #FFFFFF;
+  --hex-surface-2: #F3EBDD;
+  --hex-ink: #1F1A14;
+  --hex-ink-muted: #6B5F50;
+  --hex-brand: #D9541E;
+  --hex-brand-2: #F2B52E;
+  --hex-leaf: #2F7D4F;
+  --hex-warn: #C98A0B;
+  --hex-danger: #C23A2B;
+  --hex-line: #E6DCCB;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Grid & Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Warm Shadows */
+  --shadow-warm-sm: 0 2px 6px -1px rgba(31, 26, 20, 0.05), 0 1px 2px 0 rgba(31, 26, 20, 0.03);
+  --shadow-warm: 0 4px 16px -2px rgba(31, 26, 20, 0.08), 0 2px 6px -1px rgba(31, 26, 20, 0.04);
+  --shadow-warm-lg: 0 12px 32px -4px rgba(31, 26, 20, 0.12), 0 4px 12px -2px rgba(31, 26, 20, 0.06);
+
+  /* Touch Targets */
+  --touch-target: 44px;
+}
+
+/* Dark Theme Overrides */
+html.dark,
+[data-theme="dark"] {
+  --color-bg: 20 17 13;               /* #14110D - roasted clay dark base */
+  --color-surface: 29 25 20;          /* #1D1914 - dark card */
+  --color-surface-2: 38 33 26;        /* #26211A - elevated container */
+  --color-ink: 245 239 228;           /* #F5EFE4 - warm ivory ink */
+  --color-ink-muted: 168 156 138;     /* #A89C8A - sand muted text */
+  --color-brand: 240 106 50;          /* #F06A32 - glowing saffron terracotta */
+  --color-brand-2: 245 194 77;        /* #F5C24D - warm gold accent */
+  --color-leaf: 76 180 122;           /* #4CB47A - glowing leaf green */
+  --color-warn: 227 168 43;           /* #E3A82B - bright mustard yellow */
+  --color-danger: 239 106 91;         /* #EF6A5B - soft cayenne */
+  --color-line: 58 50 39;             /* #3A3227 - muted dark divider */
+
+  --hex-bg: #14110D;
+  --hex-surface: #1D1914;
+  --hex-surface-2: #26211A;
+  --hex-ink: #F5EFE4;
+  --hex-ink-muted: #A89C8A;
+  --hex-brand: #F06A32;
+  --hex-brand-2: #F5C24D;
+  --hex-leaf: #4CB47A;
+  --hex-warn: #E3A82B;
+  --hex-danger: #EF6A5B;
+  --hex-line: #3A3227;
+
+  --shadow-warm-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+  --shadow-warm: 0 4px 18px -2px rgba(0, 0, 0, 0.50);
+  --shadow-warm-lg: 0 12px 36px -4px rgba(0, 0, 0, 0.70);
+}

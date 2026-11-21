@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block header %}
+<header class="w-full border-b border-line bg-surface/80 backdrop-blur-md sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand Logo and Name -->
+    <a href="/" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm">
+      <img src="{% static 'img/icons/icon.svg' %}" alt="Kaveri Foods Logo" class="w-9 h-9 object-contain group-hover:scale-105 transition-motion" width="36" height="36">
+      <div class="flex flex-col">
+        <span class="font-display font-bold text-lg text-ink tracking-tight leading-tight">Kaveri Foods</span>
+        <span class="text-[10px] uppercase tracking-wider text-ink-muted font-mono font-medium">Order-to-Audit ERP</span>
+      </div>
+    </a>
+
+    <!-- Theme & Action Strip -->
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="window.Kaveri.Theme.toggle()" class="touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-sm transition-motion" aria-label="Toggle theme">
+        <!-- Sun/Moon Icon -->
+        <svg class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      {% block public_actions %}{% endblock %}
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block footer %}
+<footer class="w-full border-t border-line bg-surface py-6 text-center text-xs text-ink-muted mt-auto">
+  <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <p>&copy; 2026 Kaveri Foods. Built for Centre for Digital Infrastructure, NIT Tiruchirappalli.</p>
+    <div class="flex items-center gap-4">
+      <button type="button" onclick="window.Kaveri.Motion.toggle()" class="hover:underline">
+        Toggle Animation
+      </button>
+      <span class="text-line">•</span>
+      <span class="font-mono text-[11px]">v1.0.0</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
