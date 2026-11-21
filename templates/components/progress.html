@@ -1,0 +1,29 @@
+{# Accessible Progress Bar Component #}
+{# Props: value (0-100), label, variant (brand|leaf|warn|danger) #}
+{% with v=variant|default:"brand" val=value|default:50 %}
+<div class="w-full space-y-1.5 {{ extra_class }}">
+  {% if label %}
+    <div class="flex items-center justify-between text-xs font-semibold">
+      <span class="text-ink">{{ label }}</span>
+      <span class="font-mono text-ink-muted">{{ val }}%</span>
+    </div>
+  {% endif %}
+  <div
+    class="w-full h-2 rounded-full bg-surface-2 overflow-hidden border border-line/60"
+    role="progressbar"
+    aria-valuenow="{{ val }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    {% if label %}aria-label="{{ label }}"{% endif %}
+  >
+    <div
+      class="h-full rounded-full transition-all duration-300
+        {% if v == 'leaf' %} bg-leaf
+        {% elif v == 'warn' %} bg-warn
+        {% elif v == 'danger' %} bg-danger
+        {% else %} bg-brand {% endif %}"
+      style="width: {{ val }}%;"
+    ></div>
+  </div>
+</div>
+{% endwith %}

@@ -1,0 +1,45 @@
+{# Stock Reorder Level Gauge Component #}
+{# Displays current balance relative to reorder threshold #}
+{# Props: label, current, reorder, max_capacity, unit #}
+{% with c=current|default:88 r=reorder|default:100 m=max_capacity|default:300 u=unit|default:"pkts" %}
+<div
+  class="rounded-lg border border-line bg-surface p-4 shadow-warm-sm {{ extra_class }}"
+  x-data="{
+    cur: parseFloat('{{ c }}'),
+    reorder: parseFloat('{{ r }}'),
+    maxCap: parseFloat('{{ m }}'),
+    get pct() { return Math.min(100, Math.max(0, (this.cur / this.maxCap) * 100)); },
+    get reorderPct() { return Math.min(100, Math.max(0, (this.reorder / this.maxCap) * 100)); },
+    get isLow() { return this.cur <= this.reorder; }
+  }"
+>
+  <div class="flex items-center justify-between text-xs mb-2">
+    <span class="font-semibold text-ink">{{ label|default:'Finished Stock Gauge' }}</span>
+    <span
+      class="chip-packet"
+      :class="isLow ? 'border-warn text-warn bg-warn/10' : 'border-leaf text-leaf bg-leaf/10'"
+      x-text="isLow ? 'Reorder Needed' : 'Healthy Stock'"
+    ></span>
+  </div>
+
+  <!-- Horizontal Meter with Reorder Marker -->
+  <div class="relative w-full h-3 rounded-full bg-surface-2 border border-line overflow-hidden mb-2">
+    <div
+      class="h-full rounded-full transition-all duration-300"
+      :class="isLow ? 'bg-warn' : 'bg-leaf'"
+      :style="'width: ' + pct + '%;'"
+    ></div>
+    <!-- Reorder Level Tick -->
+    <div
+      class="absolute top-0 bottom-0 w-0.5 bg-danger z-10"
+      :style="'left: ' + reorderPct + '%;'"
+      title="Reorder Threshold"
+    ></div>
+  </div>
+
+  <div class="flex items-center justify-between text-[11px] font-mono text-ink-muted">
+    <span>Balance: <strong class="text-ink" x-text="cur">{{ c }}</strong> {{ u }}</span>
+    <span class="text-danger">Reorder: {{ r }} {{ u }}</span>
+  </div>
+</div>
+{% endwith %}

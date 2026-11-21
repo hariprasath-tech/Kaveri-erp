@@ -268,7 +268,7 @@ Opening stock: flour 100 kg @ 42, oil 30 L @ 140, spice mix 5 kg @ 200, pouches 
 - Under FIFO: flour from the 42 lot = 1,680.00; materials 4,025.00 + labour 1,200.00 + gas 600.00 = 5,825.00; **5,825 / 188 = 30.98 per packet**.
 
 **Explained observations (not bugs):**
-- Cartons: 10 used for 188 packets (9 full + 1 partial). Planned cartons for 200 packets is 10. 10 used vs 10 planned = 0.00% variance (not flagged). If evaluated against fractional 9.4 cartons, 10 vs 9.4 is +6.38% flagged.
+- Cartons: Exactly 10 cartons are consumed for 188 packets (9 full cartons of 20 = 180 packets + 1 carton holding the remaining 8 packets, as cartons are indivisible physical packing units). Planned cartons for the 10 planned batches (200 packets) is 10. Actual 10 vs Planned 10 gives 0.00% variance, which is within tolerance and not flagged. Opening 30 - 10 consumed leaves 20 closing cartons.
 - Pouches show exactly -3.00% (194 used vs 200 planned) and are not flagged because only variance strictly beyond the 3.00 percent tolerance is flagged.
 - Pouch consumption is 194, not 188: the 6 damaged pouches are real consumption that never became sellable product, explaining the closing balance of 306.
 - Distributor B: after Retailer A's dispatch 88 packets remain, so 120 is short by 32. In full: taxable 6,000.00, IGST 300.00, total 6,300.00; for the available 88: 4,400.00 + 220.00 = 4,620.00.

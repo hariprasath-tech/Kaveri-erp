@@ -1,5 +1,5 @@
 # MASTER BACKEND PROMPT (v2, fresh start)
-### Kaveri Foods Order-to-Audit ERP: Django 5.1 + PostgreSQL 16, one cloud-hosted app for laptop and Android
+### Kaveri Foods Order-to-Audit ERP: Django 5.2 LTS + PostgreSQL 16, one cloud-hosted app for laptop and Android
 
 > **How to use:** Put this file in the repo at `docs/MASTER_BACKEND_PROMPT.md`. Give the assistant ONE phase at a time (section 15): paste section 0 (Role and rules) plus the phase text. Run the phase GATE yourself before moving on. Never ask for the whole backend in one shot.
 
@@ -72,7 +72,7 @@ Evaluation weights (design with these in mind): benchmark correctness 30, produc
 
 ## 3. ARCHITECTURE DECISIONS
 
-- **One Django 5.1 monolith**, Python 3.12, PostgreSQL 16, server-rendered templates + HTMX + Alpine + Tailwind (the front end is specified in `MASTER_FRONTEND_PROMPT.md`).
+- **One Django 5.2 LTS monolith**, Python 3.12/3.14, PostgreSQL 16, server-rendered templates + HTMX + Alpine + Tailwind (the front end is specified in `MASTER_FRONTEND_PROMPT.md`).
 - **One cloud-hosted app serves laptop and Android.** Laptop uses the browser; Android installs the same site as a PWA, optionally wrapped as an APK with a Trusted Web Activity that simply opens the hosted URL. There is no separate mobile codebase, no React Native, no Metro. A web deploy updates every device without reinstalling.
 - **Session authentication** (same origin, CSRF protected). No token API is needed for the PWA or the TWA.
 - **JSON endpoints** only where the PWA needs them: catalog, idempotent order submit (offline queue), assistant chat. Everything else is HTMX partials.
@@ -80,7 +80,7 @@ Evaluation weights (design with these in mind): benchmark correctness 30, produc
 - **Config by environment** (`.env`, `django-environ` or `os.environ`); fail loudly if `SECRET_KEY` or `DATABASE_URL` is missing. `DEBUG` defaults to False.
 - **Time zone** `Asia/Kolkata`, `USE_TZ=True`, `LANGUAGE_CODE="en-in"`, all user strings wrapped in `gettext` (Tamil is a stretch goal).
 
-Stack versions to pin in `requirements.txt` (compatible ranges): Django 5.1.x, psycopg 3, dj-database-url, django-simple-history, whitenoise, gunicorn, openpyxl, weasyprint, python-dotenv, pytest, pytest-django, pytest-cov, hypothesis, factory_boy, ruff, google-genai (assistant and image script), anthropic (optional provider), Pillow (image script).
+Stack versions to pin in `requirements.txt` (compatible ranges): Django 5.2.x LTS (>=5.2,<5.3), psycopg 3, dj-database-url, django-simple-history, whitenoise, gunicorn, openpyxl, weasyprint, python-dotenv, pytest, pytest-django, pytest-cov, hypothesis, factory_boy, ruff, google-genai (assistant and image script), anthropic (optional provider), Pillow (image script).
 
 ---
 
@@ -252,10 +252,10 @@ Uses `google-genai` with `GEMINI_API_KEY`; model from env `GEMINI_IMAGE_MODEL` (
 
 ---
 
-## 12. DEVOPS: ONE COMMAND LOCALLY, AWS IN PRODUCTION, FAST UPDATES
+## 12. DEVOPS: ONE COMMAND LOCALLY, ORACLE CLOUD ALWAYS FREE IN PRODUCTION, FAST UPDATES
 
 - `docker compose up --build` (dev): db with healthcheck, web with entrypoint (wait for db, `migrate`, `collectstatic`, `create_demo_users` when `DEMO_MODE=true`, `seed_benchmark` when `SEED_ON_START=true`, then gunicorn gthread). `.dockerignore` excludes `node_modules`, `.git`, `.env`. LF line endings enforced by `.gitattributes`. Dockerfile multi-stage: Node builds Tailwind into `static/dist`; Python stage installs WeasyPrint system libraries.
-- **Production** (`docker-compose.prod.yml`): web (gunicorn, no published port), db (named volume, no published port), Caddy (automatic HTTPS, compression, long cache for hashed static files, `Service-Worker-Allowed`, `/.well-known/assetlinks.json` passthrough). Target: AWS Lightsail or EC2 with a static IP and a domain (a free hostname service works for testing); only ports 80 and 443 open. Required env: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `USE_HTTPS=True` (sets secure cookies, SSL redirect, HSTS and `SECURE_PROXY_SSL_HEADER`), `DATABASE_URL`, `SELLER_*`, `DEMO_MODE`, `SEED_ON_START`, assistant and image keys, `TWA_*`.
+- **Production** (`docker-compose.prod.yml`): web (gunicorn, no published port), db (named volume, no published port), Caddy (automatic HTTPS, compression, long cache for hashed static files, `Service-Worker-Allowed`, `/.well-known/assetlinks.json` passthrough). Target: Oracle Cloud Infrastructure (OCI) Always Free eligible compute (Ampere A1 / AMD VM) with a persistent volume and a domain (such as a free DuckDNS subdomain); only ports 80 and 443 open. PostgreSQL port 5432 is strictly unmapped and never exposed to the public internet. Required env: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `USE_HTTPS=True` (sets secure cookies, SSL redirect, HSTS and `SECURE_PROXY_SSL_HEADER`), `DATABASE_URL`, `SELLER_*`, `DEMO_MODE`, `SEED_ON_START`, assistant and image keys, `TWA_*`. Note: Always Free regional capacity and availability are subject to Oracle provider limits; idle instance reclamation must be managed.
 - **CI** (`.github/workflows/ci.yml`): ruff, pytest with coverage on a Postgres service, `run_benchmark`, `reconcile_stock`, JS unit tests, Playwright e2e against `docker compose up`, Lighthouse CI budgets. Any failure blocks the merge.
 - **CD** (`.github/workflows/deploy.yml`): on a green main, SSH to the server, pull, `docker compose -f docker-compose.prod.yml up -d --build`, run migrations, poll `/healthz`, roll back to the previous image on failure. Target: a change is live in minutes and every device receives it through the service-worker update flow, with no APK reinstall.
 - **Backups:** documented one-line `pg_dump` and restore commands; a cron entry (or compose service) for a daily dump with 7-day retention; never use `docker compose down -v` on production.
@@ -302,7 +302,7 @@ Dockerfile  docker-entrypoint.sh  Makefile  pyproject.toml  requirements.txt  .e
 | **B1 Masters** | all master models, units seeded from the dictionary, shared BOM, validators, price resolution, admin with history, `seed_benchmark` (master data, prices all 50.00), tests including the 500 g shared-BOM change | seed twice gives same counts; Retailer A and Distributor B both 50.00 |
 | **B2 Ledger** | StockMovement, trigger, StockBalance, `post_movement`, reversal, adjustment, REVALUATION, opening stock seed, selectors, `reconcile_stock`, hypothesis and concurrency tests | all ledger tests green on Postgres, reconcile prints OK |
 | **B3 Purchasing** | models, services, register, tests | benchmark step 1: flour 160,000 g, avg 0.04312500, value 6,900.00 |
-| **B4 Production** | models, variance functions, services, costing, REVALUATION on late overhead, production report | steps 2, 3, 8: all variances and flags, cost per packet 31.14361702 |
+| **B4 Production** | models, variance functions, services, costing, REVALUATION on late overhead, production report | steps 2, 3, 8: all variances and flags, cost per packet 31.22340426 |
 | **B5 Sales orders** | models, state machine, idempotent submit, stock check, approval modes, catalog and submit endpoints | steps 4 and 6: shortage 32 |
 | **B6 Invoice, dispatch, payments** | number series, GST, preview, dispatch with COGS, payments, ageing, credit notes, PDF, share links | steps 5 and 7: 7,875.00, outstanding 3,875.00, stock 238 to 88 |
 | **B7 Reports** | selectors, exporters, views, dashboard selector, reconciliation tests | step 9; exports open; reconcile OK |

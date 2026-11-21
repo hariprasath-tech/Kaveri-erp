@@ -18,6 +18,25 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <!-- Breadcrumb indicator -->
+      {% include "components/breadcrumb.html" %}
+
+      <!-- Command Palette Trigger Button -->
+      <button
+        type="button"
+        onclick="window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))"
+        class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-ink bg-surface border border-line rounded-md hover:bg-surface-2 transition-colors shadow-warm-sm"
+      >
+        <svg class="w-3.5 h-3.5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <span>Search</span>
+        <kbd class="text-[10px] font-mono px-1 py-0.2 rounded bg-surface-2 text-ink-muted border border-line">Ctrl+K</kbd>
+      </button>
+
+      <!-- User Avatar -->
+      {% include "components/avatar.html" with name="Admin Desk" status="online" size="sm" %}
+
       <!-- Quick Theme Switcher -->
       <button
         type="button"
@@ -32,15 +51,6 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
         </svg>
       </button>
-
-      <!-- Motion Toggle -->
-      <button
-        type="button"
-        onclick="window.Kaveri.Motion.toggle()"
-        class="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-ink-muted hover:text-ink border border-line rounded-md hover:bg-surface-2 transition-colors"
-      >
-        Motion Toggle
-      </button>
     </div>
   </div>
 </header>
@@ -54,7 +64,7 @@
     <div class="max-w-3xl">
       <div class="flex items-center gap-2 mb-2">
         <span class="chip-packet border-brand text-brand">Warm Industrial Craft</span>
-        <span class="text-xs font-mono text-ink-muted">Phase F1 - Design System Atoms & Molecules</span>
+        <span class="text-xs font-mono text-ink-muted">Complete F1 Inventory Verification</span>
       </div>
       <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3">
         Kaveri Foods Component Library
@@ -66,17 +76,17 @@
     </div>
   </section>
 
-  <!-- Section 1: Buttons -->
+  <!-- Section 1: Buttons & Icon Buttons -->
   <section class="space-y-4" id="section-buttons">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">1. Button Hierarchy & States</h2>
-      <span class="text-xs text-ink-muted font-mono">templates/components/button.html</span>
+      <h2 class="font-display text-xl font-bold text-ink">1. Button Hierarchy & Icon Buttons</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/button.html & icon_button.html</span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <!-- Variants -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Variants</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Button Variants</h3>
         <div class="flex flex-wrap gap-2.5 items-center">
           {% include "components/button.html" with variant="primary" text="Primary Action" %}
           {% include "components/button.html" with variant="secondary" text="Secondary" %}
@@ -86,13 +96,14 @@
         </div>
       </div>
 
-      <!-- Sizes -->
+      <!-- Sizes & Icon Buttons -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Sizes</h3>
-        <div class="flex flex-wrap gap-2.5 items-center">
-          {% include "components/button.html" with variant="primary" size="sm" text="Small (36px)" %}
-          {% include "components/button.html" with variant="primary" size="md" text="Medium (44px)" %}
-          {% include "components/button.html" with variant="primary" size="lg" text="Large (48px)" %}
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Icon Buttons</h3>
+        <div class="flex flex-wrap gap-3 items-center">
+          {% include "components/icon_button.html" with label="Settings" variant="secondary" size="sm" %}
+          {% include "components/icon_button.html" with label="Print Invoice" variant="ghost" size="md" %}
+          {% include "components/icon_button.html" with label="Quick Dispatch" variant="primary" size="lg" %}
+          {% include "components/icon_button.html" with label="Delete" variant="danger" size="md" %}
         </div>
       </div>
 
@@ -108,66 +119,68 @@
     </div>
   </section>
 
-  <!-- Section 2: Form Inputs -->
+  <!-- Section 2: Form & Input Controls -->
   <section class="space-y-4" id="section-forms">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">2. Form & Data Entry Controls</h2>
-      <span class="text-xs text-ink-muted font-mono">templates/components/input.html</span>
+      <h2 class="font-display text-xl font-bold text-ink">2. Form, Combobox & Date Range</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/combobox.html & date_range.html</span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <!-- Floating Label Inputs -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Floating Label Inputs</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Floating Inputs</h3>
         {% include "components/input.html" with id="cust_name" name="cust_name" label="Customer Name" value="Retailer A" required=True %}
         {% include "components/input.html" with id="gstin" name="gstin" label="Customer GSTIN" value="33AAAAA0000A1Z5" help_text="State code must match TN (33)" %}
-        {% include "components/input.html" with id="err_input" name="err_input" label="Invoice Series" error="Invoice gap detected. Gapless sequence required." %}
-      </div>
-
-      <!-- Numeric & Search Inputs -->
-      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Numeric & Search</h3>
-        {% include "components/search_input.html" with placeholder="Search 200g Murukku, flour..." shortcut_badge="Ctrl+K" %}
-        {% include "components/number_input.html" with label="Unit Selling Price" prefix="₹" value="50.00" suffix="per pkt" %}
         {% include "components/number_input.html" with label="Benchmark Flour Quantity" value="120.00" suffix="kg" %}
       </div>
 
-      <!-- Select, Textarea & Checkbox -->
+      <!-- Searchable Combobox & Select -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Selections & Flags</h3>
-        {% include "components/select.html" with label="Tax Rate Category" placeholder="Select GST Bracket" error="" %}
-        {% include "components/textarea.html" with label="Auditor Note / Dispatch Reason" max_length=150 value="Goods dispatched via vehicle TN-45-AB-1234. All quality checks passed." %}
-        <div class="space-y-1">
-          {% include "components/checkbox.html" with label="Reserve stock immediately upon submission" checked=True help_text="Locks inventory rows against concurrent sales" %}
-          {% include "components/checkbox.html" with type="radio" name="demo_radio" label="CGST + SGST (Intra-state Tamil Nadu 33)" checked=True %}
-          {% include "components/checkbox.html" with type="radio" name="demo_radio" label="IGST (Inter-state supply)" %}
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Combobox & Select</h3>
+        {% include "components/combobox.html" with label="Searchable Customer Picker" placeholder="Search customer..." %}
+        {% include "components/select.html" with label="Tax Rate Category" placeholder="Select GST Bracket" %}
+        {% include "components/switch.html" with label="Reserve Finished Stock Instantly" checked=True help_text="Blocks concurrent salesman orders" %}
+      </div>
+
+      <!-- Date Range Picker & Tags -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Date Range & Filter Chips</h3>
+        {% include "components/date_range.html" with label="Audit Period Range" %}
+        <div class="flex flex-wrap gap-2 pt-2">
+          {% include "components/chip.html" with label="Retailer A" active=True count=12 %}
+          {% include "components/chip.html" with label="Distributor B" active=False count=4 %}
+          {% include "components/chip.html" with label="Murukku 200g" active=False removable=True %}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 3: ERP Specific Badges & Variance -->
+  <!-- Section 3: ERP Specific Badges, Variance & Gauges -->
   <section class="space-y-4" id="section-erp">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">3. ERP Badges, Steppers & Variance Indicators</h2>
+      <h2 class="font-display text-xl font-bold text-ink">3. ERP Badges, Variance, Gauges & Stamps</h2>
       <span class="text-xs text-ink-muted font-mono">Benchmark Metrics (Murukku 200g)</span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Packet & Item Chips -->
+      <!-- Status Badges & Stamps -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Packet Chips & Statuses</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Status Badges & Stamps</h3>
         <div class="flex flex-wrap gap-2">
-          {% include "components/packet_chip.html" with label="Finished Goods" variant="brand" %}
-          {% include "components/packet_chip.html" with label="Raw Material" variant="leaf" %}
-          {% include "components/packet_chip.html" with label="Packaging" variant="warn" %}
-          {% include "components/packet_chip.html" with label="Reversed" variant="danger" %}
-          {% include "components/packet_chip.html" with label="Standard Rate" variant="muted" %}
+          {% include "components/status_badge.html" with status="SUBMITTED" %}
+          {% include "components/status_badge.html" with status="APPROVED" %}
+          {% include "components/status_badge.html" with status="INVOICED" %}
+          {% include "components/status_badge.html" with status="DISPATCHED" %}
+          {% include "components/status_badge.html" with status="CANCELLED" %}
         </div>
-        <div class="space-y-2 pt-2">
+        <div class="flex items-center gap-4 pt-3">
+          {% include "components/stamp.html" with label="POSTED" variant="leaf" size="sm" %}
+          {% include "components/stamp.html" with label="INVOICED" variant="brand" size="sm" %}
+          {% include "components/stamp.html" with label="CANCELLED" variant="danger" size="sm" %}
+        </div>
+        <div class="pt-2">
           {% include "components/stock_badge.html" with status="in_stock" qty="238" unit="pkts" %}
-          {% include "components/stock_badge.html" with status="low_stock" qty="88" unit="pkts" reorder_level="100" %}
-          {% include "components/stock_badge.html" with status="shortage" qty="32" unit="pkts" %}
         </div>
       </div>
 
@@ -178,64 +191,65 @@
         {% include "components/variance_indicator.html" with label="Oil Consumption (Step 2)" pct=5.00 tolerance_pct=3.00 planned="10.0" actual="10.5" unit="L" %}
         <!-- Step 3: Yield (-6.00% FLAGGED) -->
         {% include "components/variance_indicator.html" with label="Yield Output (Step 3)" pct=-6.00 tolerance_pct=3.00 planned="200" actual="188" unit="pkts" %}
-        <!-- Pouch Damaged (-3.00% EXACT TOLERANCE - NOT FLAGGED) -->
-        {% include "components/variance_indicator.html" with label="Pouch Consumption (Damage: 6)" pct=-3.00 tolerance_pct=3.00 planned="200" actual="194" unit="pcs" %}
+        <!-- Cartons: 10 cartons (0.00% OK) -->
+        {% include "components/variance_indicator.html" with label="Carton Packing (10 Consumed)" pct=0.00 tolerance_pct=3.00 planned="10" actual="10" unit="cartons" %}
       </div>
 
-      <!-- Steppers & Currency -->
+      <!-- Stock Gauge & Progress -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Mobile Stepper & Indian Currency</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Stock Gauge & Stepper</h3>
+        {% include "components/gauge.html" with label="Finished Murukku 200g" current=88 reorder=100 max_capacity=250 unit="pkts" %}
+        {% include "components/progress.html" with label="Batch Run Completion" value=94 variant="leaf" %}
         <div>
-          <label class="block text-xs font-semibold text-ink-muted mb-1.5">Murukku 200g Order Quantity</label>
+          <label class="block text-xs font-semibold text-ink-muted mb-1.5">Order Quantity Stepper</label>
           {% include "components/stepper_qty.html" with name="order_qty" value=150 min=0 max=500 unit="pkts" quick_chips="10,50,100" %}
-        </div>
-        <div class="pt-3 border-t border-line space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-ink-muted">Benchmark Invoice:</span>
-            {% include "components/currency.html" with amount="7,875.00" size="lg" %}
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-ink-muted">Retailer A Outstanding:</span>
-            {% include "components/currency.html" with amount="3,875.00" size="md" %}
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-ink-muted">Cost Per Packet (Revised):</span>
-            {% include "components/currency.html" with amount="31.22" size="md" %}
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 4: KPI & Summary Cards -->
+  <!-- Section 4: Timeline & Alerts -->
+  <section class="space-y-4" id="section-timeline">
+    <div class="border-b border-line pb-2 flex items-baseline justify-between">
+      <h2 class="font-display text-xl font-bold text-ink">4. Order Workflow Timeline & Alert Banners</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/timeline.html & banner.html</span>
+    </div>
+
+    <div class="rounded-lg border border-line bg-surface p-6 shadow-warm space-y-6">
+      {% include "components/timeline.html" %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% include "components/banner.html" with variant="warn" title="Stock Shortage Notice" message="Distributor B requested 120 packets; currently only 88 packets are available on the finished goods ledger. Admin decision required." dismissible=True %}
+        {% include "components/banner.html" with variant="leaf" title="Ledger Reconciled" message="Zero discrepancy detected between StockMovement sum and cached balances." dismissible=False %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: KPI & Summary Cards -->
   <section class="space-y-4" id="section-kpis">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">4. Metric & Summary Cards</h2>
-      <span class="text-xs text-ink-muted font-mono">Owner & Production KPIs</span>
+      <h2 class="font-display text-xl font-bold text-ink">5. Metric & Summary Cards</h2>
+      <span class="text-xs text-ink-muted font-mono">Authoritative Benchmark Values</span>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      {% include "components/kpi_card.html" with title="Today's Orders" value="₹7,875" delta="+12.4%" delta_type="up" subtitle="Retailer ATN" %}
+      {% include "components/kpi_card.html" with title="Today's Orders" value="₹7,875" delta="+12.4%" delta_type="up" subtitle="Retailer A (TN)" %}
       {% include "components/kpi_card.html" with title="Finished Murukku" value="238" unit="pkts" delta="-62.2%" delta_type="down" subtitle="Dispatched 150 -> 88 left" %}
-      {% include "components/kpi_card.html" with title="Outstanding Dues" value="₹3,875" delta="Paid ₹4,000" delta_type="neutral" subtitle="Due in 30 days" %}
-      {% include "components/kpi_card.html" with title="Cost Per Packet" value="₹31.22" unit="200g" delta="Margin ₹18.78" delta_type="up" subtitle="Weighted average method" %}
+      {% include "components/kpi_card.html" with title="Outstanding Dues" value="₹3,875" delta="Paid ₹4,000" delta_type="neutral" subtitle="Retailer A" %}
+      {% include "components/kpi_card.html" with title="Cost Per Packet" value="₹31.22" unit="200g" delta="Margin ₹18.78" delta_type="up" subtitle="10 cartons consumed" %}
     </div>
   </section>
 
-  <!-- Section 5: Interactive Modals, Sheets & Toasts -->
-  <section class="space-y-4" id="section-interactive" x-data="{ modalOpen: false, sheetOpen: false }">
+  <!-- Section 6: Interactive Modals, Drawers & Popovers -->
+  <section class="space-y-4" id="section-interactive" x-data="{ modalOpen: false, sheetOpen: false, drawerOpen: false }">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">5. Interactive Dialogs, Sheets & Toasts</h2>
-      <span class="text-xs text-ink-muted font-mono">Accessible ARIA Modals & Bottom Sheets</span>
+      <h2 class="font-display text-xl font-bold text-ink">6. Dialogs, Side Drawers, Popovers & Accordions</h2>
+      <span class="text-xs text-ink-muted font-mono">Accessible ARIA Layers</span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Modal Trigger -->
+      <!-- Triggers -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Modal Dialog</h3>
-        <p class="text-xs text-ink-muted leading-relaxed">
-          Traps focus, supports Escape key dismissal, and returns focus to the triggering element.
-        </p>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Modals & Drawers</h3>
         <button
           type="button"
           @click="modalOpen = true"
@@ -243,14 +257,6 @@
         >
           Open Confirmation Modal
         </button>
-      </div>
-
-      <!-- Bottom Sheet Trigger -->
-      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Mobile Bottom Sheet</h3>
-        <p class="text-xs text-ink-muted leading-relaxed">
-          Slide-up sheet optimized for mobile salesmen and tablets, featuring gesture grab handle.
-        </p>
         <button
           type="button"
           @click="sheetOpen = true"
@@ -260,13 +266,20 @@
         </button>
       </div>
 
-      <!-- Dropdown & Tooltips -->
+      <!-- Popovers & Dropdowns -->
       <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Dropdowns & Tooltips</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Popovers & Dropdowns</h3>
         <div class="flex items-center justify-between pt-1">
-          {% include "components/dropdown.html" with label="Ledger Options" align="left" %}
+          {% include "components/dropdown.html" with label="Ledger Actions" align="left" %}
+          {% include "components/popover.html" with label="Cost Formula" title="Benchmark Unit Cost" content="₹5,870 run total / 188 good packets = ₹31.22 exact unit cost." %}
           {% include "components/tooltip.html" with text="Cost includes materials ₹4,070 + labour ₹1,200 + power ₹600" %}
         </div>
+      </div>
+
+      <!-- Accordion -->
+      <div class="rounded-lg border border-line bg-surface p-5 shadow-warm-sm space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Collapsible Accordion</h3>
+        {% include "components/accordion.html" with title="How does the 10-Carton Packing rule work?" content="Cartons are physical packing containers holding up to 20 packets. When packing 188 good packets, 9 full cartons take 180 packets, and 1 partial carton holds the remaining 8 packets. Exactly 10 cartons are consumed." open_default=True %}
       </div>
     </div>
 
@@ -278,7 +291,7 @@
       {% include "components/toast.html" with variant="info" title="Offline Queue" message="Order draft safely stored locally on device" duration=8000 %}
     </div>
 
-    <!-- The actual Modal instance for testing -->
+    <!-- Modal Dialog -->
     <div
       x-show="modalOpen"
       x-cloak
@@ -305,7 +318,7 @@
       </div>
     </div>
 
-    <!-- The actual Bottom Sheet instance for testing -->
+    <!-- Bottom Sheet -->
     <div
       x-show="sheetOpen"
       x-cloak
@@ -337,38 +350,46 @@
     </div>
   </section>
 
-  <!-- Section 6: Data Table & Alternate Views -->
+  <!-- Section 7: Data Table & Data Rows -->
   <section class="space-y-4" id="section-tables">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">6. Responsive Ledger Table & Pagination</h2>
-      <span class="text-xs text-ink-muted font-mono">templates/components/table.html</span>
+      <h2 class="font-display text-xl font-bold text-ink">7. Responsive Ledger Table, Data Rows & Pagination</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/table.html & data_row.html</span>
     </div>
 
-    <!-- Tabs for filtering -->
     {% include "components/tabs.html" with active_tab=0 %}
-
-    <!-- Data Table -->
     {% include "components/table.html" %}
-
-    <!-- Pagination -->
     {% include "components/pagination.html" with current_page=1 total_pages=4 count=38 has_previous=False has_next=True %}
   </section>
 
-  <!-- Section 7: Empty States & Skeletons -->
+  <!-- Section 8: Image Picture & Empty States -->
   <section class="space-y-4" id="section-states">
     <div class="border-b border-line pb-2 flex items-baseline justify-between">
-      <h2 class="font-display text-xl font-bold text-ink">7. Empty States & Loading Skeletons</h2>
-      <span class="text-xs text-ink-muted font-mono">Graceful Feedback</span>
+      <h2 class="font-display text-xl font-bold text-ink">8. Pictures, Loading Skeletons & Empty States</h2>
+      <span class="text-xs text-ink-muted font-mono">templates/components/image.html & empty_state.html</span>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {% include "components/empty_state.html" with title="No Outstanding Payments" description="All retailer and distributor invoices have been fully settled." action_text="View Sales Register" action_url="#" %}
-      <div class="rounded-lg border border-line bg-surface p-6 shadow-warm space-y-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Shimmer Loading Skeleton</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="rounded-lg border border-line bg-surface p-4 shadow-warm space-y-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Picture Component</h3>
+        {% include "components/image.html" with key="hero_murukku" alt="Crisp Golden Murukku on Banana Leaf" width=400 height=260 %}
+      </div>
+      <div class="rounded-lg border border-line bg-surface p-4 shadow-warm space-y-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Shimmer Skeletons</h3>
         {% include "components/skeleton.html" with type="text" %}
+      </div>
+      <div class="rounded-lg border border-line bg-surface p-4 shadow-warm space-y-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Empty State</h3>
+        {% include "components/empty_state.html" with title="No Overdue Invoices" description="All accounts are currently within their payment terms." action_text="View Ledger" action_url="#" %}
       </div>
     </div>
   </section>
 
 </div>
+
+<!-- Persistent Assistant Launcher & Command Palette Integration -->
+{% include "components/assistant_launcher.html" %}
+{% include "components/assistant_panel.html" %}
+{% include "components/command_palette.html" %}
+
 {% endblock %}

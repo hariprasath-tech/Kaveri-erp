@@ -33,7 +33,7 @@ Rules for every phase:
 7. **Semantic HTML**, no div soup, no inline styles except CSS custom properties set by animation code.
 8. **Weak network first** for the salesman: skeletons, optimistic UI only where safe, offline banner, retry.
 9. **Never optimistic** for stock-changing or posting actions (approve, invoice, dispatch, payment, production run). Show a real pending state, then the server-confirmed result.
-10. **No dependence on a developer machine at runtime.** No Metro, no emulator, no local server. The PWA talks to the AWS-hosted backend.
+10. **No dependence on a developer machine at runtime.** No Metro, no emulator, no local server. The PWA talks to the cloud-hosted backend on Oracle Cloud Always Free compute.
 
 ---
 
@@ -123,13 +123,13 @@ Backend contract in the backend prompt, section 10. The assistant is read-only a
 
 ---
 
-## 7. SCREENS (benchmark data everywhere: Murukku 200 g, Retailer A, Distributor B, flour 120 kg, oil 19.5 L, stock 238 then 88, invoice 7,875.00, outstanding 3,875.00, cost per packet 31.14)
+## 7. SCREENS (benchmark data everywhere: Murukku 200 g, Retailer A, Distributor B, flour 120 kg, oil 19.5 L, stock 238 then 88, invoice 7,875.00, outstanding 3,875.00, cost per packet 31.22)
 
 Each screen has loading, empty, error, success, dark mode and role visibility.
 
 - **Salesman (mobile first, speed above all):** customer picker (searchable bottom sheet, recent first), product list with steppers and resolved prices, sticky order bar (count, running total odometer, Submit), review sheet, submit with success stamp and order number, offline queue badge with sync result per order, my orders with status chips and animated timeline, my sales (customer-wise bars with count-up). Target: a repeat order in under 60 seconds and 6 taps; works at 360 px; no animation library on this screen.
 - **Admin desk:** order inbox (filters, unread dot, row highlight on refresh); verification screen with editable qty and price cells (save with undo toast), stock-check panel with gauges, shortage banner (ordered 120, available 88, short by 32, IGST preview 6,300.00) with Approve available, Hold, Reject; invoice page (A4 preview, GSTIN, HSN, CGST/SGST or IGST chips, amount in words, Download PDF, WhatsApp share, POSTED stamp after server confirmation); dispatch dialog showing stock rolling 238 to 88 from server values; payments drawer (outstanding rolls to the server value); credit-note dialog with reason.
-- **Production supervisor (desktop or tablet, big touch targets):** raw-material receipts with live weighted-average preview (HTMX, no JS maths); run wizard (planned batches, issue materials with BOM planned vs actual, output and damaged items); live variance panel via debounced HTMX (variance bar, direction, chip OK / Watch / Flagged with icon and text; yield 188 vs 200 = -6.00% flagged; oil +5.00% flagged; pouches -3.00% OK; cartons -10.00% flagged); completion receipt listing every ledger movement; costing card (stacked bar resolving to 31.14 and margin 18.86) and an add-overhead dialog.
+- **Production supervisor (desktop or tablet, big touch targets):** raw-material receipts with live weighted-average preview (HTMX, no JS maths); run wizard (planned batches, issue materials with BOM planned vs actual, output and damaged items); live variance panel via debounced HTMX (variance bar, direction, chip OK / Watch / Flagged with icon and text; yield 188 vs 200 = -6.00% flagged; oil +5.00% flagged; pouches -3.00% OK; cartons 10 consumed with 0.00% variance, OK); completion receipt listing every ledger movement; costing card (stacked bar resolving to 31.22 and margin 18.78) and an add-overhead dialog.
 - **Inventory and reports (accountant, owner, admin):** stock summary tabs (Raw, Packaging, Finished) with gauges, reorder tick, sparkline, average cost and value; stock ledger with running balance and source links; reports hub and every report page with date range, filter chips, summary strip, table, Export menu (Excel, CSV, PDF); ageing stacked bars; GST summary labelled GSTR-1 and GSTR-3B; clear READ-ONLY badge for accountant.
 - **Owner dashboard:** greeting hero, KPI cards (orders today, finished stock, outstanding, cost per packet) with count-up and sparklines, variance alerts, low stock, orders pipeline funnel, sales trend, top customers, ageing donut; HTMX polling every 30 s that pauses when the tab is hidden, flashing only changed numbers.
 - **Utility:** masters via admin links, user profile, 403 / 404 / 500 pages, offline page, settings (theme, reduce motion, language).
@@ -209,7 +209,7 @@ e2e/  scripts/{copy-vendor.js,generate_icons.py}  package.json  tailwind.config.
 ## 15. DEFINITION OF DONE
 
 - Every screen in section 7 exists with loading, empty, error, success and dark states, role-correct, using real backend data.
-- The benchmark runs end to end through the UI with the exact numbers (flour 120 kg, oil 19.5 L, pouches 306, finished goods 238 then 88, yield -6.00% flagged, oil +5.00% flagged, invoice 7,875.00, outstanding 3,875.00, Distributor B short by 32 with IGST, cost per packet 31.14).
+- The benchmark runs end to end through the UI with the exact numbers (flour 120 kg, oil 19.5 L, pouches 306, cartons 20, finished goods 238 then 88, yield -6.00% flagged, oil +5.00% flagged, invoice 7,875.00, outstanding 3,875.00, Distributor B short by 32 with IGST, cost per packet 31.22).
 - The splash and login use the generated imagery and degrade gracefully; the assistant answers by text and voice and never changes data.
 - Reduced motion and `?motion=off` give a calm, fully usable interface; no console errors, no layout shift, no leaks after 50 swaps.
 - The app installs on Android as a PWA (and as an APK if packaged), runs with no Metro, laptop or emulator, and updates through a normal deploy.

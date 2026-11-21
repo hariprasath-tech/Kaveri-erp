@@ -1,0 +1,24 @@
+{# Optimized Picture Component with Blurred Placeholder Fallback #}
+{# Props: key (image key), alt, width, height, fetchpriority #}
+{% load static %}
+{% with k=key|default:"hero_murukku" w=width|default:640 h=height|default:480 %}
+<picture class="relative block overflow-hidden rounded-lg bg-surface-2 {{ extra_class }}">
+  <!-- WebP srcset from generated pipeline -->
+  <source
+    type="image/webp"
+    srcset="{% static 'img/generated/' %}{{ k }}_640.webp 640w, {% static 'img/generated/' %}{{ k }}_1280.webp 1280w"
+    sizes="(max-width: 640px) 100vw, 640px"
+  >
+  <!-- Fallback image with brand SVG backup -->
+  <img
+    src="{% static 'img/icons/icon.svg' %}"
+    alt="{{ alt|default:'Kaveri Foods Murukku Production' }}"
+    width="{{ w }}"
+    height="{{ h }}"
+    loading="lazy"
+    decoding="async"
+    class="w-full h-full object-cover transition-opacity duration-300"
+    onerror="this.src='/static/img/icons/spiral.svg'; this.classList.add('p-8', 'opacity-60');"
+  />
+</picture>
+{% endwith %}

@@ -1,0 +1,18 @@
+{# Document Stamp Component #}
+{# Skewed uppercase ledger stamp: POSTED, CANCELLED, REVERSED, DRAFT #}
+{# Props: label, variant (brand|leaf|danger|muted), size (sm|md|lg) #}
+{% with v=variant|default:"brand" s=size|default:"md" %}
+<div class="inline-block transform -rotate-12 select-none pointer-events-none {{ extra_class }}">
+  <div class="border-2 sm:border-[3px] border-dashed rounded px-3 py-1 font-mono font-black uppercase tracking-widest text-center
+    {% if s == 'sm' %} text-[10px] px-2 py-0.5
+    {% elif s == 'lg' %} text-base px-5 py-2
+    {% else %} text-xs px-3.5 py-1 {% endif %}
+    {% if v == 'leaf' %} text-leaf border-leaf/80 bg-leaf/10
+    {% elif v == 'danger' %} text-danger border-danger/80 bg-danger/10
+    {% elif v == 'muted' %} text-ink-muted border-ink-muted/60 bg-surface-2
+    {% else %} text-brand border-brand/80 bg-brand/10 {% endif %}"
+  >
+    {{ label|default:'POSTED' }}
+  </div>
+</div>
+{% endwith %}

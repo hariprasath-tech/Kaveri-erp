@@ -1,0 +1,36 @@
+{# General Filter / Tag Chip Component #}
+{# Props: label, active, removable, variant (brand|neutral|leaf), count #}
+{% with v=variant|default:"neutral" %}
+<span
+  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border select-none transition-motion
+    {% if active %}
+      bg-brand text-white border-brand shadow-warm-sm
+    {% elif v == 'brand' %}
+      bg-brand/10 text-brand border-brand/30 hover:bg-brand/20
+    {% elif v == 'leaf' %}
+      bg-leaf/10 text-leaf border-leaf/30 hover:bg-leaf/20
+    {% else %}
+      bg-surface-2 text-ink border-line hover:bg-line
+    {% endif %}
+    {{ extra_class }}"
+>
+  <span>{{ label }}</span>
+  {% if count is not None %}
+    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {% if active %}bg-white/20 text-white{% else %}bg-ink/10 text-ink-muted{% endif %}">
+      {{ count }}
+    </span>
+  {% endif %}
+  {% if removable %}
+    <button
+      type="button"
+      class="hover:opacity-75 focus:outline-none p-0.5 rounded-full"
+      aria-label="Remove {{ label }}"
+      onclick="{{ on_remove|default:'' }}"
+    >
+      <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  {% endif %}
+</span>
+{% endwith %}

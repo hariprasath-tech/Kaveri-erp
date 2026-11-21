@@ -1,0 +1,12 @@
+{# Table Data Row with Hover State & HTMX Swap Highlight #}
+{# Props: id, highlight (boolean), extra_class #}
+<tr
+  {% if id %}id="{{ id }}"{% endif %}
+  class="hover:bg-surface-2/70 transition-colors border-b border-line/60 {% if highlight %}htmx-swapped{% endif %} {{ extra_class }}"
+>
+  {% block row_cells %}
+    <td class="px-4 py-3 font-medium text-ink">{{ cell_1|default:'' }}</td>
+    <td class="px-4 py-3 text-ink-muted">{{ cell_2|default:'' }}</td>
+    <td class="px-4 py-3 text-right font-mono tabular-nums">{{ cell_3|default:'' }}</td>
+  {% endblock %}
+</tr>

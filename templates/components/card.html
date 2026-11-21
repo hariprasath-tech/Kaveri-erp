@@ -1,0 +1,44 @@
+{# Reusable Card Atom #}
+{# Props: title, subtitle, elevation (flat|raised|elevated), padding (sm|md|lg) #}
+{% with e=elevation|default:"raised" p=padding|default:"md" %}
+<div class="rounded-lg border border-line bg-surface overflow-hidden
+  {% if e == 'flat' %} shadow-none
+  {% elif e == 'elevated' %} shadow-warm-lg
+  {% else %} shadow-warm {% endif %}
+  {{ extra_class }}"
+>
+  {% if title or subtitle %}
+    <div class="border-b border-line/60 flex items-center justify-between
+      {% if p == 'sm' %} px-4 py-3
+      {% elif p == 'lg' %} px-8 py-5
+      {% else %} px-6 py-4 {% endif %}"
+    >
+      <div>
+        {% if title %}
+          <h3 class="font-display text-base font-bold text-ink leading-tight">{{ title }}</h3>
+        {% endif %}
+        {% if subtitle %}
+          <p class="text-xs text-ink-muted mt-0.5">{{ subtitle }}</p>
+        {% endif %}
+      </div>
+      {% block card_header_action %}{% endblock %}
+    </div>
+  {% endif %}
+
+  <div class="
+    {% if p == 'sm' %} p-4
+    {% elif p == 'lg' %} p-8
+    {% else %} p-6 {% endif %}"
+  >
+    {% block card_body %}
+      {{ content }}
+    {% endblock %}
+  </div>
+
+  {% if footer %}
+    <div class="border-t border-line/60 bg-surface-2/40 px-6 py-3 text-xs text-ink-muted flex items-center justify-between">
+      {{ footer|safe }}
+    </div>
+  {% endif %}
+</div>
+{% endwith %}

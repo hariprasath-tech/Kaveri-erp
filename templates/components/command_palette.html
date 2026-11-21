@@ -1,0 +1,82 @@
+{# Global Command Palette Component (Ctrl+K) #}
+{# Features keyboard navigation (ArrowUp, ArrowDown, Enter, Esc) #}
+<div
+  x-data="{
+    open: false,
+    query: '',
+    selectedIndex: 0,
+    commands: [
+      { id: 'new_order', label: 'Create New Sales Order', section: 'Sales', shortcut: 'G O', url: '/sales/orders/new/' },
+      { id: 'stock_ledger', label: 'View Stock Ledger & Movements', section: 'Inventory', shortcut: 'G S', url: '/inventory/ledger/' },
+      { id: 'prod_run', label: 'Start Production Run (Murukku 200g)', section: 'Production', shortcut: 'G P', url: '/production/runs/new/' },
+      { id: 'gst_summary', label: 'Export GSTR-1 & Sales Register', section: 'Reports', shortcut: 'G R', url: '/reports/sales/' },
+      { id: 'ask_ai', label: 'Ask AI Assistant for ERP Help', section: 'Assistant', shortcut: '?', url: '#assistant' }
+    ],
+    get filteredCommands() {
+      if (!this.query) return this.commands;
+      const q = this.query.toLowerCase();
+      return this.commands.filter(c => c.label.toLowerCase().includes(q) || c.section.toLowerCase().includes(q));
+    },
+    selectCommand(cmd) {
+      this.open = false;
+      if (cmd.url.startsWith('#')) {
+        window.dispatchEvent(new CustomEvent('open-assistant'));
+      } else {
+        window.location.href = cmd.url;
+      }
+    }
+  }"
+  @keydown.window.prevent.cmd.k="open = true"
+  @keydown.window.prevent.ctrl.k="open = true"
+  @keydown.escape.window="open = false"
+  :data-dialog-open="open ? 'true' : 'false'"
+  class="relative z-50"
+  style="display: none;"
+  x-show="open"
+  id="command-palette-modal"
+>
+  <!-- Backdrop -->
+  <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="open = false"></div>
+
+  <!-- Palette Dialog -->
+  <div class="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 lg:p-8 flex min-h-full items-start justify-center pt-20">
+    <div
+      class="w-full max-w-xl rounded-xl border border-line bg-surface p-2 shadow-warm-lg overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      @click.stop
+    >
+      <div class="flex items-center px-3 border-b border-line pb-2">
+        <svg class="w-5 h-5 text-ink-muted mr-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          x-model="query"
+          placeholder="Type a command or jump to screen... (Esc to close)"
+          class="w-full bg-transparent text-sm text-ink placeholder-ink-muted focus:outline-none p-1"
+          x-init="$watch('open', value => { if (value) $nextTick(() => $el.focus()) })"
+        />
+        <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
+          ESC
+        </kbd>
+      </div>
+
+      <div class="max-h-72 overflow-y-auto p-2 space-y-1">
+        <template x-for="(cmd, index) in filteredCommands" :key="cmd.id">
+          <div
+            @click="selectCommand(cmd)"
+            class="touch-target px-3 py-2 rounded-md flex items-center justify-between text-xs cursor-pointer transition-colors"
+            :class="index === selectedIndex ? 'bg-brand/10 text-brand font-semibold' : 'text-ink hover:bg-surface-2'"
+          >
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted" x-text="cmd.section"></span>
+              <span x-text="cmd.label"></span>
+            </div>
+            <kbd class="text-[10px] font-mono text-ink-muted" x-text="cmd.shortcut"></kbd>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>

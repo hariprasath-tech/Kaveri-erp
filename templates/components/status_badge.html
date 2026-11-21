@@ -1,0 +1,27 @@
+{# Generic Order & Transaction Status Badge #}
+{# Props: status (DRAFT|SUBMITTED|APPROVED|PARTIALLY_APPROVED|INVOICED|DISPATCHED|CANCELLED|COMPLETED) #}
+{% with s=status|upper %}
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider select-none border leading-none
+  {% if s == 'DISPATCHED' or s == 'COMPLETED' or s == 'INVOICED' %}
+    bg-leaf/15 text-leaf border-leaf/30
+  {% elif s == 'APPROVED' or s == 'SUBMITTED' %}
+    bg-brand/15 text-brand border-brand/30
+  {% elif s == 'PARTIALLY_APPROVED' or s == 'HOLD' %}
+    bg-warn/15 text-warn border-warn/30
+  {% elif s == 'CANCELLED' or s == 'REJECTED' %}
+    bg-danger/15 text-danger border-danger/30
+  {% else %}
+    bg-surface-2 text-ink-muted border-line
+  {% endif %}
+  {{ extra_class }}"
+>
+  <span class="w-1.5 h-1.5 rounded-full
+    {% if s == 'DISPATCHED' or s == 'COMPLETED' %} bg-leaf
+    {% elif s == 'APPROVED' or s == 'SUBMITTED' %} bg-brand
+    {% elif s == 'PARTIALLY_APPROVED' %} bg-warn
+    {% elif s == 'CANCELLED' or s == 'REJECTED' %} bg-danger
+    {% else %} bg-ink-muted {% endif %}"
+  ></span>
+  <span>{{ status }}</span>
+</span>
+{% endwith %}
