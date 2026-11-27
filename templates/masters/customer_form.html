@@ -1,0 +1,158 @@
+{% extends "base_app.html" %}
+
+{% block title %}{{ title }} — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider">
+    <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+    <span>/</span>
+    <a href="{% url 'masters:customer_list' %}" class="hover:underline">Customers</a>
+    <span>/</span>
+    <span class="text-[#164e3b] dark:text-emerald-400 font-bold">{{ title }}</span>
+  </div>
+
+  <div class="bg-surface border border-line rounded-xl shadow-warm-sm p-6 sm:p-8">
+    <h1 class="text-xl font-display font-bold text-ink mb-1">{{ title }}</h1>
+    <p class="text-sm text-ink-muted mb-6">Enter customer identification, billing address, verified GSTIN, credit limits, and price tier assignment.</p>
+
+    <form method="post" class="space-y-6" data-record-id="{{ form.instance.pk|default:'' }}" data-module="customer">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="p-3.5 rounded-lg bg-danger/10 border border-danger/30 text-danger text-sm space-y-1">
+        {% for err in form.non_field_errors %}
+        <p>{{ err }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Section 1: Business Details -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">1. Commercial Entity Information</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Customer Code *</label>
+            {{ form.code }}
+            {% if form.code.errors %}<p class="text-danger text-xs mt-1">{{ form.code.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Customer / Trade Name *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<p class="text-danger text-xs mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Customer Type *</label>
+            {{ form.customer_type }}
+            {% if form.customer_type.errors %}<p class="text-danger text-xs mt-1">{{ form.customer_type.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Price Tier *</label>
+            {{ form.price_tier }}
+            {% if form.price_tier.errors %}<p class="text-danger text-xs mt-1">{{ form.price_tier.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Contact Information -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">2. Primary Contact</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Contact Person</label>
+            {{ form.contact_person }}
+            {% if form.contact_person.errors %}<p class="text-danger text-xs mt-1">{{ form.contact_person.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Phone Number</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<p class="text-danger text-xs mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}<p class="text-danger text-xs mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Taxation & Commercial Terms -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">3. GST Compliance & Commercial Terms</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">GSTIN (15 Alphanumeric)</label>
+            {{ form.gstin }}
+            {% if form.gstin.errors %}<p class="text-danger text-xs mt-1">{{ form.gstin.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">2-Digit State Code *</label>
+            {{ form.state_code }}
+            {% if form.state_code.errors %}<p class="text-danger text-xs mt-1">{{ form.state_code.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Credit Limit (₹)</label>
+            {{ form.credit_limit }}
+            {% if form.credit_limit.errors %}<p class="text-danger text-xs mt-1">{{ form.credit_limit.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Payment Terms</label>
+            {{ form.payment_terms }}
+            {% if form.payment_terms.errors %}<p class="text-danger text-xs mt-1">{{ form.payment_terms.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Address Details -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">4. Addresses</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">City</label>
+            {{ form.city }}
+            {% if form.city.errors %}<p class="text-danger text-xs mt-1">{{ form.city.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">State</label>
+            {{ form.state }}
+            {% if form.state.errors %}<p class="text-danger text-xs mt-1">{{ form.state.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">PIN Code</label>
+            {{ form.pin_code }}
+            {% if form.pin_code.errors %}<p class="text-danger text-xs mt-1">{{ form.pin_code.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-sm font-semibold text-ink mb-1.5">Billing Address</label>
+            {{ form.billing_address }}
+            {% if form.billing_address.errors %}<p class="text-danger text-xs mt-1">{{ form.billing_address.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-sm font-semibold text-ink mb-1.5">Shipping Address</label>
+            {{ form.shipping_address }}
+            {% if form.shipping_address.errors %}<p class="text-danger text-xs mt-1">{{ form.shipping_address.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        {{ form.is_active }}
+        <label class="text-sm font-medium text-ink">Active customer profile available for transactions</label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+        <a href="{% url 'masters:customer_list' %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">Cancel</a>
+        <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">Save Customer</button>
+      </div>
+        <label class="text-xs font-medium text-ink">Active customer eligible for sales orders</label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+        <a href="{% url 'masters:customer_list' %}" class="px-4 py-2 text-xs font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">Cancel</a>
+        <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">Save Customer</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

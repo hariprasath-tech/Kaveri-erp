@@ -1,0 +1,59 @@
+{% extends "base_app.html" %}
+
+{% block title %}Quarantine & Rejected Material Register — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'qc:dashboard' %}" class="hover:underline">Quality Control</a>
+        <span>/</span>
+        <span class="text-danger font-bold">Quarantine Bay</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Quarantine & Rejected Material Register</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Strict physical and digital isolation of materials failing FSSAI or Kaveri Foods quality thresholds.</p>
+    </div>
+  </div>
+
+  <div class="bg-surface border border-danger/30 rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-danger/10 text-xs text-danger font-mono uppercase border-b border-danger/20">
+          <tr>
+            <th class="py-3 px-4">Quarantine #</th>
+            <th class="py-3 px-4">GRN Ref</th>
+            <th class="py-3 px-4">Material / SKU</th>
+            <th class="py-3 px-4">Supplier</th>
+            <th class="py-3 px-4 text-right">Quantity</th>
+            <th class="py-3 px-4">Rejection Reason</th>
+            <th class="py-3 px-4">Location</th>
+            <th class="py-3 px-4 text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for q in lots %}
+          <tr class="hover:bg-danger/5 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-danger text-xs">{{ q.quarantine_no }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ q.grn_number }}</td>
+            <td class="py-3 px-4">
+              <span class="font-medium text-ink block">{{ q.material_name }}</span>
+              <span class="text-xs font-mono text-ink-muted">{{ q.sku_code }}</span>
+            </td>
+            <td class="py-3 px-4 text-ink">{{ q.supplier_name }}</td>
+            <td class="py-3 px-4 font-mono text-right text-xs font-bold text-ink">{{ q.quantity }}</td>
+            <td class="py-3 px-4 text-xs text-danger leading-relaxed max-w-[200px]">{{ q.reason }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ q.hold_location }}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2.5 py-0.5 text-[11px] font-mono font-bold rounded bg-danger/10 text-danger border border-danger/30">
+                {{ q.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -9,7 +9,7 @@
     <div class="flex items-center gap-3">
       <a href="/" class="flex items-center gap-2 group">
         <img src="{% static 'img/icons/icon.svg' %}" alt="Kaveri Foods Logo" class="w-8 h-8 object-contain group-hover:scale-105 transition-motion">
-        <span class="font-display font-bold text-lg text-ink">Kaveri ERP</span>
+        <span class="font-display font-bold text-lg text-ink kaveri-brand-shine">Kaveri ERP</span>
       </a>
       <span class="text-line">•</span>
       <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand bg-brand/10 px-2 py-0.5 rounded">
@@ -31,7 +31,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <span>Search</span>
-        <kbd class="text-[10px] font-mono px-1 py-0.2 rounded bg-surface-2 text-ink-muted border border-line">Ctrl+K</kbd>
+        <kbd class="text-xs font-mono px-1 py-0.2 rounded bg-surface-2 text-ink-muted border border-line">Ctrl+K</kbd>
       </button>
 
       <!-- User Avatar -->
@@ -202,7 +202,7 @@
         {% include "components/progress.html" with label="Batch Run Completion" value=94 variant="leaf" %}
         <div>
           <label class="block text-xs font-semibold text-ink-muted mb-1.5">Order Quantity Stepper</label>
-          {% include "components/stepper_qty.html" with name="order_qty" value=150 min=0 max=500 unit="pkts" quick_chips="10,50,100" %}
+          {% include "components/stepper_qty.html" with name="order_qty" value=150 min=0 max=500 unit="pkts" %}
         </div>
       </div>
     </div>

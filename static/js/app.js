@@ -26,6 +26,9 @@
       }
       localStorage.setItem('kaveri-theme', theme);
     },
+    set(theme) {
+      this.apply(theme);
+    },
     toggle() {
       const current = localStorage.getItem('kaveri-theme') || 'system';
       const next = current === 'dark' ? 'light' : 'dark';
@@ -51,15 +54,20 @@
     isMotionEnabled() {
       return document.documentElement.getAttribute('data-motion') !== 'off';
     },
-    toggle() {
-      const isOff = document.documentElement.getAttribute('data-motion') === 'off';
-      if (isOff) {
-        document.documentElement.removeAttribute('data-motion');
-        localStorage.setItem('kaveri-motion', 'on');
-      } else {
+    set(mode) {
+      if (mode === 'off') {
         document.documentElement.setAttribute('data-motion', 'off');
         localStorage.setItem('kaveri-motion', 'off');
+      } else {
+        document.documentElement.removeAttribute('data-motion');
+        localStorage.setItem('kaveri-motion', 'on');
       }
+      window.dispatchEvent(new CustomEvent('motion-preference-changed', { detail: { motion: mode } }));
+      window.dispatchEvent(new CustomEvent('kaveri-motion-changed', { detail: { motion: mode } }));
+    },
+    toggle() {
+      const isOff = document.documentElement.getAttribute('data-motion') === 'off';
+      this.set(isOff ? 'on' : 'off');
     }
   };
 
@@ -95,9 +103,11 @@
             console.warn('[PWA] Service worker registration skipped:', err.message);
           });
 
+        // Only reload if the update was explicitly triggered by user clicking the refresh button
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (!refreshing) {
+          if (refreshing) return;
+          if (window._pwaUserRequestedRefresh) {
             refreshing = true;
             window.location.reload();
           }
@@ -113,26 +123,55 @@
       const refreshBtn = toast.querySelector('[data-action="refresh"]');
       if (refreshBtn) {
         refreshBtn.onclick = () => {
+          window._pwaUserRequestedRefresh = true;
           worker.postMessage({ type: 'SKIP_WAITING' });
         };
       }
     }
   };
 
-  // 4. Offline / Online Banner
+  // 4. Offline / Online Banner & Topbar Sync
   const NetworkMonitor = {
     init() {
       const banner = document.getElementById('network-status-banner');
-      if (!banner) return;
+      const networkPill = document.getElementById('network-status-pill');
+      const networkDot = document.getElementById('network-status-dot');
+      const networkText = document.getElementById('network-status-text');
 
       const updateStatus = () => {
-        if (!navigator.onLine) {
-          banner.classList.remove('hidden');
-          banner.setAttribute('aria-hidden', 'false');
+        const isOnline = navigator.onLine;
+        if (!isOnline) {
+          if (banner) {
+            banner.classList.remove('hidden');
+            banner.setAttribute('aria-hidden', 'false');
+          }
+          if (networkPill) {
+            networkPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border transition-all duration-300 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800';
+            networkPill.title = 'Application is currently Offline. Local cached assets are active.';
+          }
+          if (networkDot) {
+            networkDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+          }
+          if (networkText) {
+            networkText.textContent = 'Offline';
+          }
         } else {
-          banner.classList.add('hidden');
-          banner.setAttribute('aria-hidden', 'true');
+          if (banner) {
+            banner.classList.add('hidden');
+            banner.setAttribute('aria-hidden', 'true');
+          }
+          if (networkPill) {
+            networkPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border transition-all duration-300 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800';
+            networkPill.title = 'Application Online. Plant network connected.';
+          }
+          if (networkDot) {
+            networkDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+          }
+          if (networkText) {
+            networkText.textContent = 'Online';
+          }
         }
+        window.dispatchEvent(new CustomEvent('kaveri-network-status', { detail: { online: isOnline } }));
       };
 
       window.addEventListener('online', updateStatus);

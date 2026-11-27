@@ -1,0 +1,182 @@
+{% extends "base_app.html" %}
+
+{% block title %}Customer Master — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Customer Master</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Customer Master</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Commercial retail stores, bulk distributors, GSTIN verification, credit limits, and pricing tiers.</p>
+    </div>
+    <div class="flex items-center flex-wrap gap-2">
+      <a href="{% url 'imports:dashboard' %}" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-[#164e3b] dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span>Import</span>
+      </a>
+      <div class="relative" x-data="{ open: false }">
+        <button @click="open = !open" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+          <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Export</span>
+          <svg class="w-3 h-3 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+        </button>
+        <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-1 w-40 bg-surface border border-line rounded-md shadow-lg py-1 z-20 text-sm">
+          <a href="{% url 'masters:export' 'customers' 'xlsx' %}" class="block px-3.5 py-2 hover:bg-surface-2 text-ink">Export Excel (.xlsx)</a>
+          <a href="{% url 'masters:export' 'customers' 'csv' %}" class="block px-3.5 py-2 hover:bg-surface-2 text-ink">Export CSV (.csv)</a>
+        </div>
+      </div>
+      {% if can_manage %}
+      <a href="{% url 'masters:customer_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Customer</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-5 relative">
+      <input type="text" name="q" value="{{ search_q }}" placeholder="Search code, name, phone, GSTIN, city..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <div class="sm:col-span-3">
+      <select name="type" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Customer Types</option>
+        {% for code, label in customer_types %}
+        <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <select name="tier" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Price Tiers</option>
+        {% for code, label in price_tiers %}
+        <option value="{{ code }}" {% if selected_tier == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2 flex items-center gap-2">
+      <button type="submit" class="w-full py-2 text-sm font-semibold rounded-md bg-surface-2 hover:bg-line text-ink border border-line transition-colors">Filter</button>
+      {% if search_q or selected_type or selected_tier %}
+      <a href="{% url 'masters:customer_list' %}" class="px-2.5 py-2 text-sm text-ink-muted hover:text-ink">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Customers Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs font-mono uppercase bg-surface-2 text-ink-muted border-b border-line">
+          <tr>
+            <th class="py-3 px-4">Code</th>
+            <th class="py-3 px-4">Customer Name</th>
+            <th class="py-3 px-4">Type</th>
+            <th class="py-3 px-4">City / State</th>
+            <th class="py-3 px-4 font-mono">GSTIN</th>
+            <th class="py-3 px-4 text-right">Credit Limit</th>
+            <th class="py-3 px-4">Price Tier</th>
+            <th class="py-3 px-4 text-center">Status</th>
+            <th class="py-3 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="customer-table-body" class="divide-y divide-line">
+          {% for c in page_obj %}
+          <tr id="customer-row-{{ c.pk }}" class="hover:bg-surface-2/60 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-[#164e3b] dark:text-emerald-400">
+              <a href="{% url 'masters:customer_detail' c.pk %}" class="hover:underline">{{ c.code }}</a>
+            </td>
+            <td class="py-3 px-4 font-semibold text-ink">
+              <a href="{% url 'masters:customer_detail' c.pk %}" class="hover:underline">{{ c.name }}</a>
+              {% if c.contact_person %}
+              <span class="block text-xs text-ink-muted font-normal mt-0.5">Contact: {{ c.contact_person }} ({{ c.phone }})</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-xs font-mono border border-line bg-surface-2 text-ink">
+                {{ c.get_customer_type_display }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-ink-muted">{{ c.city|default:"-" }}, {{ c.state }}</td>
+            <td class="py-3 px-4 font-mono text-ink">{{ c.gstin|default:"Unregistered" }}</td>
+            <td class="py-3 px-4 font-mono text-right font-medium text-ink">₹{{ c.credit_limit }}</td>
+            <td class="py-3 px-4 font-mono text-xs">{{ c.get_price_tier_display }}</td>
+            <td class="py-3 px-4 text-center">
+              {% if c.is_active %}
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Active</span>
+              {% else %}
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-surface-2 text-ink-muted border border-line">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-right space-x-2">
+              <a href="{% url 'masters:customer_detail' c.pk %}" class="text-ink-muted hover:text-ink font-medium">View</a>
+              {% if can_manage %}
+              <a href="{% url 'masters:customer_edit' c.pk %}" class="text-[#164e3b] dark:text-emerald-400 hover:underline font-medium">Edit</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="py-12 px-4 text-center">
+              <div class="max-w-md mx-auto text-center">
+                <div class="w-12 h-12 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto mb-3 text-ink-muted">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                </div>
+                <h3 class="text-sm font-bold text-ink mb-1">No Customers in Directory</h3>
+                <p class="text-xs text-ink-muted mb-4 leading-relaxed">The commercial customer directory currently has no active retailer or distributor records registered.</p>
+                <div class="flex items-center justify-center flex-wrap gap-2 text-xs">
+                  {% if can_manage %}
+                  <a href="{% url 'masters:customer_create' %}" class="inline-flex items-center gap-1 px-3 py-1.5 font-semibold rounded-md bg-[#164e3b] text-white hover:bg-[#123e2f] transition-colors shadow-warm-sm">
+                    + Add Customer
+                  </a>
+                  {% endif %}
+                  <a href="{% url 'imports:dashboard' %}" class="inline-flex items-center gap-1 px-3 py-1.5 font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">
+                    Bulk Import
+                  </a>
+                  <a href="{% url 'masters:customer_detail' 0 %}" class="inline-flex items-center gap-1 px-3 py-1.5 font-medium rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition-colors">
+                    View Sample Detail &rarr;
+                  </a>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="p-4 border-t border-line flex items-center justify-between text-xs text-ink-muted">
+      <div>Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} customers</div>
+      <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}" class="px-3 py-1.5 rounded border border-line hover:bg-surface-2 text-ink">Previous</a>
+        {% endif %}
+        <span class="px-3 py-1.5 font-mono">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}" class="px-3 py-1.5 rounded border border-line hover:bg-surface-2 text-ink">Next</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

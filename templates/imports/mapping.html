@@ -1,0 +1,166 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Step 2: Column Mapping - Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <!-- Stepper Breadcrumb Header -->
+  <div class="border-b border-line pb-4">
+    <div class="flex items-center gap-2 text-xs font-mono text-ink-muted mb-1">
+      <a href="{% url 'imports:dashboard' %}" class="hover:text-ink transition-colors">Import Center</a>
+      <span>/</span>
+      <span class="text-ink font-semibold">Step 2: Column Mapping</span>
+    </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h1 class="font-display text-xl font-bold text-ink tracking-tight">Worksheet & Column Mapping</h1>
+        <p class="text-sm text-ink-muted mt-0.5">
+          Map columns from <strong class="font-mono text-ink">{{ job.original_filename }}</strong> to the <strong>{{ category.name }}</strong> ERP fields.
+        </p>
+      </div>
+      <div class="text-right">
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
+          Format: {{ job.file_format|upper }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stepper Bar (6 Steps) -->
+  <div class="grid grid-cols-4 gap-2">
+    <div class="p-2.5 rounded-lg border border-line bg-surface-2/40 text-emerald-700 dark:text-emerald-400">
+      <span class="text-xs font-mono font-bold block uppercase">✓ Step 1</span>
+      <span class="text-sm font-medium">Uploaded</span>
+    </div>
+    <div class="p-2.5 rounded-lg border-2 border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200">
+      <span class="text-xs font-mono font-bold block uppercase text-emerald-700 dark:text-emerald-400">Step 2</span>
+      <span class="text-sm font-semibold">Column Mapping</span>
+    </div>
+    <div class="p-2.5 rounded-lg border border-line bg-surface-2/40 text-ink-muted">
+      <span class="text-xs font-mono font-bold block uppercase text-ink-muted/80">Step 3 & 4</span>
+      <span class="text-sm font-medium">Preview & Policies</span>
+    </div>
+    <div class="p-2.5 rounded-lg border border-line bg-surface-2/40 text-ink-muted">
+      <span class="text-xs font-mono font-bold block uppercase text-ink-muted/80">Step 5 & 6</span>
+      <span class="text-sm font-medium">Execute & Report</span>
+    </div>
+  </div>
+
+  <!-- Mapping Card -->
+  <div class="bg-surface border border-line rounded-xl p-6 sm:p-8 shadow-warm space-y-6">
+    <form method="post" action="{% url 'imports:mapping' job_uuid=job.job_uuid %}" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Multi-sheet Selector (for .xlsx) -->
+      {% if sheets and sheets|length > 1 %}
+        <div class="p-4 rounded-lg bg-surface-2 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <label for="id_sheet_selector" class="text-sm font-semibold text-ink block">Select Excel Worksheet</label>
+            <span class="text-xs text-ink-muted">Multiple sheets detected. Choose the worksheet containing target data.</span>
+          </div>
+          <select
+            id="id_sheet_selector"
+            name="selected_sheet"
+            onchange="window.location.href='?sheet=' + encodeURIComponent(this.value);"
+            class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-ink focus:border-emerald-700"
+          >
+            {% for s in sheets %}
+              <option value="{{ s }}" {% if s == selected_sheet %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <input type="hidden" name="selected_sheet" value="{{ selected_sheet }}">
+      {% endif %}
+
+      <!-- Detected Headers Strip -->
+      <div class="space-y-2">
+        <span class="text-xs font-semibold text-ink-muted uppercase tracking-wider font-mono">
+          Detected File Headers ({{ detected_headers|length }})
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          {% for h in detected_headers %}
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-2 text-ink border border-line">
+              {{ h }}
+            </span>
+          {% empty %}
+            <span class="text-xs text-danger">No columns detected in the selected worksheet.</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Field Mapping Table -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-ink uppercase tracking-wider font-mono">
+            ERP Field Mapping Configuration
+          </span>
+          <span class="text-xs text-ink-muted">
+            Fields marked with <span class="text-danger font-bold">*</span> are strictly required.
+          </span>
+        </div>
+
+        <div class="border border-line rounded-lg overflow-hidden">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+              <tr>
+                <th scope="col" class="px-4 py-2.5 font-semibold w-1/3">Target ERP Field</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold w-1/4">Field Requirement</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold w-5/12">Spreadsheet Source Column</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {% for form_field in form %}
+                <tr class="hover:bg-surface-2/40 transition-colors">
+                  <td class="px-4 py-3">
+                    <span class="font-semibold text-ink block text-sm">{{ form_field.label }}</span>
+                    <span class="font-mono text-xs text-ink-muted">{{ form_field.name }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    {% if form_field.field.required %}
+                      <span class="inline-flex items-center gap-1 text-xs font-mono font-bold px-2 py-0.5 rounded bg-danger/10 text-danger border border-danger/20">
+                        Required *
+                      </span>
+                    {% else %}
+                      <span class="inline-flex items-center gap-1 text-xs font-mono font-medium px-2 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
+                        Optional
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td class="px-4 py-3">
+                    {{ form_field }}
+                    {% if form_field.errors %}
+                      <p class="text-xs text-danger mt-1">{{ form_field.errors.0 }}</p>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="pt-4 border-t border-line flex items-center justify-between">
+        <a
+          href="{% url 'imports:upload' %}"
+          class="px-4 py-2 text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+        >
+          ← Back to Upload
+        </a>
+
+        <button
+          type="submit"
+          class="touch-target inline-flex items-center gap-2 px-5 py-2.5 bg-[#164e3b] hover:bg-[#0f392b] text-white font-semibold text-xs rounded-md shadow-warm hover:brightness-105 active:scale-98 transition-all"
+        >
+          <span>Validate & Preview Records</span>
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

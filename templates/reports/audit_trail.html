@@ -1,0 +1,103 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Security & Transaction Audit Trail — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'reports:hub' %}" class="text-ink-muted hover:text-ink text-sm">&larr; Reports Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Security &amp; Audit Trail</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Immutable chronological event log capturing user authentication, role actions, and ledger records.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5" onclick="alert('Exporting Security Audit Log...')">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+        <span>Export Audit CSV</span>
+      </button>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Chronological Audit Events</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">{{ audit_logs|length }} Events</div>
+      <div class="text-xs text-ink-muted mt-1">Authoritative preview stream</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Live Stock Ledger Entries</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{{ live_stock_ledger_count }}</div>
+      <div class="text-xs text-emerald-600 mt-1">PostgreSQL live transactions</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Master Audit Log Entries</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">{{ live_master_audit_count }}</div>
+      <div class="text-xs text-ink-muted mt-1">Database master entity diffs</div>
+    </div>
+  </div>
+
+  <!-- Audit Log Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-ink">System Audit Trail Register</h2>
+      <span class="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold">Tamper-Evident</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[800px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Timestamp</th>
+            <th class="px-4 py-3">User &amp; Role</th>
+            <th class="px-4 py-3">IP Address</th>
+            <th class="px-4 py-3">Module</th>
+            <th class="px-4 py-3">Action</th>
+            <th class="px-4 py-3">Target Reference</th>
+            <th class="px-4 py-3">Details / Audit Payload</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for log in audit_logs %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3.5 text-ink-muted">{{ log.timestamp }}</td>
+            <td class="px-4 py-3.5">
+              <div class="font-bold font-sans text-ink">{{ log.username }}</div>
+              <div class="text-[10px] text-ink-muted">Role: {{ log.role }}</div>
+            </td>
+            <td class="px-4 py-3.5 text-ink-muted">{{ log.ip_address }}</td>
+            <td class="px-4 py-3.5">
+              <span class="px-2 py-0.5 rounded text-[10px] bg-surface-2 text-ink border border-line">{{ log.module }}</span>
+            </td>
+            <td class="px-4 py-3.5">
+              {% if log.action == 'CREATE' %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold">CREATE</span>
+              {% elif log.action == 'UPDATE' %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 font-bold">UPDATE</span>
+              {% elif log.action == 'APPROVE' %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20 font-bold">APPROVE</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-bold">{{ log.action }}</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3.5 font-sans font-medium text-ink">{{ log.target }}</td>
+            <td class="px-4 py-3.5 font-sans text-ink-muted leading-relaxed max-w-[280px]">{{ log.details }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

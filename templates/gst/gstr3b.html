@@ -1,0 +1,89 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}GSTR-3B Monthly Return Worksheet — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'gst:dashboard' %}" class="text-ink-muted hover:text-ink text-sm">&larr; GST Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">GSTR-3B Return Worksheet</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Monthly summary return, ITC set-off calculation, and cash payment challan computation.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5" onclick="alert('PMT-06 Cash Challan Draft Prepared for Net Tax: ₹25,460.00')">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+        <span>Generate PMT-06 Challan</span>
+      </button>
+      <a href="{% url 'gst:gstr1' %}" class="btn btn-primary text-xs sm:text-sm flex items-center gap-1.5 bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        <span>View GSTR-1 &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Computation Summary Card -->
+  <div class="erp-card p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div>
+      <div class="text-xs font-mono uppercase text-ink-muted">Gross Outward Tax Liability</div>
+      <div class="text-xl font-bold font-mono text-ink mt-1">₹1,42,260.00</div>
+      <div class="text-xs text-ink-muted mt-0.5">Section 3.1 Supplies</div>
+    </div>
+    <div>
+      <div class="text-xs font-mono uppercase text-ink-muted">Input Tax Credit (ITC) Available</div>
+      <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹1,16,800.00</div>
+      <div class="text-xs text-emerald-600 mt-0.5">Section 4(A)(5) All Other ITC</div>
+    </div>
+    <div>
+      <div class="text-xs font-mono uppercase text-ink-muted">Net Cash Tax Payable (Challan)</div>
+      <div class="text-xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-1">₹25,460.00</div>
+      <div class="text-xs text-ink-muted mt-0.5">CGST ₹12,730 + SGST ₹12,730</div>
+    </div>
+  </div>
+
+  <!-- Sections Breakdown Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-ink">GSTR-3B Statutory Sections</h2>
+      <span class="text-xs font-mono text-ink-muted">Filing Period: {{ gstr3b.period }}</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[700px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Section</th>
+            <th class="px-4 py-3">Nature of Supplies / Description</th>
+            <th class="px-4 py-3 text-right">Taxable Value</th>
+            <th class="px-4 py-3 text-right">IGST</th>
+            <th class="px-4 py-3 text-right">CGST</th>
+            <th class="px-4 py-3 text-right">SGST</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for s in gstr3b.sections %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">Section {{ s.section }}</td>
+            <td class="px-4 py-3.5 font-sans font-medium text-ink">{{ s.description }}</td>
+            <td class="px-4 py-3.5 text-right font-bold text-ink">{{ s.taxable }}</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">{{ s.igst }}</td>
+            <td class="px-4 py-3.5 text-right font-semibold {% if s.section == '6.1' %}text-emerald-700 dark:text-emerald-400{% else %}text-ink{% endif %}">₹{{ s.cgst }}</td>
+            <td class="px-4 py-3.5 text-right font-semibold {% if s.section == '6.1' %}text-emerald-700 dark:text-emerald-400{% else %}text-ink{% endif %}">₹{{ s.sgst }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Accounts Payable Schedule — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Accounts Payable Schedule</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-semibold">AP</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Supplier bill settlement schedule with 3-way matching validation.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'finance:payment_create' %}" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        Post Vendor Payment
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Payables Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Total Payables</div>
+      <div class="text-xl font-bold font-mono text-ink mt-1">₹{{ summary.total_payable }}</div>
+      <div class="text-[11px] text-ink-muted mt-0.5">Approved vendor bills</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Due This Week</div>
+      <div class="text-xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">₹{{ summary.due_this_week }}</div>
+      <div class="text-[11px] text-amber-600 mt-0.5">Immediate disbursement</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Due This Month</div>
+      <div class="text-xl font-bold font-mono text-ink mt-1">₹{{ summary.due_this_month }}</div>
+      <div class="text-[11px] text-ink-muted mt-0.5">Scheduled cash outflow</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Disputed / QC Hold</div>
+      <div class="text-xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">₹{{ summary.disputed_hold }}</div>
+      <div class="text-[11px] text-rose-600 mt-0.5 font-medium">Payment blocked</div>
+    </div>
+  </div>
+
+  <!-- Vendor Payables Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[640px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Supplier Name</th>
+            <th class="px-4 py-3">Bill #</th>
+            <th class="px-4 py-3">Bill Date</th>
+            <th class="px-4 py-3">Due Date</th>
+            <th class="px-4 py-3 text-right">Amount (₹)</th>
+            <th class="px-4 py-3">3-Way Match</th>
+            <th class="px-4 py-3 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for v in vendors %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3 font-sans font-medium text-ink">{{ v.supplier_name }}</td>
+            <td class="px-4 py-3 text-emerald-700 dark:text-emerald-400 font-semibold">{{ v.bill_number }}</td>
+            <td class="px-4 py-3 text-ink-muted">{{ v.bill_date }}</td>
+            <td class="px-4 py-3 text-ink font-semibold">{{ v.due_date }}</td>
+            <td class="px-4 py-3 text-right font-bold text-ink">₹{{ v.amount }}</td>
+            <td class="px-4 py-3">
+              {% if v.match_status == 'MATCHED' %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Matched (PO/GRN)</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-semibold">QC Hold</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right">
+              {% if v.approval_status == 'APPROVED_FOR_PAYMENT' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Approved</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 font-semibold">On Hold</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

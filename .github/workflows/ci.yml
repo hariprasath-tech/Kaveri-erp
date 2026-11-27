@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: snackfactory
+          POSTGRES_USER: snackuser
+          POSTGRES_PASSWORD: snackpass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install system dependencies for WeasyPrint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libffi-dev shared-mime-info
+
+      - name: Install Node dependencies and build assets
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Ruff Linting
+        run: |
+          ruff check apps config tests
+
+      - name: Run Django System Checks
+        env:
+          SECRET_KEY: ci-secret-key-for-testing-only-12345
+          DATABASE_URL: postgres://snackuser:snackpass@localhost:5432/snackfactory
+          DEBUG: "False"
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run Migrations and Seed Demo Users
+        env:
+          SECRET_KEY: ci-secret-key-for-testing-only-12345
+          DATABASE_URL: postgres://snackuser:snackpass@localhost:5432/snackfactory
+          DEBUG: "False"
+          DEMO_MODE: "True"
+        run: |
+          python manage.py migrate
+          python manage.py create_demo_users
+
+      - name: Run Pytest Suite
+        env:
+          SECRET_KEY: ci-secret-key-for-testing-only-12345
+          DATABASE_URL: postgres://snackuser:snackpass@localhost:5432/snackfactory
+          DEBUG: "False"
+        run: |
+          pytest
+
+      - name: Verify Component Styleguide
+        run: |
+          python scripts/verify_styleguide.py

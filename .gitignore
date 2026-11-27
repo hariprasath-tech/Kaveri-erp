@@ -34,3 +34,15 @@ test-results/
 playwright-report/
 blob-report/
 .lighthouseci/
+
+# Large Demo & Walkthrough Videos (>100MB rejected by GitHub)
+kaveri_erp_*.mp4
+*.mp4
+!static/video/factory_bg.mp4
+
+# Scratch, test scripts, and runtime logs
+scratch/
+logs/
+*.log
+staticfiles/
+

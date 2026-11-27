@@ -1,0 +1,117 @@
+{% extends "base_app.html" %}
+
+{% block title %}Stock Adjustments — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'inventory:dashboard' %}" class="hover:underline">Inventory</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Stock Adjustments</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Stock Adjustments & Variance Corrections</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Physical cycle count reconciliations, wastage write-offs, and found inventory with mandatory audit explanations.</p>
+    </div>
+    {% if can_create_movement %}
+    <div>
+      <a href="{% url 'inventory:adjustment_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Stock Adjustment</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sub-Nav Tabs -->
+  {% include "inventory/nav_tabs.html" with active_tab="adjustments" %}
+
+  <!-- Adjustments Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-ink-muted uppercase font-mono text-xs tracking-wider border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Adjustment #</th>
+            <th class="px-3 py-3">Date</th>
+            <th class="px-3 py-3">Type</th>
+            <th class="px-3 py-3">Facility</th>
+            <th class="px-3 py-3">Product Item</th>
+            <th class="px-3 py-3">Mandatory Reason</th>
+            <th class="px-3 py-3 text-center">Status</th>
+            {% if can_approve_movement %}
+              <th class="px-4 py-3 text-right">Action</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-ink">
+          {% for adj in adjustments %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="px-4 py-3 font-mono font-bold text-[#164e3b] dark:text-emerald-400">
+              {{ adj.movement_number }}
+            </td>
+            <td class="px-3 py-3 text-xs text-ink-muted font-mono">
+              {{ adj.movement_date|date:"d-M-Y" }}
+            </td>
+            <td class="px-3 py-3">
+              {% if adj.dest_warehouse %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">ADD (+)</span>
+              {% else %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/20">DEDUCT (-)</span>
+              {% endif %}
+            </td>
+            <td class="px-3 py-3 text-xs font-mono">
+              {% if adj.dest_warehouse %}{{ adj.dest_warehouse.code }}{% else %}{{ adj.source_warehouse.code }}{% endif %}
+            </td>
+            <td class="px-3 py-3">
+              {% for it in adj.items.all %}
+                <div class="text-xs">
+                  <strong>{{ it.product.code }}</strong>: {{ it.quantity|floatformat:2 }}
+                  {% if it.batch %}<span class="text-ink-muted">({{ it.batch.batch_number }})</span>{% endif %}
+                </div>
+              {% endfor %}
+            </td>
+            <td class="px-3 py-3 text-xs text-ink-muted max-w-[200px] truncate" title="{{ adj.reason }}">
+              {{ adj.reason }}
+            </td>
+            <td class="px-3 py-3 text-center">
+              {% if adj.status == 'APPROVED' %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">POSTED</span>
+              {% elif adj.status == 'DRAFT' %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-700 border border-amber-500/20">PENDING APPROVAL</span>
+              {% else %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-2 text-ink-muted border border-line">{{ adj.status }}</span>
+              {% endif %}
+            </td>
+            {% if can_approve_movement %}
+            <td class="px-4 py-3 text-right text-xs">
+              {% if adj.status == 'DRAFT' %}
+                <form method="post" action="{% url 'inventory:movement_approve' adj.id %}" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+                    Approve & Post
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-ink-muted text-[11px]">Approved</span>
+              {% endif %}
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="px-4 py-12 text-center text-ink-muted text-sm">
+              No stock adjustments recorded.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

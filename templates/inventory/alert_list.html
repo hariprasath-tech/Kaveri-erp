@@ -1,0 +1,148 @@
+{% extends "base_app.html" %}
+
+{% block title %}Stock Alerts & Thresholds — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'inventory:dashboard' %}" class="hover:underline">Inventory</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Stock Alerts</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Real-Time Inventory Alerts</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Automated triggers for out-of-stock items, safety buffer breaches, reorder points, and expiring batches.</p>
+    </div>
+  </div>
+
+  <!-- Sub-Nav Tabs -->
+  {% include "inventory/nav_tabs.html" with active_tab="alerts" %}
+
+  <!-- Filter -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-5">
+      <select name="type" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Alert Categories</option>
+        {% for code, label in alert_types %}
+          <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-4">
+      <select name="resolved" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="no" {% if resolved == 'no' %}selected{% endif %}>Active / Unresolved Alerts Only</option>
+        <option value="yes" {% if resolved == 'yes' %}selected{% endif %}>Resolved / Acknowledged Alerts</option>
+        <option value="all" {% if resolved == 'all' %}selected{% endif %}>All Records (History)</option>
+      </select>
+    </div>
+    <div class="sm:col-span-3 flex items-center gap-2">
+      <button type="submit" class="w-full px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] text-white hover:bg-[#123e2f] transition-colors">
+        Filter Alerts
+      </button>
+      {% if selected_type or resolved != 'no' %}
+        <a href="{% url 'inventory:alert_list' %}" class="px-2.5 py-2 text-sm font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:bg-surface-2 transition-colors">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Alerts Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-ink-muted uppercase font-mono text-xs tracking-wider border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Alert Trigger</th>
+            <th class="px-3 py-3">Product SKU</th>
+            <th class="px-3 py-3">Warehouse</th>
+            <th class="px-3 py-3">Batch</th>
+            <th class="px-3 py-3 text-right">Current Qty</th>
+            <th class="px-3 py-3 text-right">Threshold</th>
+            <th class="px-3 py-3 text-center">Status</th>
+            <th class="px-4 py-3 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-ink">
+          {% for a in page_obj %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono
+                {% if a.alert_type == 'OUT_OF_STOCK' %}bg-rose-500/10 text-rose-700 border border-rose-500/20
+                {% elif a.alert_type == 'LOW_STOCK' %}bg-amber-500/10 text-amber-700 border border-amber-500/20
+                {% elif a.alert_type == 'EXPIRING_SOON' %}bg-orange-500/10 text-orange-700 border border-orange-500/20
+                {% elif a.alert_type == 'EXPIRED' %}bg-purple-500/10 text-purple-700 border border-purple-500/20
+                {% else %}bg-blue-500/10 text-blue-700 border border-blue-500/20{% endif %}">
+                {{ a.get_alert_type_display }}
+              </span>
+              <div class="text-[11px] font-mono text-ink-muted mt-1">{{ a.created_at|date:"d-M-Y H:i" }}</div>
+            </td>
+            <td class="px-3 py-3">
+              <div class="font-bold text-xs">{{ a.product.name }}</div>
+              <div class="font-mono text-[11px] text-ink-muted">{{ a.product.code }}</div>
+            </td>
+            <td class="px-3 py-3 font-mono text-xs">
+              {% if a.warehouse %}{{ a.warehouse.code }}{% else %}All Sites{% endif %}
+            </td>
+            <td class="px-3 py-3 font-mono text-xs">
+              {% if a.batch %}{{ a.batch.batch_number }}{% else %}—{% endif %}
+            </td>
+            <td class="px-3 py-3 text-right font-mono font-bold text-ink">
+              {{ a.current_quantity|floatformat:2 }}
+            </td>
+            <td class="px-3 py-3 text-right font-mono text-xs text-ink-muted">
+              {{ a.threshold_quantity|floatformat:2 }}
+            </td>
+            <td class="px-3 py-3 text-center">
+              {% if a.is_resolved %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-2 text-ink-muted border border-line">Resolved</span>
+              {% else %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-700 border border-rose-500/20">ACTIVE</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right text-xs">
+              {% if not a.is_resolved %}
+                <form method="post" action="{% url 'inventory:alert_resolve' a.id %}" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="font-semibold text-[#164e3b] dark:text-emerald-400 hover:underline">
+                    Acknowledge
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-ink-muted text-[11px]">{{ a.resolved_at|date:"d-M" }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="px-4 py-12 text-center text-ink-muted text-sm">
+              No alerts matching criteria. All inventory buffers are optimal.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="px-4 py-3 bg-surface border-t border-line flex items-center justify-between text-xs text-ink-muted">
+      <div>
+        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} alerts
+      </div>
+      <div class="flex items-center gap-1 font-mono">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&type={{ selected_type }}&resolved={{ resolved }}" class="px-2.5 py-1 rounded border border-line hover:bg-surface-2 text-ink">Previous</a>
+        {% endif %}
+        <span class="px-2.5 py-1 font-bold text-ink">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&type={{ selected_type }}&resolved={{ resolved }}" class="px-2.5 py-1 rounded border border-line hover:bg-surface-2 text-ink">Next</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

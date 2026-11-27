@@ -1,0 +1,94 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Bank Account Reconciliation — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Bank Account Reconciliation</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">BRS</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">{{ recon.account_name }} (A/C: {{ recon.account_number }})</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'finance:dashboard' %}" class="btn btn-secondary text-xs sm:text-sm">
+        &larr; Finance Hub
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Reconciliation Summary Balance Sheet -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Bank Statement Balance</div>
+      <div class="text-xl font-bold font-mono text-ink mt-1">₹{{ recon.statement_balance }}</div>
+      <div class="text-[11px] text-ink-muted mt-0.5">As per bank feed</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">General Ledger Balance</div>
+      <div class="text-xl font-bold font-mono text-ink mt-1">₹{{ recon.book_balance }}</div>
+      <div class="text-[11px] text-ink-muted mt-0.5">ERP book balance</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Reconciled Balance</div>
+      <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ recon.reconciled_balance }}</div>
+      <div class="text-[11px] text-emerald-600 mt-0.5 font-medium">After timing adjustments</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Net Variance</div>
+      <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ recon.variance }}</div>
+      <div class="text-[11px] text-emerald-600 mt-0.5 font-medium">Fully balanced</div>
+    </div>
+  </div>
+
+  <!-- Reconciled Statement Entries -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="p-4 border-b border-line">
+      <h2 class="text-sm font-bold text-ink">Recent Matched Statement Transactions</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[500px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Date</th>
+            <th class="px-4 py-3">Transaction Description</th>
+            <th class="px-4 py-3">Type</th>
+            <th class="px-4 py-3 text-right">Amount (₹)</th>
+            <th class="px-4 py-3 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for entry in recon.statement_entries %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3 text-ink-muted">{{ entry.date }}</td>
+            <td class="px-4 py-3 font-sans font-medium text-ink">{{ entry.description }}</td>
+            <td class="px-4 py-3">
+              {% if entry.type == 'CR' %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-bold">Credit (CR)</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-bold">Debit (DR)</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right font-bold text-ink">₹{{ entry.amount }}</td>
+            <td class="px-4 py-3 text-right">
+              <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Matched</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

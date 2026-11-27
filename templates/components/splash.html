@@ -1,34 +1,100 @@
-{# Full-viewport Splash Loading Component #}
-{# Shows rotating scene and murukku spiral indicator, skippable #}
 {% load static %}
+{# Cinematic Website Startup Splash Screen Component #}
+{# Shows branded loading experience on first session visit with smooth fade out #}
+
 <div
-  x-data="{ show: true }"
-  x-show="show"
-  x-init="setTimeout(() => { show = false }, 1800)"
-  class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg text-ink select-none"
-  role="region"
+  id="kaveri-splash-screen"
+  class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#071d15] text-white select-none overflow-hidden transition-all duration-500 ease-out"
+  style="display: none;"
+  role="status"
+  aria-live="polite"
   aria-label="Loading Kaveri Foods ERP"
-  id="splash-loading-screen"
 >
-  <div class="flex flex-col items-center text-center p-6 anim-fade-up max-w-sm">
-    <div class="relative w-24 h-24 mb-6">
-      <img src="{% static 'img/icons/spiral.svg' %}" alt="Murukku Spiral Mark" class="w-full h-full anim-spin-spiral" width="96" height="96">
+  <!-- Photorealistic Factory Cleanroom Background -->
+  <div
+    class="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-luminosity scale-105 transform transition-transform duration-1000 ease-out"
+    style="background-image: url('{% static 'img/generated/splash_factory.webp' %}');"
+  ></div>
+
+  <!-- Deep Forest Atmospheric Gradient Overlay -->
+  <div class="absolute inset-0 bg-gradient-to-t from-[#051710] via-[#0b281d]/85 to-[#051710]/90"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-500/15 via-transparent to-black/70 pointer-events-none"></div>
+
+  <!-- Centered Startup Brand Container -->
+  <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-md w-full">
+    <!-- Emblem with Subtle Emerald Aura Glow -->
+    <div class="relative mb-6">
+      <div class="absolute -inset-4 rounded-3xl bg-emerald-500/20 blur-xl animate-pulse"></div>
+      <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#1b503c] to-[#0f3426] p-4 border border-emerald-400/30 shadow-2xl flex items-center justify-center">
+        <img src="{% static 'img/icons/icon.svg' %}" alt="Kaveri Foods Logo" class="w-full h-full object-contain filter drop-shadow" width="96" height="96">
+      </div>
     </div>
 
-    <h1 class="font-display text-2xl font-bold tracking-tight text-ink mb-1">
+    <!-- Title & Subtitle -->
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-[0.2em] uppercase leading-tight mb-1.5 drop-shadow-md">
       Kaveri Foods
     </h1>
-    <p class="text-xs uppercase font-mono tracking-widest text-ink-muted mb-8">
+    <p class="text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-emerald-300 font-semibold mb-8 drop-shadow">
       Order-to-Audit ERP
     </p>
 
-    <!-- Skip Button -->
-    <button
-      type="button"
-      @click="show = false"
-      class="text-xs font-semibold text-brand hover:underline px-3 py-1 rounded"
-    >
-      Skip intro &rarr;
-    </button>
+    <!-- Subtle Animated Progress Indicator -->
+    <div class="w-48 sm:w-60 h-1.5 bg-white/10 rounded-full overflow-hidden mb-4 relative shadow-inner">
+      <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-[#ea580c] rounded-full transition-all duration-700 ease-out w-0"></div>
+    </div>
+
+    <!-- Live Workspace Preparing Status Text -->
+    <p id="splash-status-text" class="text-xs sm:text-sm font-mono text-emerald-100/90 tracking-wider flex items-center gap-2">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+      <span>Preparing your workspace...</span>
+    </p>
   </div>
 </div>
+
+<script>
+  (function() {
+    try {
+      var splashEl = document.getElementById('kaveri-splash-screen');
+      if (!splashEl) return;
+      var motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || 
+                          document.documentElement.getAttribute('data-motion') === 'off' ||
+                          new URLSearchParams(window.location.search).get('motion') === 'off';
+      var splashSeen = sessionStorage.getItem('kaveri-splash-seen');
+      var isExplicitSplash = new URLSearchParams(window.location.search).get('splash') === '1';
+
+      if (motionReduced || (splashSeen && !isExplicitSplash)) {
+        // Skip splash on subsequent page visits or when reduced motion is preferred
+        splashEl.style.display = 'none';
+        return;
+      }
+
+      // Display splash immediately
+      splashEl.style.display = 'flex';
+      var bar = document.getElementById('splash-progress-bar');
+      var status = document.getElementById('splash-status-text');
+
+      // Animate progress bar smoothly
+      requestAnimationFrame(function() {
+        if (bar) bar.style.width = '70%';
+      });
+
+      // Complete initialization in 850ms
+      setTimeout(function() {
+        if (bar) bar.style.width = '100%';
+        if (status) status.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Workspace Ready';
+
+        // Smooth transition / fade-out
+        setTimeout(function() {
+          splashEl.style.opacity = '0';
+          splashEl.style.pointerEvents = 'none';
+          sessionStorage.setItem('kaveri-splash-seen', 'true');
+          setTimeout(function() {
+            splashEl.style.display = 'none';
+          }, 450);
+        }, 200);
+      }, 750);
+    } catch(e) {
+      if (splashEl) splashEl.style.display = 'none';
+    }
+  })();
+</script>

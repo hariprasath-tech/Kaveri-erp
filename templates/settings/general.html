@@ -1,0 +1,155 @@
+{% extends "base_app.html" %}
+
+{% block title %}System Settings & Preferences — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6 max-w-full">
+  <!-- Preview Contract Mode Banner -->
+  <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <h4 class="text-xs font-mono font-bold tracking-wider uppercase">Preview Contract Mode — Verified F3.2 Batch 6 Schema (Zero Database Mutation)</h4>
+        <p class="text-xs text-amber-700/80 dark:text-amber-400/80">Module 14: System Settings, Statutory Identifiers, Thermal Printers, and Infrastructure Telemetry.</p>
+      </div>
+    </div>
+    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 flex-shrink-0">
+      Preview Contract
+    </span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink font-heading">System Settings & Plant Configuration</h1>
+      <p class="text-sm text-ink-muted">Company statutory identifiers, thermal printers, Daphne/Postgres telemetry, and global preferences.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'settings_users' %}" class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-2 text-ink hover:bg-surface-3 border border-line transition-all">
+        User Accounts &rarr;
+      </a>
+      <a href="{% url 'healthz' %}" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 transition-all">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Healthz Endpoint
+      </a>
+    </div>
+  </div>
+
+  <!-- Settings Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Company Statutory Details -->
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm-sm space-y-4">
+      <h3 class="text-sm font-semibold text-ink font-heading border-b border-line pb-2 flex items-center justify-between">
+        <span>Company Statutory Master</span>
+        <span class="text-xs font-mono text-ink-muted">ROC / MCA Registered</span>
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <span class="text-ink-muted">Legal Entity Name:</span>
+          <div class="font-semibold text-ink mt-0.5">{{ settings_data.company.legal_name }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">Trade Brand:</span>
+          <div class="font-semibold text-ink mt-0.5">{{ settings_data.company.trade_name }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">GSTIN:</span>
+          <div class="font-mono font-bold text-primary mt-0.5">{{ settings_data.company.gstin }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">Permanent Account Number (PAN):</span>
+          <div class="font-mono font-bold text-ink mt-0.5">{{ settings_data.company.pan }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">FSSAI Central License:</span>
+          <div class="font-mono text-ink mt-0.5">{{ settings_data.company.fssai_license }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">Corporate Identity (CIN):</span>
+          <div class="font-mono text-ink mt-0.5">{{ settings_data.company.cin }}</div>
+        </div>
+        <div class="sm:col-span-2">
+          <span class="text-ink-muted">Factory Registered Address:</span>
+          <div class="text-ink mt-0.5 leading-relaxed">{{ settings_data.company.registered_address }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Infrastructure Telemetry -->
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm-sm space-y-4">
+      <h3 class="text-sm font-semibold text-ink font-heading border-b border-line pb-2 flex items-center justify-between">
+        <span>Infrastructure & Node Telemetry</span>
+        <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400">Node Healthy</span>
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <span class="text-ink-muted">Django Framework:</span>
+          <div class="font-mono font-semibold text-ink mt-0.5">{{ settings_data.diagnostics.django_version }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">ASGI Server:</span>
+          <div class="font-mono font-semibold text-ink mt-0.5">{{ settings_data.diagnostics.asgi_server }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">Database Engine:</span>
+          <div class="font-mono font-semibold text-ink mt-0.5">{{ settings_data.diagnostics.database_engine }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">Distributed Redis:</span>
+          <div class="font-mono font-semibold text-ink mt-0.5">{{ settings_data.diagnostics.redis_cache }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">DB Connection Pool:</span>
+          <div class="font-mono text-ink mt-0.5">{{ settings_data.diagnostics.active_db_pool }}</div>
+        </div>
+        <div>
+          <span class="text-ink-muted">Audit Trail Immutability:</span>
+          <div class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">{{ settings_data.diagnostics.audit_immutability }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thermal Printers & Peripherals -->
+  <div class="p-5 rounded-xl bg-surface border border-line shadow-warm-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-semibold text-ink font-heading">Thermal Printers & Plant Peripherals</h3>
+      <span class="text-xs font-mono text-ink-muted">3 Connected Terminals</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[650px]">
+        <thead>
+          <tr class="border-b border-line text-xs font-mono font-medium text-ink-muted uppercase bg-surface-2/50">
+            <th class="py-2.5 px-3">Printer ID</th>
+            <th class="py-2.5 px-3">Peripheral Name</th>
+            <th class="py-2.5 px-3">Hardware Model</th>
+            <th class="py-2.5 px-3">LAN IP & Port</th>
+            <th class="py-2.5 px-3">Dedicated Purpose</th>
+            <th class="py-2.5 px-3">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-sm">
+          {% for p in settings_data.printers %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-3 font-mono text-xs font-bold text-primary">{{ p.id }}</td>
+            <td class="py-3 px-3 font-semibold text-ink">{{ p.name }}</td>
+            <td class="py-3 px-3 text-xs text-ink-muted font-mono">{{ p.model }}</td>
+            <td class="py-3 px-3 font-mono text-xs text-ink">{{ p.ip }}:{{ p.port }}</td>
+            <td class="py-3 px-3 text-xs text-ink">{{ p.purpose }}</td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                {{ p.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

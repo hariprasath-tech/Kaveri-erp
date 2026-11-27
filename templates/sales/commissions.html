@@ -1,0 +1,75 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Sales Performance & Commissions — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <div class="pb-4 border-b border-line">
+    <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Sales Performance & Commission Sheet</h1>
+    <p class="text-sm text-ink-muted mt-1">Monthly targets, quota achievement, and accrued sales representative incentives.</p>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Overall Month Summary -->
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono text-ink-muted">Period</div>
+      <div class="text-lg font-bold text-ink font-mono mt-1">{{ commissions.month }}</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono text-ink-muted">Total Monthly Target</div>
+      <div class="text-lg font-bold text-ink font-mono mt-1">₹{{ commissions.overall_summary.total_monthly_target_inr }}</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono text-ink-muted">Booked MTD</div>
+      <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">₹{{ commissions.overall_summary.total_booked_mtd_inr }}</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono text-ink-muted">Total Accrued Incentives</div>
+      <div class="text-lg font-bold text-amber-600 dark:text-amber-400 font-mono mt-1">₹{{ commissions.overall_summary.total_incentives_accrued_inr }}</div>
+    </div>
+  </div>
+
+  <!-- Rep Performance Table -->
+  <div class="erp-card overflow-hidden">
+    <div class="p-4 border-b border-line">
+      <h2 class="text-base font-bold text-ink">Field Sales Representatives Breakdown</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm font-mono text-xs">
+        <thead class="bg-surface-2 uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Sales Representative</th>
+            <th class="px-4 py-3">Beat / Region</th>
+            <th class="px-4 py-3">Monthly Target</th>
+            <th class="px-4 py-3">Achieved MTD</th>
+            <th class="px-4 py-3">Achievement %</th>
+            <th class="px-4 py-3">Orders</th>
+            <th class="px-4 py-3 text-right">Incentive (INR)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for rep in commissions.salesmen %}
+          <tr>
+            <td class="px-4 py-3 font-sans font-medium text-ink">{{ rep.name }} ({{ rep.username }})</td>
+            <td class="px-4 py-3 text-ink-muted">{{ rep.beat_region }}</td>
+            <td class="px-4 py-3 text-ink">₹{{ rep.target_inr }}</td>
+            <td class="px-4 py-3 text-emerald-600 dark:text-emerald-400 font-semibold">₹{{ rep.achieved_inr }}</td>
+            <td class="px-4 py-3 font-bold text-ink">{{ rep.achievement_pct }}</td>
+            <td class="px-4 py-3 text-ink">{{ rep.orders_count }}</td>
+            <td class="px-4 py-3 text-right font-bold text-amber-600 dark:text-amber-400">₹{{ rep.earned_incentive_inr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

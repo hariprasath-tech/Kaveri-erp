@@ -6,11 +6,13 @@
     query: '',
     selectedIndex: 0,
     commands: [
-      { id: 'new_order', label: 'Create New Sales Order', section: 'Sales', shortcut: 'G O', url: '/sales/orders/new/' },
-      { id: 'stock_ledger', label: 'View Stock Ledger & Movements', section: 'Inventory', shortcut: 'G S', url: '/inventory/ledger/' },
-      { id: 'prod_run', label: 'Start Production Run (Murukku 200g)', section: 'Production', shortcut: 'G P', url: '/production/runs/new/' },
-      { id: 'gst_summary', label: 'Export GSTR-1 & Sales Register', section: 'Reports', shortcut: 'G R', url: '/reports/sales/' },
-      { id: 'ask_ai', label: 'Ask AI Assistant for ERP Help', section: 'Assistant', shortcut: '?', url: '#assistant' }
+      { id: 'stock_overview', label: 'View Stock Balances & Locations', section: 'Inventory', shortcut: 'G I', url: '/inventory/overview/' },
+      { id: 'stock_ledger', label: 'View Immutable Stock Ledger', section: 'Inventory', shortcut: 'G L', url: '/inventory/ledger/' },
+      { id: 'product_catalog', label: 'Product & SKU Master Directory', section: 'Masters', shortcut: 'G M', url: '/masters/products/' },
+      { id: 'customer_directory', label: 'Customer & Retailer Register', section: 'Masters', shortcut: 'G C', url: '/masters/customers/' },
+      { id: 'import_center', label: 'Universal Excel & CSV Import Center', section: 'Imports', shortcut: 'G E', url: '/imports/' },
+      { id: 'gst_rates', label: 'GST Tax Rates & HSN Master', section: 'Statutory', shortcut: 'G T', url: '/masters/gst/' },
+      { id: 'ask_ai', label: 'Ask Hey Dragon Voice & AI Assistant', section: 'Assistant', shortcut: '?', url: '#assistant' }
     ],
     get filteredCommands() {
       if (!this.query) return this.commands;
@@ -28,20 +30,21 @@
   }"
   @keydown.window.prevent.cmd.k="open = true"
   @keydown.window.prevent.ctrl.k="open = true"
+  @open-command-palette.window="open = true"
   @keydown.escape.window="open = false"
   :data-dialog-open="open ? 'true' : 'false'"
-  class="relative z-50"
-  style="display: none;"
+  class="fixed inset-0 z-50 overflow-y-auto"
   x-show="open"
   id="command-palette-modal"
+  style="display: none;"
 >
   <!-- Backdrop -->
   <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="open = false"></div>
 
   <!-- Palette Dialog -->
-  <div class="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 lg:p-8 flex min-h-full items-start justify-center pt-20">
+  <div class="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 lg:p-8 flex min-h-full items-start justify-center pt-20 pointer-events-none">
     <div
-      class="w-full max-w-xl rounded-xl border border-line bg-surface p-2 shadow-warm-lg overflow-hidden"
+      class="w-full max-w-xl rounded-xl border border-line bg-surface p-2 shadow-warm-lg overflow-hidden pointer-events-auto"
       role="dialog"
       aria-modal="true"
       @click.stop
@@ -57,7 +60,7 @@
           class="w-full bg-transparent text-sm text-ink placeholder-ink-muted focus:outline-none p-1"
           x-init="$watch('open', value => { if (value) $nextTick(() => $el.focus()) })"
         />
-        <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
+        <kbd class="text-xs font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
           ESC
         </kbd>
       </div>
@@ -66,14 +69,14 @@
         <template x-for="(cmd, index) in filteredCommands" :key="cmd.id">
           <div
             @click="selectCommand(cmd)"
-            class="touch-target px-3 py-2 rounded-md flex items-center justify-between text-xs cursor-pointer transition-colors"
+            class="touch-target px-3 py-2 rounded-md flex items-center justify-between text-sm cursor-pointer transition-colors"
             :class="index === selectedIndex ? 'bg-brand/10 text-brand font-semibold' : 'text-ink hover:bg-surface-2'"
           >
             <div class="flex items-center gap-2">
-              <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted" x-text="cmd.section"></span>
+              <span class="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted" x-text="cmd.section"></span>
               <span x-text="cmd.label"></span>
             </div>
-            <kbd class="text-[10px] font-mono text-ink-muted" x-text="cmd.shortcut"></kbd>
+            <kbd class="text-xs font-mono text-ink-muted" x-text="cmd.shortcut"></kbd>
           </div>
         </template>
       </div>

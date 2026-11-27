@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verify Email - Kaveri Foods ERP</title>
+  <meta name="description" content="One cloud-hosted system taking Kaveri Foods from salesman order to monthly auditor's report">
+
+  <!-- FOUC & Motion Prevention Script (Synchronous, in head) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('kaveri-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (theme === 'dark' || (!theme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('motion') === 'off' || localStorage.getItem('kaveri-motion') === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.setAttribute('data-motion', 'off');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- PWA Manifest & Meta -->
+  <link rel="manifest" href="../static/manifest.webmanifest">
+  <meta name="theme-color" content="#D9541E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kaveri ERP">
+  <link rel="icon" type="image/png" sizes="64x64" href="../static/img/icons/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../static/img/icons/icon.svg">
+  <link rel="apple-touch-icon" href="../static/img/icons/icon-192.png">
+
+  <!-- Compiled Tailwind CSS with Fallback to Core CSS -->
+  <link rel="stylesheet" href="../static/dist/app.css">
+
+  
+</head>
+<body class="bg-bg text-ink min-h-screen flex flex-col font-sans transition-colors duration-180 selection:bg-brand-2/30" hx-boost="true">
+
+  <!-- Startup Cinematic Splash Screen -->
+  
+
+
+
+<div
+  id="kaveri-splash-screen"
+  class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#071d15] text-white select-none overflow-hidden transition-all duration-500 ease-out"
+  style="display: none;"
+  role="status"
+  aria-live="polite"
+  aria-label="Loading Kaveri Foods ERP"
+>
+  <!-- Photorealistic Factory Cleanroom Background -->
+  <div
+    class="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-luminosity scale-105 transform transition-transform duration-1000 ease-out"
+    style="background-image: url('/static/img/generated/splash_factory.webp');"
+  ></div>
+
+  <!-- Deep Forest Atmospheric Gradient Overlay -->
+  <div class="absolute inset-0 bg-gradient-to-t from-[#051710] via-[#0b281d]/85 to-[#051710]/90"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-500/15 via-transparent to-black/70 pointer-events-none"></div>
+
+  <!-- Centered Startup Brand Container -->
+  <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-md w-full">
+    <!-- Emblem with Subtle Emerald Aura Glow -->
+    <div class="relative mb-6">
+      <div class="absolute -inset-4 rounded-3xl bg-emerald-500/20 blur-xl animate-pulse"></div>
+      <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#1b503c] to-[#0f3426] p-4 border border-emerald-400/30 shadow-2xl flex items-center justify-center">
+        <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-full h-full object-contain filter drop-shadow" width="96" height="96">
+      </div>
+    </div>
+
+    <!-- Title & Subtitle -->
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-[0.2em] uppercase leading-tight mb-1.5 drop-shadow-md">
+      Kaveri Foods
+    </h1>
+    <p class="text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-emerald-300 font-semibold mb-8 drop-shadow">
+      Order-to-Audit ERP
+    </p>
+
+    <!-- Subtle Animated Progress Indicator -->
+    <div class="w-48 sm:w-60 h-1.5 bg-white/10 rounded-full overflow-hidden mb-4 relative shadow-inner">
+      <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-[#ea580c] rounded-full transition-all duration-700 ease-out w-0"></div>
+    </div>
+
+    <!-- Live Workspace Preparing Status Text -->
+    <p id="splash-status-text" class="text-xs sm:text-sm font-mono text-emerald-100/90 tracking-wider flex items-center gap-2">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+      <span>Preparing your workspace...</span>
+    </p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    try {
+      var splashEl = document.getElementById('kaveri-splash-screen');
+      if (!splashEl) return;
+      var motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || 
+                          document.documentElement.getAttribute('data-motion') === 'off' ||
+                          new URLSearchParams(window.location.search).get('motion') === 'off';
+      var splashSeen = sessionStorage.getItem('kaveri-splash-seen');
+      var isExplicitSplash = new URLSearchParams(window.location.search).get('splash') === '1';
+
+      if (motionReduced || (splashSeen && !isExplicitSplash)) {
+        // Skip splash on subsequent page visits or when reduced motion is preferred
+        splashEl.style.display = 'none';
+        return;
+      }
+
+      // Display splash immediately
+      splashEl.style.display = 'flex';
+      var bar = document.getElementById('splash-progress-bar');
+      var status = document.getElementById('splash-status-text');
+
+      // Animate progress bar smoothly
+      requestAnimationFrame(function() {
+        if (bar) bar.style.width = '70%';
+      });
+
+      // Complete initialization in 850ms
+      setTimeout(function() {
+        if (bar) bar.style.width = '100%';
+        if (status) status.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Workspace Ready';
+
+        // Smooth transition / fade-out
+        setTimeout(function() {
+          splashEl.style.opacity = '0';
+          splashEl.style.pointerEvents = 'none';
+          sessionStorage.setItem('kaveri-splash-seen', 'true');
+          setTimeout(function() {
+            splashEl.style.display = 'none';
+          }, 450);
+        }, 200);
+      }, 750);
+    } catch(e) {
+      if (splashEl) splashEl.style.display = 'none';
+    }
+  })();
+</script>
+
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Global Network Offline Alert Banner -->
+  <aside id="network-status-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-warn text-ink px-4 py-2 shadow-warm text-center text-sm font-semibold flex items-center justify-center gap-2" role="status" aria-live="polite" aria-hidden="true">
+    <svg class="w-4 h-4 text-ink flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 4.243a9 9 0 01-12.728 0m0 0l2.829-2.829m-2.829 2.829L3 21m5.464-12.536a5 5 0 017.072 0m-7.072 0l2.829 2.829M12 12h.01" />
+    </svg>
+    <span>You are currently offline. Orders and data are queued locally and will sync upon reconnecting.</span>
+  </aside>
+
+  <!-- PWA New Version Available Toast -->
+  <div id="pwa-update-toast" class="hidden fixed bottom-6 left-6 z-50 bg-surface text-ink border border-line rounded-md p-4 shadow-warm-lg flex items-center gap-4 max-w-sm" role="alert" aria-live="assertive">
+    <div class="flex-1">
+      <p class="font-semibold text-sm">New version available</p>
+      <p class="text-xs text-ink-muted">Refresh to load the latest factory updates.</p>
+    </div>
+    <button type="button" data-action="refresh" class="px-3 py-1.5 bg-brand text-white text-xs font-semibold rounded-sm hover:opacity-90 active:scale-95 transition-motion">
+      Refresh
+    </button>
+  </div>
+
+  <!-- App Header / Shell Anchor -->
+  
+<header class="w-full border-b border-line bg-surface/80 backdrop-blur-md sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand Logo and Name -->
+    <a href="/" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm">
+      <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-9 h-9 object-contain group-hover:scale-105 transition-motion" width="36" height="36">
+      <div class="flex flex-col">
+        <span class="font-display font-bold text-lg text-ink tracking-tight leading-tight">Kaveri Foods</span>
+        <span class="text-xs uppercase tracking-wider text-ink-muted font-mono font-medium">Order-to-Audit ERP</span>
+      </div>
+    </a>
+
+    <!-- Theme & Action Strip -->
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="window.Kaveri.Theme.toggle()" class="touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-sm transition-motion" aria-label="Toggle theme">
+        <!-- Sun/Moon Icon -->
+        <svg class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      
+    </div>
+  </div>
+</header>
+
+
+  <!-- Main Content Landmark -->
+  <main id="main-content" class="flex-1 w-full outline-none" tabindex="-1">
+    
+<div class="w-full flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-bg min-h-[calc(100vh-8rem)]">
+  <div
+    class="w-full max-w-md bg-surface border border-line rounded-xl p-6 sm:p-8 shadow-warm anim-fade-up"
+    x-data="{
+      digits: ['', '', '', '', '', ''],
+      cooldown: 48,
+      submitting: false,
+      init() {
+        if (this.cooldown > 0) {
+          const timer = setInterval(() => {
+            if (this.cooldown > 0) {
+              this.cooldown--;
+            } else {
+              clearInterval(timer);
+            }
+          }, 1000);
+        }
+        this.$nextTick(() => {
+          const el = document.getElementById('digit-0');
+          if (el) el.focus();
+        });
+      },
+      handleInput(index, event) {
+        const val = event.target.value.replace(/[^0-9]/g, '');
+        this.digits[index] = val ? val.slice(-1) : '';
+        this.syncHidden();
+        if (this.digits[index] && index < 5) {
+          const next = document.getElementById(`digit-${index + 1}`);
+          if (next) next.focus();
+        }
+      },
+      handleKeyDown(index, event) {
+        if (event.key === 'Backspace' && !this.digits[index] && index > 0) {
+          const prev = document.getElementById(`digit-${index - 1}`);
+          if (prev) {
+            prev.focus();
+            this.digits[index - 1] = '';
+            this.syncHidden();
+          }
+        }
+      },
+      handlePaste(event) {
+        event.preventDefault();
+        const pasteData = (event.clipboardData || window.clipboardData).getData('text').trim();
+        const numeric = pasteData.replace(/[^0-9]/g, '').slice(0, 6);
+        for (let i = 0; i < 6; i++) {
+          this.digits[i] = numeric[i] || '';
+        }
+        this.syncHidden();
+        const targetIndex = Math.min(numeric.length, 5);
+        const target = document.getElementById(`digit-${targetIndex}`);
+        if (target) target.focus();
+      },
+      syncHidden() {
+        const combined = this.digits.join('');
+        const hiddenInput = document.getElementById('id_otp_code');
+        if (hiddenInput) {
+          hiddenInput.value = combined;
+        }
+      }
+    }"
+  >
+    <!-- Brand Header -->
+    <div class="text-center mb-6">
+      <div class="inline-flex w-14 h-14 rounded-xl bg-emerald-500/10 items-center justify-center mb-3 shadow-warm-sm border border-emerald-500/20 text-[#164e3b]">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <h1 class="font-display text-2xl font-bold text-ink tracking-tight">Verify Your Email</h1>
+      <p class="text-sm text-ink-muted mt-1.5 leading-relaxed">
+        We sent a 6-digit verification code to<br>
+        <strong class="font-semibold text-ink font-mono">operator.murukku@kaverifoods.com</strong>
+      </p>
+    </div>
+
+    <!-- Flash Messages -->
+    
+
+    <!-- Form Validation Errors -->
+    
+
+    <!-- Verification Form -->
+    <form
+      method="post"
+      action="/accounts/register/verify-otp/"
+      @submit="syncHidden(); submitting = true"
+      class="space-y-6"
+      hx-boost="false"
+    >
+      <input type="hidden" name="csrfmiddlewaretoken" value="GkEs1yW6bAwGhBtcTGWEpITxNhg89XlX0Fi3mpujWZRHO4zSpVQu9tft04P5p020">
+
+      <!-- Hidden standard input submitted with the form -->
+      <input type="hidden" id="id_otp_code" name="otp_code" value="">
+
+      <!-- 6-digit Interactive Box Layout -->
+      <div>
+        <label class="block text-sm font-semibold text-ink text-center mb-3">
+          Enter 6-Digit Code
+        </label>
+        <div class="flex items-center justify-center gap-2 sm:gap-3" @paste="handlePaste($event)">
+          <template x-for="(digit, index) in digits" :key="index">
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="1"
+              :id="`digit-${index}`"
+              :value="digit"
+              @input="handleInput(index, $event)"
+              @keydown="handleKeyDown(index, $event)"
+              class="w-11 h-13 sm:w-12 sm:h-14 text-center font-mono font-bold text-xl rounded-lg border border-line bg-surface text-ink focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 transition-all shadow-warm-sm"
+              :aria-label="`Digit ${index + 1}`"
+              autocomplete="one-time-code"
+            />
+          </template>
+        </div>
+        <p class="text-xs text-ink-muted text-center mt-2.5">
+          Expires in 5 minutes • Single-use security code
+        </p>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        :disabled="submitting || digits.join('').length < 6"
+        class="w-full touch-target px-4 py-2.5 bg-[#164e3b] hover:bg-[#0f392b] text-white font-semibold text-sm rounded-md shadow-warm hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span x-show="!submitting" class="flex items-center gap-2">
+          <span>Activate Account</span>
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </span>
+        <span x-show="submitting" class="flex items-center gap-2" style="display: none;">
+          <svg class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span>Validating Code...</span>
+        </span>
+      </button>
+    </form>
+
+    <!-- Resend Code Section -->
+    <div class="mt-6 pt-5 border-t border-line text-center">
+      <form method="post" action="/accounts/register/resend-otp/" hx-boost="false">
+        <input type="hidden" name="csrfmiddlewaretoken" value="GkEs1yW6bAwGhBtcTGWEpITxNhg89XlX0Fi3mpujWZRHO4zSpVQu9tft04P5p020">
+        <p class="text-sm text-ink-muted mb-2">Didn't receive the email code?</p>
+        <button
+          type="submit"
+          :disabled="cooldown > 0"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-200 disabled:text-ink-muted disabled:cursor-not-allowed transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span x-show="cooldown > 0" x-text="`Resend code in (${cooldown}s)`"></span>
+          <span x-show="cooldown === 0">Resend Code Now</span>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-line/60">
+        <a
+          href="/accounts/register/"
+          class="text-sm text-ink-muted hover:text-ink transition-colors"
+        >
+          ← Register with a different email
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </main>
+
+  <!-- App Footer / Navigation Anchor -->
+  
+<footer class="w-full border-t border-line bg-surface py-6 text-center text-xs text-ink-muted mt-auto">
+  <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <p>&copy; 2026 Kaveri Foods. Built for Centre for Digital Infrastructure, NIT Tiruchirappalli.</p>
+    <div class="flex items-center gap-4">
+      <button type="button" onclick="window.Kaveri.Motion.toggle()" class="hover:underline">
+        Toggle Animation
+      </button>
+      <span class="text-line">•</span>
+      <span class="font-mono text-[11px]">v1.0.0</span>
+    </div>
+  </div>
+</footer>
+
+
+  <!-- Accessible Toast Notification Region -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md pointer-events-none" aria-live="polite" aria-atomic="false">
+    
+  </div>
+
+  <!-- Modals and Dialogs Portal Container -->
+  <div id="modal-container" class="relative z-50">
+    
+  </div>
+
+  <!-- Self-Hosted Zero-CDN Scripts -->
+  <script src="../static/vendor/htmx.min.js"></script>
+  <script src="../static/vendor/alpine.min.js" defer></script>
+  <script src="../static/js/app.js"></script>
+
+  
+</body>
+</html>

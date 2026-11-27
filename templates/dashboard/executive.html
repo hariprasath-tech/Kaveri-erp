@@ -1,0 +1,281 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Executive Overview — Kaveri Foods ERP{% endblock %}
+{% block breadcrumb_title %}Executive Dashboard{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+  <!-- Top Executive Header Banner -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-5 sm:p-6 rounded-xl border border-line bg-surface shadow-warm">
+    <div class="flex items-center gap-4">
+      <div class="w-13 h-13 rounded-xl bg-gradient-to-br from-[#164e3b] to-[#0f3426] text-white flex items-center justify-center font-bold text-lg shadow-warm-sm flex-shrink-0 border border-emerald-400/20">
+        EX
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">Executive Control Centre</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            Plant Online
+          </span>
+        </div>
+        <p class="text-sm text-ink-muted mt-1">Holistic multi-plant operations, live stock valuation, and commercial telemetry.</p>
+      </div>
+    </div>
+
+    <!-- Live Status & Quick Action Buttons -->
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <a
+        href="{% url 'inventory:dashboard' %}"
+        class="touch-target px-3.5 py-2 text-sm font-semibold rounded-md border border-line bg-surface-2 hover:bg-surface text-ink transition-colors flex items-center gap-1.5 shadow-warm-sm"
+      >
+        <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <span>Inventory Hub</span>
+      </a>
+
+      <a
+        href="{% url 'masters:dashboard' %}"
+        class="touch-target px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#0f392b] text-white transition-colors flex items-center gap-1.5 shadow-warm-sm"
+      >
+        <svg class="w-4 h-4 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+        </svg>
+        <span>Master Data</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Primary Real-Time KPI Grid (PostgreSQL Live Data) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Card 1: Active Master SKUs (Live DB) -->
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium uppercase tracking-wider text-ink-muted mb-1.5">
+          <span>Active Products</span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">Live DB</span>
+        </div>
+        <div class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+          {{ inventory_metrics.active_skus|default:total_products|default:"0" }}
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-line/60 flex items-center justify-between text-xs text-ink-muted">
+        <span>Raw, Pkg & Finished Goods</span>
+        <a href="{% url 'masters:product_list' %}" class="text-emerald-700 dark:text-emerald-400 font-medium hover:underline">View Catalog &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Card 2: Total On-Hand Physical Stock (Live DB) -->
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium uppercase tracking-wider text-ink-muted mb-1.5">
+          <span>Total Stock Qty</span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">Live DB</span>
+        </div>
+        <div class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight font-mono">
+          {{ inventory_metrics.total_stock_qty|default:"0.0000" }}
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-line/60 flex items-center justify-between text-xs text-ink-muted">
+        <span>Across {{ inventory_metrics.warehouse_summaries|length|default:"0" }} Facilities</span>
+        <a href="{% url 'inventory:stock_overview' %}" class="text-emerald-700 dark:text-emerald-400 font-medium hover:underline">Balances &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Card 3: Live Valuation in INR (Live DB / Scoped) -->
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium uppercase tracking-wider text-ink-muted mb-1.5">
+          <span>Inventory Valuation</span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">Live Costing</span>
+        </div>
+        <div class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+          {% if inventory_metrics.is_valuation_masked %}
+            <span class="text-ink-muted text-lg font-mono">Restricted</span>
+          {% else %}
+            ₹{{ inventory_metrics.total_valuation|default:"0.00" }}
+          {% endif %}
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-line/60 flex items-center justify-between text-xs text-ink-muted">
+        <span>Moving Weighted Average</span>
+        <span class="text-ink-muted font-mono">INR</span>
+      </div>
+    </div>
+
+    <!-- Card 4: Critical Stock Alerts (Live DB) -->
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium uppercase tracking-wider text-ink-muted mb-1.5">
+          <span>Stock Alerts</span>
+          {% if inventory_metrics.critical_alerts_count > 0 %}
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-rose-500/10 text-rose-700 dark:text-rose-300 font-semibold border border-rose-500/20">Action Required</span>
+          {% else %}
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">All Clear</span>
+          {% endif %}
+        </div>
+        <div class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+          {{ inventory_metrics.critical_alerts_count|default:"0" }}
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-line/60 flex items-center justify-between text-xs text-ink-muted">
+        <span>Reorder & Low Stock Triggers</span>
+        <a href="{% url 'inventory:alert_list' %}" class="text-emerald-700 dark:text-emerald-400 font-medium hover:underline">View Alerts &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Pipelines (Live Physical Warehouses + Planned Supply Chain) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Section A: Physical Warehouses & Locations (Live PostgreSQL) -->
+    <div class="lg:col-span-2 rounded-xl bg-surface border border-line shadow-warm p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-ink">Physical Warehouse Facilities</h2>
+          <p class="text-xs text-ink-muted mt-0.5">Live inventory balances tracked per storage location.</p>
+        </div>
+        <a href="{% url 'inventory:warehouse_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-medium hover:underline">
+          Manage Warehouses &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {% for wh in inventory_metrics.warehouse_summaries %}
+        <div class="p-4 rounded-lg bg-surface-2 border border-line flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-bold text-sm text-ink">{{ wh.name }}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-surface border border-line text-ink">{{ wh.code }}</span>
+            </div>
+            <div class="text-xs text-ink-muted mb-2">{{ wh.plant_name }}</div>
+          </div>
+          <div class="pt-2 border-t border-line/60 flex items-center justify-between text-xs font-mono">
+            <span class="text-ink-muted">{{ wh.sku_count }} SKUs</span>
+            <span class="font-bold text-ink">{{ wh.total_quantity }} units</span>
+          </div>
+        </div>
+        {% empty %}
+        <div class="sm:col-span-2 p-6 rounded-lg bg-surface-2 border border-line text-center text-sm text-ink-muted">
+          No warehouses found. <a href="{% url 'inventory:warehouse_create' %}" class="text-emerald-600 underline">Add initial warehouse</a>.
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Section B: Commercial & Procurement Preview Telemetry (Clearly Isolated) -->
+    <div class="rounded-xl bg-surface border border-line shadow-warm p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-display text-base font-bold text-ink">Commercial Pipelines</h2>
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B3-B7 Planned</span>
+        </div>
+        <p class="text-xs text-ink-muted mb-4">Pipeline indicators for upcoming sales, purchasing, and finance modules.</p>
+
+        <div class="space-y-3.5">
+          <!-- Sales Target -->
+          <div class="p-3 rounded-lg bg-surface-2 border border-line/60">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-ink">Monthly Sales Target</span>
+              <span class="font-mono font-bold text-emerald-600">{{ preview_data.sales_pipeline.achievement_percent }}</span>
+            </div>
+            <div class="w-full bg-surface h-2 rounded-full overflow-hidden border border-line/40">
+              <div class="bg-emerald-600 h-full rounded-full" style="width: 67.4%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-ink-muted mt-1.5 font-mono">
+              <span>Booked: ₹{{ preview_data.sales_pipeline.booked_mtd_inr }}</span>
+              <span>Target: ₹{{ preview_data.sales_pipeline.monthly_target_inr }}</span>
+            </div>
+          </div>
+
+          <!-- Open POs -->
+          <div class="p-3 rounded-lg bg-surface-2 border border-line/60 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-medium text-ink block">Inward Procurement</span>
+              <span class="text-ink-muted text-[11px] mt-0.5 block">{{ preview_data.procurement_pipeline.next_delivery_vendor }}</span>
+            </div>
+            <div class="text-right">
+              <span class="font-mono font-bold text-ink">{{ preview_data.procurement_pipeline.open_po_count }} Open POs</span>
+              <span class="text-ink-muted text-[11px] block">Due: {{ preview_data.procurement_pipeline.expected_delivery_date }}</span>
+            </div>
+          </div>
+
+          <!-- Receivables vs Payables -->
+          <div class="p-3 rounded-lg bg-surface-2 border border-line/60 flex items-center justify-between text-xs font-mono">
+            <div>
+              <span class="text-ink-muted text-[11px] block">Receivables (AR)</span>
+              <span class="font-bold text-emerald-600">₹{{ preview_data.financial_summary.total_receivables_inr }}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-ink-muted text-[11px] block">Payables (AP)</span>
+              <span class="font-bold text-amber-600">₹{{ preview_data.financial_summary.total_payables_inr }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-line text-[11px] text-ink-muted italic text-center">
+        Note: Commercial metrics above will connect to live databases in Phases B3 through B7.
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Operational Activity (Live PostgreSQL Ledger & Movements) -->
+  <div class="rounded-xl bg-surface border border-line shadow-warm p-5 sm:p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-base sm:text-lg font-bold text-ink">Recent Material Movements & Ledger Postings</h2>
+        <p class="text-xs text-ink-muted mt-0.5">Live immutable transactions recorded in PostgreSQL.</p>
+      </div>
+      <a href="{% url 'inventory:movement_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-medium hover:underline">
+        View All Movements &rarr;
+      </a>
+    </div>
+
+    <div class="overflow-x-auto border border-line rounded-lg">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 border-b border-line text-xs font-mono uppercase text-ink-muted">
+          <tr>
+            <th class="px-4 py-3">Movement #</th>
+            <th class="px-4 py-3">Type</th>
+            <th class="px-4 py-3">Reference Doc</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3 text-right">Timestamp</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line/60">
+          {% for mov in inventory_metrics.recent_movements %}
+          <tr class="hover:bg-surface-2/60 transition-colors">
+            <td class="px-4 py-3 font-mono font-medium text-ink">{{ mov.movement_number }}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold
+                {% if mov.movement_type == 'RECEIPT' %}bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20
+                {% elif mov.movement_type == 'ISSUE' %}bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20
+                {% elif mov.movement_type == 'TRANSFER' %}bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20
+                {% else %}bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20{% endif %}">
+                {{ mov.movement_type }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-ink-muted font-mono text-xs">{{ mov.reference_document|default:"—" }}</td>
+            <td class="px-4 py-3">
+              <span class="inline-flex items-center gap-1.5 text-xs text-ink font-medium">
+                <span class="w-1.5 h-1.5 rounded-full {% if mov.status == 'APPROVED' %}bg-emerald-600{% else %}bg-slate-500{% endif %}"></span>
+                {{ mov.status }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right text-xs text-ink-muted font-mono">{{ mov.created_at|date:"M d, Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="px-4 py-6 text-center text-sm text-ink-muted">
+              No recent movements recorded.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

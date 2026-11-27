@@ -1,0 +1,85 @@
+{% extends "base_app.html" %}
+
+{% block title %}Bill of Materials (BOM) Recipes — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'production:dashboard' %}" class="hover:underline">Production Desk</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Bill of Materials</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Bill of Materials (BOM) Recipes</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Approved production formulations for savory snack batches, ingredient ratios, and standard cost rollups.</p>
+    </div>
+    <div>
+      {% if can_create %}
+      <a href="{% url 'production:bom_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+        <span>New Recipe (BOM)</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm flex items-center gap-3">
+    <div class="flex-1 relative">
+      <input type="text" name="q" value="{{ search_q }}" placeholder="Search BOM code, finished SKU, savory recipe name..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+    </div>
+    <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-md bg-surface-2 hover:bg-line text-ink border border-line transition-colors">Filter</button>
+    {% if search_q %}
+    <a href="{% url 'production:bom_list' %}" class="text-sm text-ink-muted hover:text-ink">Reset</a>
+    {% endif %}
+  </form>
+
+  <!-- BOM Register Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2/70 text-xs text-ink-muted font-mono uppercase border-b border-line">
+          <tr>
+            <th class="py-3 px-4">BOM Code</th>
+            <th class="py-3 px-4">Finished Good SKU</th>
+            <th class="py-3 px-4">Recipe Name</th>
+            <th class="py-3 px-4 text-right">Batch Size</th>
+            <th class="py-3 px-4 text-right">Yield</th>
+            <th class="py-3 px-4 text-center">Ingredients</th>
+            <th class="py-3 px-4 text-right">Std Unit Cost (₹)</th>
+            <th class="py-3 px-4 text-center">Status</th>
+            <th class="py-3 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for b in recipes %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-4 font-mono font-medium text-[#164e3b] dark:text-emerald-400">
+              <a href="{% url 'production:bom_detail' b.id %}" class="hover:underline">{{ b.bom_code }}</a>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ b.finished_sku }}</td>
+            <td class="py-3 px-4 font-medium text-ink">{{ b.product_name }}</td>
+            <td class="py-3 px-4 font-mono text-right text-xs">{{ b.batch_size }}</td>
+            <td class="py-3 px-4 font-mono text-right text-xs font-semibold text-ink">{{ b.yield_packets }}</td>
+            <td class="py-3 px-4 font-mono text-center text-xs">{{ b.ingredient_count }} items</td>
+            <td class="py-3 px-4 font-mono text-right text-xs font-bold text-ink">₹ {{ b.std_unit_cost }}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2.5 py-0.5 text-xs font-mono font-bold rounded {% if b.status == 'ACTIVE' %}bg-emerald-100 text-emerald-800 border border-emerald-300{% else %}bg-surface-2 text-ink-muted border border-line{% endif %}">
+                {{ b.status }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <a href="{% url 'production:bom_detail' b.id %}" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded border border-line bg-surface hover:bg-surface-2 text-ink">
+                Recipe Details
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

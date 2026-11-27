@@ -1,0 +1,144 @@
+{% extends "base_app.html" %}
+
+{% block title %}{{ title }} — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider">
+    <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+    <span>/</span>
+    <a href="{% url 'masters:supplier_list' %}" class="hover:underline">Suppliers</a>
+    <span>/</span>
+    <span class="text-[#164e3b] dark:text-emerald-400 font-bold">{{ title }}</span>
+  </div>
+
+  <div class="bg-surface border border-line rounded-xl shadow-warm-sm p-6 sm:p-8">
+    <h1 class="text-xl font-display font-bold text-ink mb-1">{{ title }}</h1>
+    <p class="text-sm text-ink-muted mb-6">Enter vendor profile, GSTIN/PAN identification, contact info, and payment banking details.</p>
+
+    <form method="post" class="space-y-6" data-record-id="{{ form.instance.pk|default:'' }}" data-module="supplier">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="p-3.5 rounded-lg bg-danger/10 border border-danger/30 text-danger text-sm space-y-1">
+        {% for err in form.non_field_errors %}
+        <p>{{ err }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Section 1: Firm Info -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">1. Vendor Commercial Entity</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Supplier Code *</label>
+            {{ form.code }}
+            {% if form.code.errors %}<p class="text-danger text-xs mt-1">{{ form.code.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-semibold text-ink mb-1.5">Supplier Firm Name *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<p class="text-danger text-xs mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Supplier Type *</label>
+            {{ form.supplier_type }}
+            {% if form.supplier_type.errors %}<p class="text-danger text-xs mt-1">{{ form.supplier_type.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">GSTIN</label>
+            {{ form.gstin }}
+            {% if form.gstin.errors %}<p class="text-danger text-xs mt-1">{{ form.gstin.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">PAN (10 Characters)</label>
+            {{ form.pan }}
+            {% if form.pan.errors %}<p class="text-danger text-xs mt-1">{{ form.pan.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Contact -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">2. Contact Person & Address</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Contact Person</label>
+            {{ form.contact_person }}
+            {% if form.contact_person.errors %}<p class="text-danger text-xs mt-1">{{ form.contact_person.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Phone Number</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<p class="text-danger text-xs mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}<p class="text-danger text-xs mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">City</label>
+            {{ form.city }}
+            {% if form.city.errors %}<p class="text-danger text-xs mt-1">{{ form.city.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">State</label>
+            {{ form.state }}
+            {% if form.state.errors %}<p class="text-danger text-xs mt-1">{{ form.state.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">PIN Code</label>
+            {{ form.pin_code }}
+            {% if form.pin_code.errors %}<p class="text-danger text-xs mt-1">{{ form.pin_code.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-sm font-semibold text-ink mb-1.5">Mill / Facility Address</label>
+            {{ form.address }}
+            {% if form.address.errors %}<p class="text-danger text-xs mt-1">{{ form.address.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Commercial & Banking -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">3. Commercial Terms & Bank Remittance</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Payment Terms</label>
+            {{ form.payment_terms }}
+            {% if form.payment_terms.errors %}<p class="text-danger text-xs mt-1">{{ form.payment_terms.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Bank Name</label>
+            {{ form.bank_name }}
+            {% if form.bank_name.errors %}<p class="text-danger text-xs mt-1">{{ form.bank_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Account Number</label>
+            {{ form.bank_acc_no }}
+            {% if form.bank_acc_no.errors %}<p class="text-danger text-xs mt-1">{{ form.bank_acc_no.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">IFSC Code</label>
+            {{ form.bank_ifsc }}
+            {% if form.bank_ifsc.errors %}<p class="text-danger text-xs mt-1">{{ form.bank_ifsc.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        {{ form.is_active }}
+        <label class="text-sm font-medium text-ink">Active supplier authorized for purchase orders</label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+        <a href="{% url 'masters:supplier_list' %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">Cancel</a>
+        <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">Save Supplier</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

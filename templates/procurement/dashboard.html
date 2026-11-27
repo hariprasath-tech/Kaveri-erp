@@ -1,0 +1,192 @@
+{% extends "base_app.html" %}
+
+{% block title %}Procurement Operations Hub — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <span>Operations</span>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Procurement</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Procurement & Inward Supply Chain</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Manage raw material purchase orders, gate delivery receipts (GRN), and vendor bill 3-way matching.</p>
+    </div>
+    <div class="flex items-center flex-wrap gap-2">
+      <a href="{% url 'procurement:grn_create' %}" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+        <span>Record Inward GRN</span>
+      </a>
+      <a href="{% url 'procurement:po_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Create Purchase Order</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Preview Banner -->
+  {% if is_preview %}
+  <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="px-1.5 py-0.5 rounded font-mono font-bold bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-100 uppercase tracking-wider text-[10px]">PREVIEW PIPELINE</span>
+      <span>Operating against F3.2 Batch 3 authoritative contract with isolated in-memory preview fixtures. Zero database alteration.</span>
+    </div>
+    <span class="font-mono text-[11px] text-amber-700 dark:text-amber-400">Phase B3 Ready</span>
+  </div>
+  {% endif %}
+
+  <!-- KPI Strip -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Active POs</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">{{ metrics.active_po_count }}</span>
+        <span class="text-xs text-ink-muted">in pipeline</span>
+      </div>
+      <div class="mt-2 text-xs text-ink-muted flex items-center justify-between">
+        <span>Approved & In-Transit</span>
+        <a href="{% url 'procurement:po_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-medium hover:underline">View All &rarr;</a>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Inward Gate GRN</span>
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">{{ metrics.pending_grn_count }}</span>
+        <span class="text-xs text-ink-muted">awaiting lab test</span>
+      </div>
+      <div class="mt-2 text-xs text-ink-muted flex items-center justify-between">
+        <span>Physical deliveries</span>
+        <a href="{% url 'procurement:grn_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-medium hover:underline">View GRNs &rarr;</a>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">Monthly Spend</span>
+        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">₹ {{ metrics.monthly_spend_inr }}</span>
+      </div>
+      <div class="mt-2 text-xs text-ink-muted flex items-center justify-between">
+        <span>Current Month Commitment</span>
+        <span class="text-emerald-600 font-medium font-mono text-[11px]">Within Budget</span>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-ink-muted">3-Way Match Audit</span>
+        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">{{ metrics.bills_on_hold_count }}</span>
+        <span class="text-xs text-ink-muted">holds</span>
+      </div>
+      <div class="mt-2 text-xs text-ink-muted flex items-center justify-between">
+        <span>PO vs GRN vs Bill check</span>
+        <a href="{% url 'procurement:bill_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-medium hover:underline">Match Bills &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual Tables: Recent Purchase Orders & Recent Inward Deliveries -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Purchase Orders Table Card -->
+    <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden flex flex-col">
+      <div class="p-4 border-b border-line flex items-center justify-between bg-surface-2/40">
+        <div>
+          <h2 class="text-sm font-bold text-ink">Recent Purchase Orders</h2>
+          <p class="text-xs text-ink-muted">Raw flour, packaging pouches, condiments</p>
+        </div>
+        <a href="{% url 'procurement:po_list' %}" class="text-xs font-medium text-[#164e3b] dark:text-emerald-400 hover:underline">View All &rarr;</a>
+      </div>
+      <div class="overflow-x-auto flex-1">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2/70 text-xs text-ink-muted font-mono uppercase border-b border-line">
+            <tr>
+              <th class="py-2.5 px-3">PO Number</th>
+              <th class="py-2.5 px-3">Supplier</th>
+              <th class="py-2.5 px-3 text-right">Amount (₹)</th>
+              <th class="py-2.5 px-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {% for po in recent_orders %}
+            <tr class="hover:bg-surface-2/50 transition-colors">
+              <td class="py-2.5 px-3 font-mono font-medium">
+                <a href="{% url 'procurement:po_detail' po.id %}" class="text-[#164e3b] dark:text-emerald-400 hover:underline">{{ po.po_number }}</a>
+              </td>
+              <td class="py-2.5 px-3 text-ink truncate max-w-[160px]">{{ po.supplier_name }}</td>
+              <td class="py-2.5 px-3 font-mono text-right text-ink font-semibold">₹ {{ po.grand_total }}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="inline-block px-2 py-0.5 text-[11px] font-mono font-bold rounded {% if po.status == 'APPROVED' %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800{% elif po.status == 'PARTIAL_RECEIVED' %}bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800{% elif po.status == 'DRAFT' %}bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800{% else %}bg-surface-2 text-ink-muted border border-line{% endif %}">
+                  {{ po.status }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="p-4 text-center text-ink-muted">No purchase orders found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Goods Receipts Table Card -->
+    <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden flex flex-col">
+      <div class="p-4 border-b border-line flex items-center justify-between bg-surface-2/40">
+        <div>
+          <h2 class="text-sm font-bold text-ink">Inward Goods Receipts (GRN)</h2>
+          <p class="text-xs text-ink-muted">Gate deliveries and QC lab status</p>
+        </div>
+        <a href="{% url 'procurement:grn_list' %}" class="text-xs font-medium text-[#164e3b] dark:text-emerald-400 hover:underline">View All &rarr;</a>
+      </div>
+      <div class="overflow-x-auto flex-1">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2/70 text-xs text-ink-muted font-mono uppercase border-b border-line">
+            <tr>
+              <th class="py-2.5 px-3">GRN #</th>
+              <th class="py-2.5 px-3">PO Ref</th>
+              <th class="py-2.5 px-3">Received Qty</th>
+              <th class="py-2.5 px-3 text-center">QC Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {% for grn in recent_receipts %}
+            <tr class="hover:bg-surface-2/50 transition-colors">
+              <td class="py-2.5 px-3 font-mono font-medium">
+                <a href="{% url 'procurement:grn_detail' grn.id %}" class="text-[#164e3b] dark:text-emerald-400 hover:underline">{{ grn.grn_number }}</a>
+              </td>
+              <td class="py-2.5 px-3 font-mono text-ink-muted">{{ grn.po_number }}</td>
+              <td class="py-2.5 px-3 font-mono text-ink">{{ grn.total_qty_received }}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="inline-block px-2 py-0.5 text-[11px] font-mono font-bold rounded {% if grn.qc_status == 'PASSED' %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800{% elif grn.qc_status == 'PENDING_QC' %}bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800{% else %}bg-danger/10 text-danger border border-danger/30{% endif %}">
+                  {{ grn.qc_status }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="p-4 text-center text-ink-muted">No goods receipt notes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

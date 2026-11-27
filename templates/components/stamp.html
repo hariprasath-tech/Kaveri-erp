@@ -4,7 +4,7 @@
 {% with v=variant|default:"brand" s=size|default:"md" %}
 <div class="inline-block transform -rotate-12 select-none pointer-events-none {{ extra_class }}">
   <div class="border-2 sm:border-[3px] border-dashed rounded px-3 py-1 font-mono font-black uppercase tracking-widest text-center
-    {% if s == 'sm' %} text-[10px] px-2 py-0.5
+    {% if s == 'sm' %} text-xs px-2 py-0.5
     {% elif s == 'lg' %} text-base px-5 py-2
     {% else %} text-xs px-3.5 py-1 {% endif %}
     {% if v == 'leaf' %} text-leaf border-leaf/80 bg-leaf/10

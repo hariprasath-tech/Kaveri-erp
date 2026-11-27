@@ -3,7 +3,6 @@ Generates crisp PWA icons (192x192, 512x512, 512x512 maskable, and favicon)
 using pure Python (with Pillow if available, otherwise generates SVG/raster).
 Features the distinctive Kaveri Foods golden-orange spiral murukku brand mark.
 """
-import os
 import math
 from pathlib import Path
 

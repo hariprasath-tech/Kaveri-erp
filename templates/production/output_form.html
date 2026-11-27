@@ -1,0 +1,57 @@
+{% extends "base_app.html" %}
+
+{% block title %}Post Batch Output — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="pb-4 border-b border-line">
+    <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+      <a href="{% url 'production:run_detail' run.id %}" class="hover:underline">{{ run.run_number }}</a>
+      <span>/</span>
+      <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Post Output</span>
+    </div>
+    <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Post Batch Yield & Scrap</h1>
+    <p class="text-sm text-ink-muted mt-0.5">Record final packaged units, total scrap weight, and automatically release finished goods to QC holding.</p>
+  </div>
+
+  <form method="post" class="bg-surface border border-line rounded-lg p-6 shadow-warm-sm space-y-5">
+    {% csrf_token %}
+
+    <div class="space-y-4">
+      <div class="p-3 rounded-lg bg-surface-2 text-xs font-mono flex justify-between">
+        <span class="text-ink-muted">Batch: {{ run.batch_code }}</span>
+        <span class="font-bold text-ink">Planned: {{ run.planned_quantity }}</span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Actual Packaged Units (Packets) *</label>
+        <input type="number" name="packaged_units" value="988" required class="w-full px-3 py-2 text-base font-mono font-bold text-right rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Total Floor Scrap Weight (KG) *</label>
+        <input type="number" step="0.1" name="scrap_kg" value="12.5" required class="w-full px-3 py-2 text-sm font-mono text-right rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Unplanned Downtime (Minutes)</label>
+        <input type="number" name="downtime_minutes" value="15" class="w-full px-3 py-2 text-sm font-mono text-right rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Shift Downtime / Maintenance Reason</label>
+        <input type="text" name="downtime_reason" placeholder="e.g. Nitrogen flush cylinder swap, film reel alignment" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+      <a href="{% url 'production:run_detail' run.id %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">
+        Cancel
+      </a>
+      <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        Post Yield & Release to QC
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

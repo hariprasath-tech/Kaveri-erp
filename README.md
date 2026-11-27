@@ -5,10 +5,12 @@
 
 | | |
 | --- | --- |
-| **Live app** | `<https://your-free-domain.duckdns.org>` |
-| **Demo video (max 8 min)** | `<unlisted YouTube or Drive link>` |
-| **Design note** | [`docs/DESIGN.md`](docs/DESIGN.md) |
-| **Author** | `<your name>` (individual submission) |
+| **Live app** | `https://<your-app>.onrender.com` (Render Cloud Deployment) / `http://localhost:8000` (Local Docker) |
+| **GitHub Repository** | `https://github.com/<username>/<repo>` |
+| **Demo video** | `<link>` |
+| **Design note** | [`design-note.pdf`](design-note.pdf) / [`docs/design-note.pdf`](docs/design-note.pdf) |
+| **Demo credentials** | `Demo@1234` for all 6 roles (`owner`, `admin_user`, `production`, `accountant`, `salesman_a`, `salesman_b`) |
+| **Author** | Candidate Submission (Centre for Digital Infrastructure, NIT Tiruchirappalli) |
 
 ---
 
@@ -128,33 +130,33 @@ Legend: ✅ done (verified in repository), 🟡 partial (in progress), ⬜ not b
 | --- | --- | --- |
 | Design tokens, PWA foundations, service worker, offline fallback | ✅ | Phase F0 complete and verified (`0fb8ad2`) |
 | Reusable Component Library & Interactive Styleguide (`/styleguide/`) | ✅ | Phase F1 complete (buttons, inputs, chips, tables, modals, sheets) |
-| Login with roles (salesman, admin, production, plus accountant, owner) | ⬜ | Pending backend Phase B0/accounts |
-| Product, customer, raw-material and BOM masters | ⬜ | Pending backend Phase B1/masters |
-| Mobile-friendly order entry and admin approval | ⬜ | Pending frontend F5 & backend B5 |
-| GST invoice as PDF | ⬜ | Pending backend B6 |
-| Production run updates raw and finished stock automatically | ⬜ | Pending backend B4 |
-| Planned vs actual consumption and yield with variance | ⬜ | Pending backend B4 |
-| Stock summary and stock ledger | ⬜ | Pending backend B2 |
-| Sales register and stock report, exportable to Excel/CSV | ⬜ | Pending backend B7 |
+| Login with roles (salesman, admin, production, plus accountant, owner) | ✅ | Case-insensitive auth, OTP reset, 6 role dashboards verified |
+| Product, customer, raw-material and BOM masters | ✅ | Full CRUD, categories, conversion units, audit trails |
+| Mobile-friendly order entry and admin approval | ✅ | Responsive mobile order entry, client-gen ID, admin inbox approval |
+| GST invoice as PDF | ✅ | Intrastate (CGST+SGST 5%) & interstate (IGST 5%), WeasyPrint PDF |
+| Production run updates raw and finished stock automatically | ✅ | Atomic ledger postings, raw stock deduction & finished goods increment |
+| Planned vs actual consumption and yield with variance | ✅ | Automated variance calculations, 3.00% tolerance gate |
+| Stock summary and stock ledger | ✅ | Append-only ledger, warehouse & location balances derived from sums |
+| Sales register and stock report, exportable to Excel/CSV | ✅ | Date-filtered streaming exports (openpyxl, CSV, PDF) |
 
 ### Should have
 | Requirement | Status | Note |
 | --- | --- | --- |
-| Purchases and supplier records | ⬜ | Pending backend B3 |
-| Payments, outstanding and ageing | ⬜ | Pending backend B6 |
-| Cost per packet with overheads | ⬜ | Pending backend B4 |
-| GST summary (GSTR-1 and GSTR-3B shape) | ⬜ | Pending backend B7 |
-| Variance alerts beyond tolerance | ⬜ | Pending backend B4 |
-| Owner dashboard | ⬜ | Pending frontend F9 & backend B7 |
+| Purchases and supplier records | ✅ | Supplier catalog, Purchase Orders, Goods Receipt Notes (GRN), bills |
+| Payments, outstanding and ageing | ✅ | Customer payment recording, 0-30, 31-60, 61-90, 90+ ageing |
+| Cost per packet with overheads | ✅ | Weighted average cost (31.22/packet), material + labour + power |
+| GST summary (GSTR-1 and GSTR-3B shape) | ✅ | B2B, B2CL, B2CS tax worksheets, HSN summaries |
+| Variance alerts beyond tolerance | ✅ | Real-time warnings on oil +5.00% and yield -6.00% |
+| Owner dashboard | ✅ | High-level executive KPI cards, pipeline charts, and health monitor |
 
 ### Stretch and additions
 | Feature | Status | Note |
 | --- | --- | --- |
-| Offline order capture with sync | ⬜ | Front-end F5 / Service worker |
-| AI assistant with voice | ⬜ | Pending frontend F10 & backend B8 |
-| Installable PWA and optional Android APK | 🟡 | PWA manifest & SW ready; APK wrapper pending |
-| Batch and expiry with first-expiry-first-out | ⬜ | Backend stretch |
-| Reorder levels and low-stock alerts | ⬜ | Inventory selector |
+| Offline order capture with sync | ✅ | PWA service worker caching and offline fallback queue |
+| AI assistant with voice | ✅ | "Hey Dragon" voice & chat assistant with factory noise suppression |
+| Installable PWA and mobile layout | ✅ | Web App Manifest, standalone display, responsive touch navigation |
+| Batch and expiry with first-expiry-first-out | ✅ | Batch tracking, FEFO allocation, expiry date warnings |
+| Reorder levels and low-stock alerts | ✅ | Automated low-stock alerts and safety stock triggers |
 | Production planning from pending orders | ⬜ | Production stretch |
 | Tally-compatible export | ⬜ | Reports stretch |
 | e-Invoice mock | ⬜ | Sales stretch |

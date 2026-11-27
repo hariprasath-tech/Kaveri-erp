@@ -1,0 +1,131 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Finance & Accounting Hub — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Finance &amp; Accounting Hub</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Live Module 9</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">General ledger, cash positions, working capital, and voucher management.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'finance:coa' %}" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+        <span>Chart of Accounts</span>
+      </a>
+      <a href="{% url 'finance:payment_create' %}" class="btn btn-primary text-xs sm:text-sm flex items-center gap-1.5 bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+        <span>Record Voucher</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Bank Book Balance</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ metrics.bank_balance }}</div>
+      <div class="text-xs text-ink-muted mt-1">SBI Current A/C #3892</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Accounts Receivable</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">₹{{ metrics.total_receivable }}</div>
+      <div class="text-xs text-emerald-600 mt-1 font-medium">Customer dues</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Accounts Payable</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">₹{{ metrics.total_payable }}</div>
+      <div class="text-xs text-amber-600 mt-1">Vendor commitments</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Net Working Capital</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">₹{{ metrics.net_working_capital }}</div>
+      <div class="text-xs text-ink-muted mt-1">Current assets minus payables</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Vouchers -->
+    <div class="erp-card overflow-hidden max-w-full">
+      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+        <h2 class="text-base font-bold text-ink">Recent Payment &amp; Receipt Vouchers</h2>
+        <a href="{% url 'finance:payment_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">All Vouchers &rarr;</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[500px]">
+          <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+            <tr>
+              <th class="px-4 py-3">Voucher #</th>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3">Counterparty</th>
+              <th class="px-4 py-3 text-right">Amount</th>
+              <th class="px-4 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-xs">
+            {% for v in recent_vouchers %}
+            <tr class="hover:bg-surface-2/50 transition-colors">
+              <td class="px-4 py-3 font-semibold text-emerald-700 dark:text-emerald-400">{{ v.voucher_no }}</td>
+              <td class="px-4 py-3">
+                {% if v.type == 'RECEIPT' %}
+                  <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Receipt ({{ v.mode }})</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-semibold">Payment ({{ v.mode }})</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 font-sans text-ink font-medium truncate max-w-[150px]">{{ v.counterparty }}</td>
+              <td class="px-4 py-3 text-right font-bold text-ink">₹{{ v.amount }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Cleared</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Panels -->
+    <div class="space-y-4">
+      <div class="erp-card p-5 space-y-3 overflow-hidden max-w-full">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-ink">Working Capital &amp; Cash Flow Action Center</h3>
+          <span class="text-xs font-mono text-ink-muted">Daily Operations</span>
+        </div>
+        <p class="text-xs text-ink-muted">Access live customer ageing schedules, vendor payment bills, and bank statement reconciliations.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <a href="{% url 'finance:receivables' %}" class="p-3 rounded-lg border border-line bg-surface-2/50 hover:bg-surface-2 transition-colors block">
+            <div class="text-xs font-bold text-ink">Accounts Receivable</div>
+            <div class="text-[11px] text-ink-muted mt-0.5">30-60-90 aging matrix &amp; credit risk</div>
+          </a>
+          <a href="{% url 'finance:payables' %}" class="p-3 rounded-lg border border-line bg-surface-2/50 hover:bg-surface-2 transition-colors block">
+            <div class="text-xs font-bold text-ink">Accounts Payable</div>
+            <div class="text-[11px] text-ink-muted mt-0.5">Vendor settlement &amp; match checks</div>
+          </a>
+          <a href="{% url 'finance:daybook' %}" class="p-3 rounded-lg border border-line bg-surface-2/50 hover:bg-surface-2 transition-colors block">
+            <div class="text-xs font-bold text-ink">General Ledger Daybook</div>
+            <div class="text-[11px] text-ink-muted mt-0.5">Double-entry journal transactions</div>
+          </a>
+          <a href="{% url 'finance:reconcile' %}" class="p-3 rounded-lg border border-line bg-surface-2/50 hover:bg-surface-2 transition-colors block">
+            <div class="text-xs font-bold text-ink">Bank Reconciliation</div>
+            <div class="text-[11px] text-ink-muted mt-0.5">Statement vs general ledger audit</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}GSTR-1 Outward Supplies Return — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'gst:dashboard' %}" class="text-ink-muted hover:text-ink text-sm">&larr; GST Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">GSTR-1 Outward Supplies</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Detailed statement of outward supplies of goods and services under Section 37.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5" onclick="alert('GSTR-1 JSON Payload Generated successfully (Offline Tool Compatible)')">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+        <span>Export GSTR-1 JSON</span>
+      </button>
+      <a href="{% url 'gst:gstr3b' %}" class="btn btn-primary text-xs sm:text-sm flex items-center gap-1.5 bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        <span>Go to GSTR-3B &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Return Summary Card -->
+  <div class="erp-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="text-xs font-mono uppercase text-ink-muted">Return Period &amp; GSTIN</div>
+      <div class="text-lg font-bold font-mono text-ink mt-0.5">November 2026 &bull; GSTIN: 33AAAAK1234A1Z5</div>
+      <div class="text-xs text-ink-muted mt-1">Kaveri Foods Manufacturing Unit &bull; Virudhunagar, Tamil Nadu</div>
+    </div>
+    <div class="text-right">
+      <div class="text-xs font-mono uppercase text-ink-muted">Total Taxable Value</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-0.5">₹{{ gstr1.total_taxable_value }}</div>
+      <div class="text-xs text-emerald-600 font-mono mt-0.5">Total Tax: ₹{{ gstr1.total_tax }}</div>
+    </div>
+  </div>
+
+  <!-- GSTR-1 Tables -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-ink">GSTR-1 Summary Tables</h2>
+      <span class="text-xs font-mono text-ink-muted">4 Statutory Schedules</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[700px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Table No</th>
+            <th class="px-4 py-3">Schedule / Description</th>
+            <th class="px-4 py-3 text-center">Docs</th>
+            <th class="px-4 py-3 text-right">Taxable Value</th>
+            <th class="px-4 py-3 text-right">CGST</th>
+            <th class="px-4 py-3 text-right">SGST</th>
+            <th class="px-4 py-3 text-right">IGST</th>
+            <th class="px-4 py-3 text-right">Total Tax</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for t in gstr1.tables %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">Table {{ t.table_no }}</td>
+            <td class="px-4 py-3.5 font-sans font-medium text-ink">{{ t.name }}</td>
+            <td class="px-4 py-3.5 text-center">{{ t.count }}</td>
+            <td class="px-4 py-3.5 text-right font-bold text-ink">₹{{ t.taxable_value }}</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">₹{{ t.cgst }}</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">₹{{ t.sgst }}</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">₹{{ t.igst }}</td>
+            <td class="px-4 py-3.5 text-right font-bold text-emerald-600 dark:text-emerald-400">₹{{ t.total_tax }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

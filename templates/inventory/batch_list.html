@@ -1,0 +1,150 @@
+{% extends "base_app.html" %}
+
+{% block title %}Batches & FIFO Expiry Tracking — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'inventory:dashboard' %}" class="hover:underline">Inventory</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Batches & Expiry (FIFO)</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Batch Tracking & Expiry Management</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Strict FIFO inventory dispatching, manufacturing dates, shelf-life monitoring, and expiration alerts.</p>
+    </div>
+    <div>
+      <a href="{% url 'inventory:batch_list' %}?expiring_soon=yes" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-amber-600/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 transition-colors">
+        <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>View Expiring Batches (&le;30 Days)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Sub-Nav Tabs -->
+  {% include "inventory/nav_tabs.html" with active_tab="batches" %}
+
+  <!-- Filter -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-6 relative">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search batch number, product code, name..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <div class="sm:col-span-3">
+      <select name="status" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Statuses</option>
+        <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>Active</option>
+        <option value="EXPIRED" {% if selected_status == 'EXPIRED' %}selected{% endif %}>Expired</option>
+        <option value="QUARANTINED" {% if selected_status == 'QUARANTINED' %}selected{% endif %}>Quarantined</option>
+        <option value="DEPLETED" {% if selected_status == 'DEPLETED' %}selected{% endif %}>Depleted</option>
+      </select>
+    </div>
+    <div class="sm:col-span-3 flex items-center gap-2">
+      <button type="submit" class="w-full px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] text-white hover:bg-[#123e2f] transition-colors">
+        Filter Batches
+      </button>
+      {% if query or selected_status or expiring_soon %}
+        <a href="{% url 'inventory:batch_list' %}" class="px-2.5 py-2 text-sm font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:bg-surface-2 transition-colors">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Batches Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-ink-muted uppercase font-mono text-xs tracking-wider border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Batch Number</th>
+            <th class="px-3 py-3">Product SKU</th>
+            <th class="px-3 py-3">Mfg Date</th>
+            <th class="px-3 py-3">Expiry Date (FIFO)</th>
+            <th class="px-3 py-3">Warehouse Stock</th>
+            <th class="px-3 py-3 text-center">Shelf Status</th>
+            <th class="px-4 py-3 text-center">Batch State</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-ink font-mono text-xs">
+          {% for b in page_obj %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="px-4 py-3 font-bold text-[#164e3b] dark:text-emerald-400">
+              {{ b.batch_number }}
+            </td>
+            <td class="px-3 py-3 font-sans">
+              <div class="font-bold text-xs">{{ b.product.name }}</div>
+              <div class="font-mono text-[11px] text-ink-muted">{{ b.product.code }}</div>
+            </td>
+            <td class="px-3 py-3 text-ink-muted">
+              {% if b.manufacturing_date %}{{ b.manufacturing_date|date:"d-M-Y" }}{% else %}—{% endif %}
+            </td>
+            <td class="px-3 py-3 font-bold {% if b.is_expired %}text-rose-600 dark:text-rose-400{% elif b.is_near_expiry %}text-amber-600 dark:text-amber-400{% else %}text-ink{% endif %}">
+              {% if b.expiry_date %}{{ b.expiry_date|date:"d-M-Y" }}{% else %}—{% endif %}
+            </td>
+            <td class="px-3 py-3 font-sans">
+              {% for bal in b.stock_balances.all %}
+                {% if bal.quantity > 0 %}
+                  <div class="text-[11px] font-mono">
+                    <strong>{{ bal.warehouse.code }}</strong>: {{ bal.quantity|floatformat:2 }}
+                  </div>
+                {% endif %}
+              {% empty %}
+                <span class="text-ink-muted text-xs">No active stock</span>
+              {% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center font-sans">
+              {% if b.is_expired %}
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-700 border border-rose-500/20">EXPIRED</span>
+              {% elif b.is_near_expiry %}
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">&le; 30 DAYS</span>
+              {% else %}
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">VALID</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold
+                {% if b.status == 'ACTIVE' %}bg-emerald-500/10 text-emerald-700 border border-emerald-500/20
+                {% elif b.status == 'EXPIRED' %}bg-rose-500/10 text-rose-700 border border-rose-500/20
+                {% else %}bg-surface-2 text-ink-muted border border-line{% endif %}">
+                {{ b.status }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="px-4 py-12 text-center text-ink-muted text-sm font-sans">
+              No batches match criteria.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="px-4 py-3 bg-surface border-t border-line flex items-center justify-between text-xs text-ink-muted font-sans">
+      <div>
+        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} batches
+      </div>
+      <div class="flex items-center gap-1 font-mono">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ selected_status }}&expiring_soon={{ expiring_soon }}" class="px-2.5 py-1 rounded border border-line hover:bg-surface-2 text-ink">Previous</a>
+        {% endif %}
+        <span class="px-2.5 py-1 font-bold text-ink">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ selected_status }}&expiring_soon={{ expiring_soon }}" class="px-2.5 py-1 rounded border border-line hover:bg-surface-2 text-ink">Next</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

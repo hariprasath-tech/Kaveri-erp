@@ -1,0 +1,88 @@
+{% extends "base_app.html" %}
+
+{% block title %}Inward Material QC Inspection — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'qc:dashboard' %}" class="hover:underline">Quality Control</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Inward Lab Inspections</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Inward Material QC Inspection</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Laboratory parameter verification for raw grains, flours, cooking oil, and packaging films.</p>
+    </div>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-6 relative">
+      <input type="text" name="q" value="{{ search_q }}" placeholder="Search Test Slip #, SKU, material name, supplier..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+    </div>
+    <div class="sm:col-span-4">
+      <select name="result" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="all" {% if result_filter == 'all' %}selected{% endif %}>All Lab Test Results</option>
+        <option value="PASS" {% if result_filter == 'PASS' %}selected{% endif %}>Passed (Conforms to Standard)</option>
+        <option value="IN_TESTING" {% if result_filter == 'IN_TESTING' %}selected{% endif %}>In Testing</option>
+        <option value="REJECT" {% if result_filter == 'REJECT' %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <div class="sm:col-span-2 flex items-center gap-2">
+      <button type="submit" class="w-full py-2 text-sm font-semibold rounded-md bg-surface-2 hover:bg-line text-ink border border-line transition-colors">Filter</button>
+      {% if search_q or result_filter != 'all' %}
+      <a href="{% url 'qc:inward_list' %}" class="px-2.5 py-2 text-sm text-ink-muted hover:text-ink">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Register Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2/70 text-xs text-ink-muted font-mono uppercase border-b border-line">
+          <tr>
+            <th class="py-3 px-4">Test Slip #</th>
+            <th class="py-3 px-4">GRN Ref</th>
+            <th class="py-3 px-4">Material / SKU</th>
+            <th class="py-3 px-4">Supplier</th>
+            <th class="py-3 px-4">Moisture</th>
+            <th class="py-3 px-4">Foreign Matter</th>
+            <th class="py-3 px-4 text-center">Decision</th>
+            <th class="py-3 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for t in tests %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-4 font-mono font-medium">
+              <a href="{% url 'qc:inward_test' t.id %}" class="text-[#164e3b] dark:text-emerald-400 hover:underline">{{ t.test_slip }}</a>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ t.grn_number }}</td>
+            <td class="py-3 px-4">
+              <span class="font-medium text-ink block">{{ t.product_name }}</span>
+              <span class="text-xs font-mono text-ink-muted">{{ t.sku_code }}</span>
+            </td>
+            <td class="py-3 px-4 text-ink">{{ t.supplier_name }}</td>
+            <td class="py-3 px-4 font-mono text-xs">{{ t.moisture_percent }}</td>
+            <td class="py-3 px-4 font-mono text-xs">{{ t.foreign_matter_percent }}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2.5 py-0.5 text-xs font-mono font-bold rounded {% if t.result == 'PASS' %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800{% elif t.result == 'REJECT' %}bg-danger/10 text-danger border border-danger/30{% else %}bg-blue-100 text-blue-800 border border-blue-300{% endif %}">
+                {{ t.result }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <a href="{% url 'qc:inward_test' t.id %}" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded border border-line bg-surface hover:bg-surface-2 text-ink">
+                Test Certificate
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

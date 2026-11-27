@@ -1,0 +1,125 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}GST Tax Invoices Register — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">GST Tax Invoices Register</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Module 8</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Section 31 CGST Act compliant commercial billing, IRN e-invoice generation, and reconciliation.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'dispatch:dashboard' %}" class="btn btn-secondary text-xs sm:text-sm">
+        &larr; Dispatch Hub
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Search & Filter Bar -->
+  <div class="erp-card p-4">
+    <form method="GET" class="flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search by Invoice #, Order Ref, Customer Name, or GSTIN..."
+               class="w-full px-4 py-2 text-sm rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="submit" class="btn btn-secondary text-xs sm:text-sm px-4 py-2 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <span>Search</span>
+        </button>
+        {% if search_q %}
+        <a href="{% url 'dispatch:invoice_list' %}" class="text-xs text-ink-muted hover:text-ink underline">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Invoices Table -->
+  <div class="erp-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Invoice #</th>
+            <th class="px-4 py-3">Date</th>
+            <th class="px-4 py-3">Order / DC Ref</th>
+            <th class="px-4 py-3">Customer &amp; GSTIN</th>
+            <th class="px-4 py-3 text-right">Taxable (₹)</th>
+            <th class="px-4 py-3 text-right">GST Total (₹)</th>
+            <th class="px-4 py-3 text-right">Grand Total (₹)</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for inv in invoices %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3 font-semibold text-emerald-700 dark:text-emerald-400">
+              <a href="{% url 'dispatch:invoice_detail' inv.id %}">{{ inv.invoice_number }}</a>
+            </td>
+            <td class="px-4 py-3 text-ink-muted">{{ inv.invoice_date }}</td>
+            <td class="px-4 py-3 text-ink-muted">
+              <div>{{ inv.order_reference }}</div>
+              <div class="text-[11px] text-ink-muted">{{ inv.challan_reference }}</div>
+            </td>
+            <td class="px-4 py-3 font-sans">
+              <div class="text-ink font-medium">{{ inv.customer_name }}</div>
+              <div class="text-[11px] font-mono text-ink-muted">{{ inv.customer_gstin }}</div>
+            </td>
+            <td class="px-4 py-3 text-right text-ink">₹{{ inv.taxable_amount_inr }}</td>
+            <td class="px-4 py-3 text-right text-ink-muted">₹{{ inv.cgst_amount_inr }} + ₹{{ inv.sgst_amount_inr }}</td>
+            <td class="px-4 py-3 text-right font-bold text-ink">₹{{ inv.total_invoice_inr }}</td>
+            <td class="px-4 py-3">
+              {% if inv.payment_status == 'PAID' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">Paid</span>
+              {% elif inv.payment_status == 'PARTIALLY_PAID' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">Part Paid</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">Unpaid</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right font-sans">
+              <a href="{% url 'dispatch:invoice_detail' inv.id %}" class="btn btn-secondary text-[11px] px-2.5 py-1">View Tax Invoice &rarr;</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="px-4 py-8 text-center text-ink-muted font-sans">
+              No GST Tax Invoices found matching your search.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if invoices.paginator.num_pages > 1 %}
+    <div class="p-4 border-t border-line flex items-center justify-between text-xs text-ink-muted font-mono">
+      <span>Page {{ invoices.number }} of {{ invoices.paginator.num_pages }}</span>
+      <div class="flex items-center gap-1 font-sans">
+        {% if invoices.has_previous %}
+        <a href="?page={{ invoices.previous_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}" class="btn btn-secondary text-xs px-2.5 py-1">&laquo; Prev</a>
+        {% endif %}
+        {% if invoices.has_next %}
+        <a href="?page={{ invoices.next_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}" class="btn btn-secondary text-xs px-2.5 py-1">Next &raquo;</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

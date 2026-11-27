@@ -1,0 +1,172 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Dispatch Operations Hub — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header & Context -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Dispatch Operations Hub</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Live Module 8</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Outbound logistics, carton staging, delivery challans, and GST e-invoicing.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'dispatch:staging_list' %}" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
+        <span>Staging Bays</span>
+      </a>
+      <a href="{% url 'dispatch:challan_create' %}" class="btn btn-primary text-xs sm:text-sm flex items-center gap-1.5 bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        <span>Generate Challan (DC)</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Ready for Loading</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">{{ metrics.pending_loading_count }} Challans</div>
+      <div class="text-xs text-amber-600 mt-1">Staged in loading dock</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">In Transit</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400 mt-1">{{ metrics.in_transit_count }} Vehicles</div>
+      <div class="text-xs text-cyan-600 mt-1">Out for customer delivery</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Dispatched Value Today</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ metrics.dispatched_today_inr }}</div>
+      <div class="text-xs text-emerald-600 mt-1 font-medium">Net invoice basis</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Cartons Pending Scan</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">{{ metrics.pending_carton_scans }} Boxes</div>
+      <div class="text-xs text-ink-muted mt-1">Barcode validation queue</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Delivery Challans -->
+    <div class="erp-card overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+        <h2 class="text-base font-bold text-ink">Active Delivery Challans</h2>
+        <a href="{% url 'dispatch:challan_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">All Challans &rarr;</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+            <tr>
+              <th class="px-4 py-3">Challan #</th>
+              <th class="px-4 py-3">Customer</th>
+              <th class="px-4 py-3">Vehicle</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-xs">
+            {% for c in recent_challans %}
+            <tr class="hover:bg-surface-2/50 transition-colors">
+              <td class="px-4 py-3 font-semibold text-emerald-700 dark:text-emerald-400">
+                <a href="{% url 'dispatch:challan_detail' c.id %}">{{ c.challan_number }}</a>
+              </td>
+              <td class="px-4 py-3 font-sans text-ink font-medium truncate max-w-[140px]">{{ c.customer_name }}</td>
+              <td class="px-4 py-3 text-ink-muted">{{ c.vehicle_number }}</td>
+              <td class="px-4 py-3">
+                {% if c.dispatch_status == 'DELIVERED' %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">Delivered</span>
+                {% elif c.dispatch_status == 'IN_TRANSIT' %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">In Transit</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">Ready Loading</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-right font-sans">
+                <a href="{% url 'dispatch:challan_detail' c.id %}" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Slip &rarr;</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Invoices -->
+    <div class="erp-card overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+        <h2 class="text-base font-bold text-ink">Recent GST Tax Invoices</h2>
+        <a href="{% url 'dispatch:invoice_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">All Invoices &rarr;</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+            <tr>
+              <th class="px-4 py-3">Invoice #</th>
+              <th class="px-4 py-3">Customer</th>
+              <th class="px-4 py-3">Amount</th>
+              <th class="px-4 py-3">IRN</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-xs">
+            {% for inv in recent_invoices %}
+            <tr class="hover:bg-surface-2/50 transition-colors">
+              <td class="px-4 py-3 font-semibold text-emerald-700 dark:text-emerald-400">
+                <a href="{% url 'dispatch:invoice_detail' inv.id %}">{{ inv.invoice_number }}</a>
+              </td>
+              <td class="px-4 py-3 font-sans text-ink font-medium truncate max-w-[140px]">{{ inv.customer_name }}</td>
+              <td class="px-4 py-3 font-semibold text-ink">₹{{ inv.total_invoice_inr }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">IRN OK</span>
+              </td>
+              <td class="px-4 py-3 text-right font-sans">
+                <a href="{% url 'dispatch:invoice_detail' inv.id %}" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">View &rarr;</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staging Queue Preview -->
+  <div class="erp-card p-4 sm:p-5">
+    <div class="flex items-center justify-between pb-3 border-b border-line">
+      <div>
+        <h3 class="text-sm font-bold text-ink">Outbound Staging Bay Verification</h3>
+        <p class="text-xs text-ink-muted mt-0.5">Scanned cartons matched with orders before gate pass generation.</p>
+      </div>
+      <a href="{% url 'dispatch:staging_list' %}" class="btn btn-secondary text-xs">Open Barcode Scanner</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+      {% for item in staging_items %}
+      <div class="p-3 rounded-lg border border-line bg-surface-2/60 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-mono font-bold text-ink">{{ item.carton_barcode }}</div>
+          <div class="text-[11px] text-ink-muted mt-0.5">{{ item.sku }} ({{ item.pouches_count }} pkt)</div>
+        </div>
+        <div>
+          {% if item.scanned %}
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Verified</span>
+          {% else %}
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-semibold">Pending</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

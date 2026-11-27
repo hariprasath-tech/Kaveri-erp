@@ -1,0 +1,117 @@
+{% extends "base_app.html" %}
+
+{% block title %}Record Stock Adjustment — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="pb-4 border-b border-line">
+    <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+      <a href="{% url 'inventory:adjustment_list' %}" class="hover:underline">Stock Adjustments</a>
+      <span>/</span>
+      <span class="text-[#164e3b] dark:text-emerald-400 font-bold">New Adjustment</span>
+    </div>
+    <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Record Stock Adjustment</h1>
+    <p class="text-sm text-ink-muted mt-0.5">Physical cycle count variance, found stock, or spoilage write-off. Mandatory audit reason required.</p>
+  </div>
+
+  <form method="post" class="bg-surface border border-line rounded-lg p-6 shadow-warm-sm space-y-4">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="p-3 rounded-md bg-rose-500/10 border border-rose-500/20 text-rose-700 text-xs">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Adjustment Action *</label>
+        {{ form.adjustment_type }}
+        {% if form.adjustment_type.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.adjustment_type.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Product SKU *</label>
+        {{ form.product }}
+        {% if form.product.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.product.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Target Warehouse *</label>
+        {{ form.warehouse }}
+        {% if form.warehouse.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.warehouse.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Storage Location</label>
+        {{ form.location }}
+        {% if form.location.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.location.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Batch Number</label>
+        {{ form.batch_number }}
+        {% if form.batch_number.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.batch_number.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Manufacturing Date</label>
+        {{ form.manufacturing_date }}
+        {% if form.manufacturing_date.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.manufacturing_date.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Expiry Date</label>
+        {{ form.expiry_date }}
+        {% if form.expiry_date.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.expiry_date.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Adjustment Quantity *</label>
+        {{ form.quantity }}
+        {% if form.quantity.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.quantity.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Unit Valuation Rate (₹)</label>
+        {{ form.unit_cost }}
+        {% if form.unit_cost.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.unit_cost.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-md">
+      <label class="block text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wider mb-1">Mandatory Audit Reason *</label>
+      {{ form.reason }}
+      <p class="text-[11px] text-amber-800 dark:text-amber-300 mt-1">Provide a formal audit explanation (e.g. "Q1 physical count variance in Rack 4", "Damaged goods write-off").</p>
+      {% if form.reason.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.reason.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Audit / Count Sheet Ref</label>
+        {{ form.reference_document }}
+        {% if form.reference_document.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.reference_document.errors.0 }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Additional Remarks</label>
+        {{ form.notes }}
+        {% if form.notes.errors %}<div class="text-xs text-rose-600 mt-1">{{ form.notes.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-line flex items-center justify-end gap-3">
+      <a href="{% url 'inventory:adjustment_list' %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:bg-surface-2 transition-colors">
+        Cancel
+      </a>
+      <button type="submit" name="save_draft" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+        Save Draft for Review
+      </button>
+      <button type="submit" name="approve_now" class="px-5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] text-white hover:bg-[#123e2f] shadow-warm-sm transition-colors">
+        Approve & Post Adjustment
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% load static %}
+{# Shared Global Factory Video Background Layer with Translucent Overlay & Offline Support #}
+<div id="factory-bg-container" class="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
+  <!-- Static Poster Image Fallback (Always available, instantly rendered) -->
+  <div
+    id="factory-bg-poster"
+    class="absolute inset-0 bg-cover bg-center transition-opacity duration-700 filter brightness-[0.65] dark:brightness-[0.40] contrast-[1.05]"
+    style="background-image: url('{% static 'video/factory_bg_poster.webp' %}');"
+  ></div>
+
+  <!-- Optimized Continuous Looping Manufacturing Video -->
+  <video
+    id="factory-bg-video"
+    autoplay
+    loop
+    muted
+    playsinline
+    preload="auto"
+    poster="{% static 'video/factory_bg_poster.webp' %}"
+    class="absolute inset-0 w-full h-full object-cover filter brightness-[0.70] dark:brightness-[0.38] contrast-[1.08] transition-opacity duration-700"
+  >
+    <source src="{% static 'video/factory_bg.webm' %}" type="video/webm">
+    <source src="{% static 'video/factory_bg.mp4' %}" type="video/mp4">
+  </video>
+
+  <!-- Translucent Readability Scrim / Backdrop Layer (WCAG 2.2 AA Contrast Protection) -->
+  <div class="absolute inset-0 bg-bg/92 dark:bg-[#120f0c]/90 backdrop-blur-[1.5px] transition-colors duration-300"></div>
+
+  <!-- Subtle Ambient Radial Factory Lighting Gradient -->
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(22,78,59,0.08)_0%,_transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.06)_0%,_transparent_65%)]"></div>
+</div>
+
+<script>
+  (function() {
+    var video = document.getElementById('factory-bg-video');
+    if (!video) return;
+
+    // Respect Reduced Motion or Motion: Off Setting
+    function checkMotion() {
+      var motionOff = document.documentElement.getAttribute('data-motion') === 'off' ||
+                      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (motionOff) {
+        video.pause();
+        video.style.display = 'none';
+      } else {
+        video.style.display = 'block';
+        if (!document.hidden && video.paused) {
+          video.play().catch(function() {});
+        }
+      }
+    }
+
+    checkMotion();
+
+    // Pause video when tab/page is hidden to conserve CPU & battery
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        video.pause();
+      } else {
+        checkMotion();
+      }
+    });
+
+    // Listen for custom motion toggle events
+    window.addEventListener('kaveri-motion-changed', checkMotion);
+
+    // Fade-in video smoothly once playing to avoid flash
+    video.addEventListener('playing', function() {
+      video.classList.add('opacity-100');
+    });
+
+    // Fallback if video fails to load or offline without cache
+    video.addEventListener('error', function() {
+      video.style.display = 'none';
+    });
+  })();
+</script>

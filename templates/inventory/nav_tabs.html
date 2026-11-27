@@ -1,0 +1,33 @@
+<!-- Inventory Sub-Navigation Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto border-b border-line pb-2 mb-4 text-sm font-medium">
+  <a href="{% url 'inventory:dashboard' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'dashboard' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Dashboard
+  </a>
+  <a href="{% url 'inventory:stock_overview' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'overview' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Stock Balances
+  </a>
+  <a href="{% url 'inventory:stock_ledger_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'ledger' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Stock Ledger
+  </a>
+  <a href="{% url 'inventory:movement_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'movements' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Movements
+  </a>
+  <a href="{% url 'inventory:adjustment_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'adjustments' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Adjustments
+  </a>
+  <a href="{% url 'inventory:opening_stock_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'opening_stock' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Opening Stock
+  </a>
+  <a href="{% url 'inventory:batch_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'batches' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Batches & Expiry (FIFO)
+  </a>
+  <a href="{% url 'inventory:warehouse_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'warehouses' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Warehouses
+  </a>
+  <a href="{% url 'inventory:location_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'locations' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Locations
+  </a>
+  <a href="{% url 'inventory:alert_list' %}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap {% if active_tab == 'alerts' %}bg-[#164e3b] text-white font-semibold shadow-warm-sm{% else %}text-ink-muted hover:text-ink hover:bg-surface-2{% endif %}">
+    Alerts
+  </a>
+</div>

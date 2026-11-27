@@ -1,0 +1,92 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Sales Volume & Revenue by SKU — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'reports:hub' %}" class="text-ink-muted hover:text-ink text-sm">&larr; Reports Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Sales by SKU Analytics</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Finished goods volume, wholesale realizations, production costs, and gross margins.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5" onclick="alert('Exporting Sales by SKU CSV Report...')">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+        <span>Export CSV</span>
+      </button>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Total Volume Sold</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">{{ report.total_volume_cartons }} Cartons</div>
+      <div class="text-xs text-ink-muted mt-1">Period: {{ report.period }}</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Total Net Revenue</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ report.total_revenue_inr }}</div>
+      <div class="text-xs text-emerald-600 mt-1">Excluding GST</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Overall Gross Margin</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">{{ report.overall_margin_percent }}</div>
+      <div class="text-xs text-ink-muted mt-1">Average contribution margin</div>
+    </div>
+  </div>
+
+  <!-- SKU Sales Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-ink">Finished Goods SKU Performance</h2>
+      <span class="text-xs font-mono text-ink-muted">Wholesale realization &amp; margin</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[750px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">SKU</th>
+            <th class="px-4 py-3">Product Name</th>
+            <th class="px-4 py-3">Category</th>
+            <th class="px-4 py-3 text-right">Boxes Sold</th>
+            <th class="px-4 py-3 text-right">Pouches Sold</th>
+            <th class="px-4 py-3 text-right">Unit Rate</th>
+            <th class="px-4 py-3 text-right">Net Revenue</th>
+            <th class="px-4 py-3 text-right">COGS Cost</th>
+            <th class="px-4 py-3 text-right">Margin %</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for i in report.items %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">{{ i.sku }}</td>
+            <td class="px-4 py-3.5 font-sans font-medium text-ink">{{ i.name }}</td>
+            <td class="px-4 py-3.5 font-sans text-ink-muted">{{ i.category }}</td>
+            <td class="px-4 py-3.5 text-right font-bold text-ink">{{ i.boxes_sold }}</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">{{ i.pouches_sold }}</td>
+            <td class="px-4 py-3.5 text-right text-ink">₹{{ i.rate }}</td>
+            <td class="px-4 py-3.5 text-right font-bold text-ink">₹{{ i.net_revenue_inr }}</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">₹{{ i.cost_inr }}</td>
+            <td class="px-4 py-3.5 text-right font-bold text-emerald-600 dark:text-emerald-400">{{ i.margin_percent }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

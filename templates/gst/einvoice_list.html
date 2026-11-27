@@ -1,0 +1,94 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}E-Invoice & IRN Lifecycle Register — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'gst:dashboard' %}" class="text-ink-muted hover:text-ink text-sm">&larr; GST Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">E-Invoice &amp; IRN Register</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">NIC E-Invoice portal 64-character Invoice Reference Numbers (IRN) and digitally signed QR codes.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'gst:eway_list' %}" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <span>E-Way Bills &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Search & Filter Bar -->
+  <form method="get" class="flex flex-col sm:flex-row gap-3">
+    <div class="relative flex-1">
+      <input type="text" name="q" value="{{ search_q }}" placeholder="Search Invoice #, Customer, GSTIN, IRN Hash..."
+             class="w-full pl-9 pr-4 py-2 text-sm bg-surface-1 border border-line rounded-lg text-ink focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+      <svg class="w-4 h-4 absolute left-3 top-2.5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <button type="submit" class="btn btn-secondary text-sm">Filter</button>
+    {% if search_q %}
+    <a href="{% url 'gst:einvoice_list' %}" class="btn btn-secondary text-sm text-rose-600">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- E-Invoices Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[800px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Invoice #</th>
+            <th class="px-4 py-3">Date</th>
+            <th class="px-4 py-3">Customer Entity</th>
+            <th class="px-4 py-3">Customer GSTIN</th>
+            <th class="px-4 py-3">IRN Hash (64 Char)</th>
+            <th class="px-4 py-3">Ack # &amp; Date</th>
+            <th class="px-4 py-3">QR Status</th>
+            <th class="px-4 py-3">Portal Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for inv in einvoices %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">{{ inv.invoice_number }}</td>
+            <td class="px-4 py-3.5 text-ink-muted">{{ inv.invoice_date }}</td>
+            <td class="px-4 py-3.5 font-sans font-medium text-ink">{{ inv.customer }}</td>
+            <td class="px-4 py-3.5 text-ink">{{ inv.gstin }}</td>
+            <td class="px-4 py-3.5 text-ink-muted font-mono" title="{{ inv.irn }}">
+              {{ inv.irn|slice:":12" }}...{{ inv.irn|slice:"-8:" }}
+            </td>
+            <td class="px-4 py-3.5 text-ink-muted">
+              <div>{{ inv.ack_no }}</div>
+              <div class="text-[10px] text-ink-muted">{{ inv.ack_date }}</div>
+            </td>
+            <td class="px-4 py-3.5">
+              <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">QR Verified</span>
+            </td>
+            <td class="px-4 py-3.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Active</span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="px-4 py-8 text-center text-ink-muted font-sans text-sm">No E-Invoices matched your search query.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

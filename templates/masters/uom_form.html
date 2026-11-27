@@ -1,0 +1,73 @@
+{% extends "base_app.html" %}
+
+{% block title %}{{ title }} — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider">
+    <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+    <span>/</span>
+    <a href="{% url 'masters:uom_list' %}" class="hover:underline">Units</a>
+    <span>/</span>
+    <span class="text-[#164e3b] dark:text-emerald-400 font-bold">{{ title }}</span>
+  </div>
+
+  <div class="bg-surface border border-line rounded-xl shadow-warm-sm p-6 sm:p-8">
+    <h1 class="text-xl font-display font-bold text-ink mb-1">{{ title }}</h1>
+    <p class="text-sm text-ink-muted mb-6">Define measurement unit code, physical type (mass, volume, count), and display precision.</p>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="p-3.5 rounded-lg bg-danger/10 border border-danger/30 text-danger text-sm space-y-1">
+        {% for err in form.non_field_errors %}
+        <p>{{ err }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5">Unit Code *</label>
+        {{ form.code }}
+        {% if form.code.errors %}<p class="text-danger text-xs mt-1">{{ form.code.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5">Unit Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<p class="text-danger text-xs mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5">Symbol *</label>
+        {{ form.symbol }}
+        {% if form.symbol.errors %}<p class="text-danger text-xs mt-1">{{ form.symbol.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5">Physical Measurement Type *</label>
+        {{ form.measurement_type }}
+        {% if form.measurement_type.errors %}<p class="text-danger text-xs mt-1">{{ form.measurement_type.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-ink mb-1.5">Decimal Display Precision (0 to 4)</label>
+        {{ form.decimal_precision }}
+        {% if form.decimal_precision.errors %}<p class="text-danger text-xs mt-1">{{ form.decimal_precision.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        {{ form.is_active }}
+        <label class="text-sm font-medium text-ink">Active and available for material/product recipes</label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+        <a href="{% url 'masters:uom_list' %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">Cancel</a>
+        <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">Save Unit</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

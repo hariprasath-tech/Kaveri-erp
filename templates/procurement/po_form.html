@@ -1,0 +1,222 @@
+{% extends "base_app.html" %}
+
+{% block title %}{% if is_edit %}Edit PO — Kaveri Foods ERP{% else %}Create Purchase Order — Kaveri Foods ERP{% endif %}{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6" x-data="purchaseOrderForm()">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'procurement:dashboard' %}" class="hover:underline">Procurement</a>
+        <span>/</span>
+        <a href="{% url 'procurement:po_list' %}" class="hover:underline">Purchase Orders</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">{% if is_edit %}Edit PO{% else %}New PO{% endif %}</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">{% if is_edit %}Edit Purchase Order{% else %}Draft Purchase Order{% endif %}</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Define vendor details, delivery schedule, and line item raw material allocations with real-time tax calculation.</p>
+    </div>
+  </div>
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Header Information Card -->
+    <div class="bg-surface border border-line rounded-lg p-5 shadow-warm-sm space-y-4">
+      <h2 class="text-sm font-bold text-ink font-mono uppercase tracking-wider border-b border-line pb-2">1. Order Header & Vendor Details</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">PO Number *</label>
+          <input type="text" name="po_number" x-model="header.po_number" required class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink font-mono focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Supplier *</label>
+          <select name="supplier_id" required class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+            <option value="">Select Agro Supplier...</option>
+            <option value="1" selected>Sri Murugan Modern Rice & Flour Mills (SUP-PREVIEW-001)</option>
+            <option value="2">Kaveri Packaging Solutions (SUP-PREVIEW-002)</option>
+            <option value="3">Golden Grain Agro Traders (SUP-PREVIEW-003)</option>
+            {% for s in suppliers %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Destination Warehouse *</label>
+          <select name="warehouse_id" required class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+            <option value="">Select Receiving Warehouse...</option>
+            <option value="1" selected>Plant 1 Central Warehouse (WH-CENTRAL-01)</option>
+            <option value="2">Packaging Raw Depot (WH-PKG-01)</option>
+            {% for w in warehouses %}
+            <option value="{{ w.id }}">{{ w.name }} ({{ w.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Order Date *</label>
+          <input type="date" name="order_date" x-model="header.order_date" required class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Delivery Due Date *</label>
+          <input type="date" name="due_date" x-model="header.due_date" required class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">Payment Terms</label>
+          <input type="text" name="payment_terms" x-model="header.payment_terms" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items Table (Alpine.js Repeater) -->
+    <div class="bg-surface border border-line rounded-lg p-5 shadow-warm-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-line pb-2">
+        <h2 class="text-sm font-bold text-ink font-mono uppercase tracking-wider">2. Line Items (Raw Materials & Packaging)</h2>
+        <button type="button" @click="addItem()" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded bg-surface-2 hover:bg-line text-ink border border-line transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+          <span>Add Line Item</span>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2/60 text-xs text-ink-muted font-mono uppercase">
+            <tr>
+              <th class="py-2.5 px-3">Item Description</th>
+              <th class="py-2.5 px-3 w-28">UOM</th>
+              <th class="py-2.5 px-3 w-32 text-right">Qty</th>
+              <th class="py-2.5 px-3 w-36 text-right">Rate (₹)</th>
+              <th class="py-2.5 px-3 w-24 text-center">GST %</th>
+              <th class="py-2.5 px-3 w-36 text-right">Total (₹)</th>
+              <th class="py-2.5 px-2 w-12 text-center"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <template x-for="(item, idx) in items" :key="idx">
+              <tr>
+                <td class="py-2 px-3">
+                  <input type="text" x-model="item.name" placeholder="SKU code or name..." required class="w-full px-2.5 py-1.5 text-xs rounded border border-line bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-[#164e3b]" />
+                </td>
+                <td class="py-2 px-3">
+                  <select x-model="item.uom" class="w-full px-2 py-1.5 text-xs rounded border border-line bg-surface text-ink">
+                    <option value="KG">KG</option>
+                    <option value="L">L</option>
+                    <option value="PKT">PKT</option>
+                    <option value="BAG">BAG</option>
+                    <option value="TON">TON</option>
+                  </select>
+                </td>
+                <td class="py-2 px-3">
+                  <input type="number" step="0.0001" min="0" x-model.number="item.qty" @input="recalc()" required class="w-full px-2.5 py-1.5 text-xs font-mono text-right rounded border border-line bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-[#164e3b]" />
+                </td>
+                <td class="py-2 px-3">
+                  <input type="number" step="0.0001" min="0" x-model.number="item.rate" @input="recalc()" required class="w-full px-2.5 py-1.5 text-xs font-mono text-right rounded border border-line bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-[#164e3b]" />
+                </td>
+                <td class="py-2 px-3">
+                  <select x-model.number="item.gst" @change="recalc()" class="w-full px-2 py-1.5 text-xs font-mono rounded border border-line bg-surface text-ink">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18">18%</option>
+                  </select>
+                </td>
+                <td class="py-2 px-3 font-mono text-right text-xs font-semibold text-ink" x-text="'₹ ' + formatMoney(item.qty * item.rate)"></td>
+                <td class="py-2 px-2 text-center">
+                  <button type="button" @click="removeItem(idx)" x-show="items.length > 1" class="text-ink-muted hover:text-danger p-1 rounded">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  </button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Financial Totals Box -->
+      <div class="flex justify-end pt-4 border-t border-line">
+        <div class="w-72 space-y-2 text-xs font-mono">
+          <div class="flex justify-between text-ink-muted">
+            <span>Subtotal (Excl. Tax):</span>
+            <span class="font-semibold text-ink" x-text="'₹ ' + formatMoney(subtotal)"></span>
+          </div>
+          <div class="flex justify-between text-ink-muted">
+            <span>CGST Total:</span>
+            <span class="text-ink" x-text="'₹ ' + formatMoney(cgst)"></span>
+          </div>
+          <div class="flex justify-between text-ink-muted">
+            <span>SGST Total:</span>
+            <span class="text-ink" x-text="'₹ ' + formatMoney(sgst)"></span>
+          </div>
+          <div class="flex justify-between text-sm font-bold text-ink border-t border-line pt-2">
+            <span>Grand Total:</span>
+            <span class="text-[#164e3b] dark:text-emerald-400" x-text="'₹ ' + formatMoney(grandTotal)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+      <a href="{% url 'procurement:po_list' %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">
+        Cancel
+      </a>
+      <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        {% if is_edit %}Save Changes{% else %}Save Draft Purchase Order{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+function purchaseOrderForm() {
+  return {
+    header: {
+      po_number: '{{ po.po_number|default:"PREVIEW-PO-2026-0814" }}',
+      order_date: '{{ po.order_date|default:"2026-11-23" }}',
+      due_date: '{{ po.expected_delivery|default:"2026-11-28" }}',
+      payment_terms: '{{ po.payment_terms|default:"Net 30 Days" }}',
+    },
+    items: [
+      { name: 'Raw Rice Flour (Extrusion Grade)', uom: 'KG', qty: 2000.0, rate: 32.0, gst: 5 },
+      { name: 'Pure Creamery Butter (Salted)', uom: 'KG', qty: 100.0, rate: 420.0, gst: 12 },
+    ],
+    subtotal: 0,
+    cgst: 0,
+    sgst: 0,
+    grandTotal: 0,
+    init() {
+      this.recalc();
+    },
+    addItem() {
+      this.items.push({ name: '', uom: 'KG', qty: 100.0, rate: 50.0, gst: 5 });
+      this.recalc();
+    },
+    removeItem(idx) {
+      this.items.splice(idx, 1);
+      this.recalc();
+    },
+    recalc() {
+      let sub = 0;
+      let tax = 0;
+      this.items.forEach(it => {
+        const lineVal = (it.qty || 0) * (it.rate || 0);
+        sub += lineVal;
+        tax += lineVal * ((it.gst || 0) / 100.0);
+      });
+      this.subtotal = sub;
+      this.cgst = tax / 2.0;
+      this.sgst = tax / 2.0;
+      this.grandTotal = sub + tax;
+    },
+    formatMoney(val) {
+      return (val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }
+}
+</script>
+{% endblock %}

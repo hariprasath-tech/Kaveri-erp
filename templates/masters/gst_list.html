@@ -1,0 +1,82 @@
+{% extends "base_app.html" %}
+
+{% block title %}GST Tax Configuration — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">GST Configuration</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">GST Tax Configuration</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Centralized HSN tax rates, intra-state (CGST + SGST) and inter-state (IGST) applicability.</p>
+    </div>
+    {% if can_manage %}
+    <a href="{% url 'masters:gst_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      <span>New Tax Rule</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- GST Rules Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs font-mono uppercase bg-surface-2 text-ink-muted border-b border-line">
+          <tr>
+            <th class="py-3 px-4 font-mono">HSN Code</th>
+            <th class="py-3 px-4">Commodity Description</th>
+            <th class="py-3 px-4 text-center">Total GST %</th>
+            <th class="py-3 px-4 text-center">CGST %</th>
+            <th class="py-3 px-4 text-center">SGST %</th>
+            <th class="py-3 px-4 text-center">IGST %</th>
+            <th class="py-3 px-4 font-mono">State Code</th>
+            <th class="py-3 px-4">Effective Range</th>
+            <th class="py-3 px-4 text-center">Status</th>
+            {% if can_manage %}
+            <th class="py-3 px-4 text-right">Actions</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for g in tax_configs %}
+          <tr class="hover:bg-surface-2/60 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-[#164e3b] dark:text-emerald-400">{{ g.hsn_code }}</td>
+            <td class="py-3 px-4 font-medium text-ink">{{ g.description }}</td>
+            <td class="py-3 px-4 font-mono text-center font-bold text-ink">{{ g.gst_rate }}%</td>
+            <td class="py-3 px-4 font-mono text-center text-ink-muted">{{ g.cgst_rate }}%</td>
+            <td class="py-3 px-4 font-mono text-center text-ink-muted">{{ g.sgst_rate }}%</td>
+            <td class="py-3 px-4 font-mono text-center text-ink-muted">{{ g.igst_rate }}%</td>
+            <td class="py-3 px-4 font-mono text-ink">{{ g.state_code }}</td>
+            <td class="py-3 px-4 font-mono text-ink-muted">{{ g.effective_from }} to {{ g.effective_to|default:"Open" }}</td>
+            <td class="py-3 px-4 text-center">
+              {% if g.is_active %}
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Active</span>
+              {% else %}
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-surface-2 text-ink-muted border border-line">Inactive</span>
+              {% endif %}
+            </td>
+            {% if can_manage %}
+            <td class="py-3 px-4 text-right">
+              <a href="{% url 'masters:gst_edit' g.pk %}" class="text-[#164e3b] dark:text-emerald-400 hover:underline font-medium">Edit</a>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" class="py-8 text-center text-ink-muted text-sm">No GST tax configurations registered yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

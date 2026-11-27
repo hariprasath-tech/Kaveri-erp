@@ -1,0 +1,187 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}System Settings — Kaveri Foods ERP{% endblock %}
+{% block breadcrumb_title %}System Settings{% endblock %}
+
+{% block app_content %}
+<div class="space-y-8 max-w-4xl" x-data="erpSettingsComponent()">
+  <!-- Header -->
+  <div class="pb-5 border-b border-line">
+    <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+      <a href="{% url 'accounts:landing' %}" class="hover:underline">Home</a>
+      <span>/</span>
+      <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Preferences</span>
+    </div>
+    <h1 class="erp-page-title">System Settings & Controls</h1>
+    <p class="erp-body-sm mt-1">Configure artificial intelligence assistant preferences, factory network parameters, and display options.</p>
+  </div>
+
+  <!-- Settings Category 1: AI Assistant Settings -->
+  <div class="erp-card space-y-6">
+    <div class="flex items-center gap-3 pb-3 border-b border-line">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 flex items-center justify-center shrink-0">
+        <img src="{% static 'img/dragon/robot_avatar.png' %}" alt="Hey Dragon" class="w-7 h-7 object-contain">
+      </div>
+      <div>
+        <h2 class="erp-card-title text-base">Hey Dragon AI Assistant</h2>
+        <p class="erp-helper">Manage the floating glassmorphic AI voice assistant bubble and wake-word listeners.</p>
+      </div>
+    </div>
+
+    <!-- ON/OFF Setting Switch -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-2/60 border border-line">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-sm text-ink">Hey Dragon Assistant</span>
+          <span
+            class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold uppercase tracking-wider"
+            :class="assistantEnabled ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800' : 'bg-surface-2 text-ink-muted border border-line'"
+            x-text="assistantEnabled ? 'Active (ON)' : 'Disabled (OFF)'"
+          ></span>
+        </div>
+        <p class="text-xs text-ink-muted leading-relaxed">
+          When ON, the floating glassmorphic robot assistant appears in the bottom-right corner across all ERP pages. Turning OFF immediately halts all visual animations and releases any microphone listeners.
+        </p>
+      </div>
+
+      <div class="flex items-center shrink-0">
+        <button
+          type="button"
+          @click="toggleAssistant()"
+          class="relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          :class="assistantEnabled ? 'bg-[#164e3b]' : 'bg-line'"
+          role="switch"
+          :aria-checked="assistantEnabled.toString()"
+          aria-label="Toggle Hey Dragon Assistant"
+        >
+          <span
+            aria-hidden="true"
+            class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out"
+            :class="assistantEnabled ? 'translate-x-6' : 'translate-x-0'"
+          ></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Wake Word & Language Controls -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+      <div class="p-3.5 rounded-lg border border-line bg-surface space-y-2">
+        <label class="erp-label block">Default Interaction Language</label>
+        <select
+          x-model="assistantLang"
+          @change="updateLang()"
+          class="w-full text-sm rounded-md border border-line bg-surface-2 px-3 py-2 text-ink focus:outline-none focus:ring-1 focus:ring-emerald-600"
+        >
+          <option value="en-IN">English (India)</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+          <option value="en-IN-thanglish">Thanglish (Colloquial)</option>
+        </select>
+        <p class="erp-helper">Optimized phonetics for food manufacturing terminology.</p>
+      </div>
+
+      <div class="p-3.5 rounded-lg border border-line bg-surface space-y-2">
+        <label class="erp-label block">Factory Noise Suppression</label>
+        <select
+          x-model="noiseMode"
+          @change="updateNoise()"
+          class="w-full text-sm rounded-md border border-line bg-surface-2 px-3 py-2 text-ink focus:outline-none focus:ring-1 focus:ring-emerald-600"
+        >
+          <option value="factory">High Plant Floor Gating (Default)</option>
+          <option value="office">Standard Office Quiet Mode</option>
+          <option value="none">Raw Mic Pass-Through</option>
+        </select>
+        <p class="erp-helper">Attenuates packaging conveyor and deep fryer acoustic hum.</p>
+      </div>
+    </div>
+
+    <!-- Data & Privacy Assurance Notice -->
+    <div class="p-3.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-300 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
+      <div class="flex items-center gap-1.5 font-semibold">
+        <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span>Strict Data Protection Guarantee</span>
+      </div>
+      <p>
+        Disabling the visual assistant never deletes backend conversation logs, role permissions, or inventory queries. Your preferences persist securely in browser local storage across all session reloads.
+      </p>
+    </div>
+  </div>
+
+  <!-- Settings Category 2: Visual Experience & Atmosphere -->
+  <div class="erp-card space-y-5">
+    <div class="pb-3 border-b border-line">
+      <h2 class="erp-card-title text-base">Atmosphere & Visual Experience</h2>
+      <p class="erp-helper">Global background video, typography scaling, and motion preferences.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="p-4 rounded-xl border border-line bg-surface flex items-center justify-between">
+        <div>
+          <span class="font-semibold text-sm text-ink block">Interface Theme</span>
+          <span class="text-xs text-ink-muted">Toggle between Light Parchment and Dark Clay.</span>
+        </div>
+        <button
+          type="button"
+          onclick="window.Kaveri.Theme.toggle()"
+          class="erp-btn bg-surface-2 hover:bg-line text-ink border border-line text-xs font-semibold"
+        >
+          Toggle Theme
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl border border-line bg-surface flex items-center justify-between">
+        <div>
+          <span class="font-semibold text-sm text-ink block">Motion & Animations</span>
+          <span class="text-xs text-ink-muted">Pause factory video and shimmer sweeps.</span>
+        </div>
+        <button
+          type="button"
+          onclick="window.Kaveri.Motion.toggle()"
+          class="erp-btn bg-surface-2 hover:bg-line text-ink border border-line text-xs font-semibold"
+        >
+          Toggle Motion
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="flex items-center justify-between text-xs text-ink-muted pt-2">
+    <div>Kaveri Foods Order-to-Audit ERP • v1.1.0</div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'styleguide' %}" class="hover:underline text-ink font-medium">Component Library Styleguide &rarr;</a>
+      <span>•</span>
+      <a href="{% url 'healthz' %}" target="_blank" class="hover:underline text-ink font-medium">Node Health API &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function erpSettingsComponent() {
+  return {
+    assistantEnabled: localStorage.getItem('kaveri-dragon-assistant') !== 'off',
+    assistantLang: localStorage.getItem('kaveri-dragon-lang') || 'en-IN',
+    noiseMode: localStorage.getItem('kaveri-dragon-noise') || 'factory',
+
+    toggleAssistant() {
+      this.assistantEnabled = !this.assistantEnabled;
+      var val = this.assistantEnabled ? 'on' : 'off';
+      localStorage.setItem('kaveri-dragon-assistant', val);
+      window.dispatchEvent(new CustomEvent('assistant-setting-changed', { detail: { enabled: this.assistantEnabled } }));
+    },
+
+    updateLang() {
+      localStorage.setItem('kaveri-dragon-lang', this.assistantLang);
+      window.dispatchEvent(new CustomEvent('assistant-lang-changed', { detail: { language: this.assistantLang } }));
+    },
+
+    updateNoise() {
+      localStorage.setItem('kaveri-dragon-noise', this.noiseMode);
+      window.dispatchEvent(new CustomEvent('assistant-noise-changed', { detail: { noiseMode: this.noiseMode } }));
+    }
+  };
+}
+</script>
+{% endblock %}

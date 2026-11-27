@@ -10,7 +10,7 @@
  * - Listens for LOGOUT_PURGE to wipe caches on session logout.
  */
 
-const CACHE_NAME = 'kaveri-static-v1.0.0';
+const CACHE_NAME = 'kaveri-static-v1.1.2';
 const OFFLINE_URL = '/offline/';
 
 const PRECACHE_ASSETS = [
@@ -24,6 +24,11 @@ const PRECACHE_ASSETS = [
   '/static/img/icons/icon-512.png',
   '/static/img/icons/icon-512-maskable.png',
   '/static/img/icons/icon.svg',
+  '/static/img/generated/factory_production.webp',
+  '/static/video/factory_bg_poster.webp',
+  '/static/video/factory_bg.webm',
+  '/static/video/factory_bg.mp4',
+  '/static/img/dragon/robot_avatar.png',
   '/static/vendor/htmx.min.js',
   '/static/vendor/alpine.min.js',
   '/static/js/app.js',
@@ -75,6 +80,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Offline fallback page request: Cache-First
+  if (url.pathname === OFFLINE_URL) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(OFFLINE_URL);
+        if (cached) return cached;
+        return fetch(request);
+      })
+    );
+    return;
+  }
+
   // HTML navigation requests: Network-First / Network-Only with /offline/ fallback
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
@@ -88,6 +105,31 @@ self.addEventListener('fetch', (event) => {
             { headers: { 'Content-Type': 'text/html' } }
           );
         })
+    );
+    return;
+  }
+
+  // Video & Media assets: Handle range requests and offline cache fallback
+  if (url.pathname.startsWith('/static/video/') || url.pathname.endsWith('.webm') || url.pathname.endsWith('.mp4')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cleanRequest = new Request(url.pathname, { method: 'GET' });
+        const cachedResponse = await cache.match(cleanRequest) || await cache.match(request);
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        return fetch(request).then((networkResponse) => {
+          if (networkResponse.ok || networkResponse.status === 206) {
+            fetch(cleanRequest).then(res => {
+              if (res.ok) cache.put(cleanRequest, res);
+            }).catch(() => { });
+          }
+          return networkResponse;
+        }).catch(async () => {
+          const poster = await cache.match('/static/video/factory_bg_poster.webp');
+          return poster || new Response('', { status: 404 });
+        });
+      })
     );
     return;
   }

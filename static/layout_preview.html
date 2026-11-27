@@ -1,0 +1,1538 @@
+
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Factory Admin Desk - Kaveri Foods ERP</title>
+  <meta name="description" content="One cloud-hosted system taking Kaveri Foods from salesman order to monthly auditor's report">
+
+  <!-- FOUC & Motion Prevention Script (Synchronous, in head) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('kaveri-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (theme === 'dark' || (!theme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('motion') === 'off' || localStorage.getItem('kaveri-motion') === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.setAttribute('data-motion', 'off');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- PWA Manifest & Meta -->
+  <link rel="manifest" href="../static/manifest.webmanifest">
+  <meta name="theme-color" content="#D9541E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kaveri ERP">
+  <link rel="icon" type="image/png" sizes="64x64" href="../static/img/icons/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../static/img/icons/icon.svg">
+  <link rel="apple-touch-icon" href="../static/img/icons/icon-192.png">
+
+  <!-- Compiled Tailwind CSS with Fallback to Core CSS -->
+  <link rel="stylesheet" href="../static/dist/app.css">
+
+  
+</head>
+<body class="bg-bg text-ink min-h-screen flex flex-col font-sans transition-colors duration-180 selection:bg-brand-2/30" hx-boost="true">
+
+  <!-- Startup Cinematic Splash Screen -->
+  
+
+
+
+<div
+  id="kaveri-splash-screen"
+  class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#071d15] text-white select-none overflow-hidden transition-all duration-500 ease-out"
+  style="display: none;"
+  role="status"
+  aria-live="polite"
+  aria-label="Loading Kaveri Foods ERP"
+>
+  <!-- Photorealistic Factory Cleanroom Background -->
+  <div
+    class="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-luminosity scale-105 transform transition-transform duration-1000 ease-out"
+    style="background-image: url('/static/img/generated/splash_factory.webp');"
+  ></div>
+
+  <!-- Deep Forest Atmospheric Gradient Overlay -->
+  <div class="absolute inset-0 bg-gradient-to-t from-[#051710] via-[#0b281d]/85 to-[#051710]/90"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-500/15 via-transparent to-black/70 pointer-events-none"></div>
+
+  <!-- Centered Startup Brand Container -->
+  <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-md w-full">
+    <!-- Emblem with Subtle Emerald Aura Glow -->
+    <div class="relative mb-6">
+      <div class="absolute -inset-4 rounded-3xl bg-emerald-500/20 blur-xl animate-pulse"></div>
+      <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#1b503c] to-[#0f3426] p-4 border border-emerald-400/30 shadow-2xl flex items-center justify-center">
+        <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-full h-full object-contain filter drop-shadow" width="96" height="96">
+      </div>
+    </div>
+
+    <!-- Title & Subtitle -->
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-[0.2em] uppercase leading-tight mb-1.5 drop-shadow-md">
+      Kaveri Foods
+    </h1>
+    <p class="text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-emerald-300 font-semibold mb-8 drop-shadow">
+      Order-to-Audit ERP
+    </p>
+
+    <!-- Subtle Animated Progress Indicator -->
+    <div class="w-48 sm:w-60 h-1.5 bg-white/10 rounded-full overflow-hidden mb-4 relative shadow-inner">
+      <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-[#ea580c] rounded-full transition-all duration-700 ease-out w-0"></div>
+    </div>
+
+    <!-- Live Workspace Preparing Status Text -->
+    <p id="splash-status-text" class="text-[11px] sm:text-xs font-mono text-emerald-100/80 tracking-wider flex items-center gap-2">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+      <span>Preparing your workspace...</span>
+    </p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    try {
+      var splashEl = document.getElementById('kaveri-splash-screen');
+      if (!splashEl) return;
+      var motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || 
+                          document.documentElement.getAttribute('data-motion') === 'off' ||
+                          new URLSearchParams(window.location.search).get('motion') === 'off';
+      var splashSeen = sessionStorage.getItem('kaveri-splash-seen');
+      var isExplicitSplash = new URLSearchParams(window.location.search).get('splash') === '1';
+
+      if (motionReduced || (splashSeen && !isExplicitSplash)) {
+        // Skip splash on subsequent page visits or when reduced motion is preferred
+        splashEl.style.display = 'none';
+        return;
+      }
+
+      // Display splash immediately
+      splashEl.style.display = 'flex';
+      var bar = document.getElementById('splash-progress-bar');
+      var status = document.getElementById('splash-status-text');
+
+      // Animate progress bar smoothly
+      requestAnimationFrame(function() {
+        if (bar) bar.style.width = '70%';
+      });
+
+      // Complete initialization in 850ms
+      setTimeout(function() {
+        if (bar) bar.style.width = '100%';
+        if (status) status.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Workspace Ready';
+
+        // Smooth transition / fade-out
+        setTimeout(function() {
+          splashEl.style.opacity = '0';
+          splashEl.style.pointerEvents = 'none';
+          sessionStorage.setItem('kaveri-splash-seen', 'true');
+          setTimeout(function() {
+            splashEl.style.display = 'none';
+          }, 450);
+        }, 200);
+      }, 750);
+    } catch(e) {
+      if (splashEl) splashEl.style.display = 'none';
+    }
+  })();
+</script>
+
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Global Network Offline Alert Banner -->
+  <aside id="network-status-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-warn text-ink px-4 py-2 shadow-warm text-center text-sm font-semibold flex items-center justify-center gap-2" role="status" aria-live="polite" aria-hidden="true">
+    <svg class="w-4 h-4 text-ink flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 4.243a9 9 0 01-12.728 0m0 0l2.829-2.829m-2.829 2.829L3 21m5.464-12.536a5 5 0 017.072 0m-7.072 0l2.829 2.829M12 12h.01" />
+    </svg>
+    <span>You are currently offline. Orders and data are queued locally and will sync upon reconnecting.</span>
+  </aside>
+
+  <!-- PWA New Version Available Toast -->
+  <div id="pwa-update-toast" class="hidden fixed bottom-6 left-6 z-50 bg-surface text-ink border border-line rounded-md p-4 shadow-warm-lg flex items-center gap-4 max-w-sm" role="alert" aria-live="assertive">
+    <div class="flex-1">
+      <p class="font-semibold text-sm">New version available</p>
+      <p class="text-xs text-ink-muted">Refresh to load the latest factory updates.</p>
+    </div>
+    <button type="button" data-action="refresh" class="px-3 py-1.5 bg-brand text-white text-xs font-semibold rounded-sm hover:opacity-90 active:scale-95 transition-motion">
+      Refresh
+    </button>
+  </div>
+
+  <!-- App Header / Shell Anchor -->
+  
+  
+
+
+  <!-- Main Content Landmark -->
+  <main id="main-content" class="flex-1 w-full outline-none" tabindex="-1">
+    
+<div
+  x-data="{
+    sidebarOpen: false,
+    operationsOpen: true,
+    commerceOpen: true,
+    financeOpen: true
+  }"
+  class="min-h-screen flex bg-bg text-ink relative antialiased"
+>
+  <!-- Mobile Off-Canvas Drawer Backdrop -->
+  <div
+    x-show="sidebarOpen"
+    x-transition:enter="transition-opacity ease-linear duration-200"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition-opacity ease-linear duration-200"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="fixed inset-0 bg-ink/40 backdrop-blur-xs z-40 lg:hidden"
+    @click="sidebarOpen = false"
+    aria-hidden="true"
+    style="display: none;"
+  ></div>
+
+  <!-- Mobile Off-Canvas Sidebar Drawer -->
+  <aside
+    x-show="sidebarOpen"
+    x-transition:enter="transition ease-out duration-250 transform"
+    x-transition:enter-start="-translate-x-full"
+    x-transition:enter-end="translate-x-0"
+    x-transition:leave="transition ease-in duration-200 transform"
+    x-transition:leave-start="translate-x-0"
+    x-transition:leave-end="-translate-x-full"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-surface border-r border-line shadow-warm-lg flex flex-col lg:hidden"
+    aria-label="Mobile Navigation"
+    style="display: none;"
+  >
+    
+
+
+
+<div class="h-full flex flex-col justify-between overflow-y-auto overflow-x-hidden">
+  <div class="flex-1 flex flex-col">
+    <!-- Sidebar Header & Branding -->
+    <div class="h-16 px-4 flex items-center justify-between border-b border-line bg-surface flex-shrink-0">
+      <a href="/accounts/landing/" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded-md">
+        <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-8 h-8 object-contain flex-shrink-0 group-hover:scale-105 transition-transform" width="32" height="32">
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-base text-ink tracking-tight leading-none truncate">Kaveri Foods</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" title="System Online"></span>
+          </div>
+          <span class="text-[10px] uppercase font-mono tracking-wider text-ink-muted font-medium mt-0.5 truncate">Order-to-Audit ERP</span>
+        </div>
+      </a>
+
+      
+      <button
+        type="button"
+        @click="sidebarOpen = false"
+        class="touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors"
+        aria-label="Close sidebar"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+      
+    </div>
+
+    <!-- Navigation Menu Items -->
+    <nav class="flex-1 px-3 py-4 space-y-5" aria-label="Sidebar Navigation">
+      <!-- 1. Direct: Dashboard -->
+      <div>
+        <a
+          href="/accounts/landing/"
+          class="flex items-center justify-between px-3 py-2.5 text-xs font-semibold rounded-md transition-colors duration-150 min-h-[44px]
+            
+              text-ink-muted hover:text-ink hover:bg-surface-2
+            "
+        >
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Dashboard</span>
+          </div>
+          
+        </a>
+      </div>
+
+      <!-- 2. Operations & Manufacturing Group -->
+      <div class="space-y-1">
+        <button
+          type="button"
+          @click="operationsOpen = !operationsOpen"
+          class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold font-mono tracking-wider uppercase text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Operations</span>
+          <svg
+            class="w-3.5 h-3.5 transition-transform duration-200"
+            :class="operationsOpen ? 'rotate-180' : ''"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="operationsOpen" x-transition class="space-y-1 pt-0.5">
+          <!-- Masters -->
+          <a
+            href="/admin/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+              </svg>
+              <span>Masters</span>
+            </div>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">Admin</span>
+          </a>
+
+          <!-- Inventory (Upcoming Phase B2) -->
+          <div
+            class="flex items-center justify-between px-3 py-2 text-xs text-ink-muted/60 rounded-md cursor-not-allowed select-none min-h-[40px]"
+            title="Inventory Ledger & Stock Summary will be unlocked in Phase B2"
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <span>Inventory</span>
+            </div>
+            <span class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B2</span>
+          </div>
+
+          <!-- Procurement (Upcoming Phase B3) -->
+          <div
+            class="flex items-center justify-between px-3 py-2 text-xs text-ink-muted/60 rounded-md cursor-not-allowed select-none min-h-[40px]"
+            title="Procurement & Purchase Invoices will be unlocked in Phase B3"
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Procurement</span>
+            </div>
+            <span class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B3</span>
+          </div>
+
+          <!-- Production -->
+          <a
+            href="/accounts/production/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              <span>Production</span>
+            </div>
+            
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Commerce & Fulfillment Group -->
+      <div class="space-y-1">
+        <button
+          type="button"
+          @click="commerceOpen = !commerceOpen"
+          class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold font-mono tracking-wider uppercase text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Commerce</span>
+          <svg
+            class="w-3.5 h-3.5 transition-transform duration-200"
+            :class="commerceOpen ? 'rotate-180' : ''"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="commerceOpen" x-transition class="space-y-1 pt-0.5">
+          <!-- Sales -->
+          <a
+            href="/accounts/salesman/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Sales</span>
+            </div>
+            
+          </a>
+
+          <!-- Orders -->
+          <a
+            href="/accounts/admin-desk/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                bg-[#164e3b] text-white font-semibold shadow-warm-sm
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <span>Orders</span>
+            </div>
+            
+            <span class="w-1.5 h-1.5 rounded-full bg-[#ea580c]"></span>
+            
+          </a>
+
+          <!-- Dispatch (Upcoming Phase B6) -->
+          <div
+            class="flex items-center justify-between px-3 py-2 text-xs text-ink-muted/60 rounded-md cursor-not-allowed select-none min-h-[40px]"
+            title="Dispatch & Invoicing will be unlocked in Phase B6"
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+              </svg>
+              <span>Dispatch</span>
+            </div>
+            <span class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B6</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Finance & Audit Group -->
+      <div class="space-y-1">
+        <button
+          type="button"
+          @click="financeOpen = !financeOpen"
+          class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold font-mono tracking-wider uppercase text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Finance & Audit</span>
+          <svg
+            class="w-3.5 h-3.5 transition-transform duration-200"
+            :class="financeOpen ? 'rotate-180' : ''"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="financeOpen" x-transition class="space-y-1 pt-0.5">
+          <!-- Finance -->
+          <a
+            href="/accounts/accountant/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Finance</span>
+            </div>
+            
+          </a>
+
+          <!-- Reports -->
+          <a
+            href="/accounts/owner/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span>Reports</span>
+            </div>
+            
+          </a>
+
+          <!-- Audit Trail -->
+          <a
+            href="/admin/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Audit Trail</span>
+            </div>
+            
+          </a>
+        </div>
+      </div>
+
+      <!-- 5. System: Settings -->
+      <div class="pt-2 border-t border-line">
+        <a
+          href="/styleguide/"
+          class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+            
+              text-ink-muted hover:text-ink hover:bg-surface-2
+            "
+        >
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Settings</span>
+          </div>
+          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">F1 UI</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Sidebar Footer: User Card & Quick Logout -->
+  <div class="p-3 border-t border-line bg-surface flex-shrink-0">
+    <div class="p-2 rounded-md bg-surface-2/70 border border-line/60 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-[#164e3b]/15 text-[#164e3b] dark:text-emerald-300 font-bold font-mono text-xs flex items-center justify-center flex-shrink-0 border border-[#164e3b]/30">
+          AD
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="text-xs font-semibold text-ink truncate leading-tight">admin_user</span>
+          <span class="text-[10px] text-ink-muted uppercase font-mono tracking-wider truncate">
+            admin_desk
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick POST logout button -->
+      <form method="post" action="/accounts/logout/" data-logout hx-boost="false" class="flex-shrink-0">
+        <input type="hidden" name="csrfmiddlewaretoken" value="4UhlXqJ03396SwFS94qCAeBdpVjoOenxVRrjbmIhfdkKKJKJ3jxXcWl0F2VCYJTN">
+        <button
+          type="submit"
+          class="p-1.5 text-ink-muted hover:text-danger hover:bg-danger/10 rounded transition-colors touch-target"
+          title="Sign out"
+          aria-label="Sign out"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+  </aside>
+
+  <!-- Desktop Sticky Sidebar -->
+  <aside
+    class="hidden lg:flex lg:flex-col lg:w-64 lg:min-w-[16rem] lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-line lg:bg-surface z-30 flex-shrink-0"
+    aria-label="Desktop Navigation"
+  >
+    
+
+
+
+<div class="h-full flex flex-col justify-between overflow-y-auto overflow-x-hidden">
+  <div class="flex-1 flex flex-col">
+    <!-- Sidebar Header & Branding -->
+    <div class="h-16 px-4 flex items-center justify-between border-b border-line bg-surface flex-shrink-0">
+      <a href="/accounts/landing/" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded-md">
+        <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-8 h-8 object-contain flex-shrink-0 group-hover:scale-105 transition-transform" width="32" height="32">
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-base text-ink tracking-tight leading-none truncate">Kaveri Foods</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" title="System Online"></span>
+          </div>
+          <span class="text-[10px] uppercase font-mono tracking-wider text-ink-muted font-medium mt-0.5 truncate">Order-to-Audit ERP</span>
+        </div>
+      </a>
+
+      
+    </div>
+
+    <!-- Navigation Menu Items -->
+    <nav class="flex-1 px-3 py-4 space-y-5" aria-label="Sidebar Navigation">
+      <!-- 1. Direct: Dashboard -->
+      <div>
+        <a
+          href="/accounts/landing/"
+          class="flex items-center justify-between px-3 py-2.5 text-xs font-semibold rounded-md transition-colors duration-150 min-h-[44px]
+            
+              text-ink-muted hover:text-ink hover:bg-surface-2
+            "
+        >
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Dashboard</span>
+          </div>
+          
+        </a>
+      </div>
+
+      <!-- 2. Operations & Manufacturing Group -->
+      <div class="space-y-1">
+        <button
+          type="button"
+          @click="operationsOpen = !operationsOpen"
+          class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold font-mono tracking-wider uppercase text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Operations</span>
+          <svg
+            class="w-3.5 h-3.5 transition-transform duration-200"
+            :class="operationsOpen ? 'rotate-180' : ''"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="operationsOpen" x-transition class="space-y-1 pt-0.5">
+          <!-- Masters -->
+          <a
+            href="/admin/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+              </svg>
+              <span>Masters</span>
+            </div>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">Admin</span>
+          </a>
+
+          <!-- Inventory (Upcoming Phase B2) -->
+          <div
+            class="flex items-center justify-between px-3 py-2 text-xs text-ink-muted/60 rounded-md cursor-not-allowed select-none min-h-[40px]"
+            title="Inventory Ledger & Stock Summary will be unlocked in Phase B2"
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <span>Inventory</span>
+            </div>
+            <span class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B2</span>
+          </div>
+
+          <!-- Procurement (Upcoming Phase B3) -->
+          <div
+            class="flex items-center justify-between px-3 py-2 text-xs text-ink-muted/60 rounded-md cursor-not-allowed select-none min-h-[40px]"
+            title="Procurement & Purchase Invoices will be unlocked in Phase B3"
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Procurement</span>
+            </div>
+            <span class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B3</span>
+          </div>
+
+          <!-- Production -->
+          <a
+            href="/accounts/production/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              <span>Production</span>
+            </div>
+            
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Commerce & Fulfillment Group -->
+      <div class="space-y-1">
+        <button
+          type="button"
+          @click="commerceOpen = !commerceOpen"
+          class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold font-mono tracking-wider uppercase text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Commerce</span>
+          <svg
+            class="w-3.5 h-3.5 transition-transform duration-200"
+            :class="commerceOpen ? 'rotate-180' : ''"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="commerceOpen" x-transition class="space-y-1 pt-0.5">
+          <!-- Sales -->
+          <a
+            href="/accounts/salesman/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Sales</span>
+            </div>
+            
+          </a>
+
+          <!-- Orders -->
+          <a
+            href="/accounts/admin-desk/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                bg-[#164e3b] text-white font-semibold shadow-warm-sm
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <span>Orders</span>
+            </div>
+            
+            <span class="w-1.5 h-1.5 rounded-full bg-[#ea580c]"></span>
+            
+          </a>
+
+          <!-- Dispatch (Upcoming Phase B6) -->
+          <div
+            class="flex items-center justify-between px-3 py-2 text-xs text-ink-muted/60 rounded-md cursor-not-allowed select-none min-h-[40px]"
+            title="Dispatch & Invoicing will be unlocked in Phase B6"
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+              </svg>
+              <span>Dispatch</span>
+            </div>
+            <span class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B6</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Finance & Audit Group -->
+      <div class="space-y-1">
+        <button
+          type="button"
+          @click="financeOpen = !financeOpen"
+          class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold font-mono tracking-wider uppercase text-ink-muted hover:text-ink transition-colors"
+        >
+          <span>Finance & Audit</span>
+          <svg
+            class="w-3.5 h-3.5 transition-transform duration-200"
+            :class="financeOpen ? 'rotate-180' : ''"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="financeOpen" x-transition class="space-y-1 pt-0.5">
+          <!-- Finance -->
+          <a
+            href="/accounts/accountant/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Finance</span>
+            </div>
+            
+          </a>
+
+          <!-- Reports -->
+          <a
+            href="/accounts/owner/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span>Reports</span>
+            </div>
+            
+          </a>
+
+          <!-- Audit Trail -->
+          <a
+            href="/admin/"
+            class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+              
+                text-ink-muted hover:text-ink hover:bg-surface-2
+              "
+          >
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Audit Trail</span>
+            </div>
+            
+          </a>
+        </div>
+      </div>
+
+      <!-- 5. System: Settings -->
+      <div class="pt-2 border-t border-line">
+        <a
+          href="/styleguide/"
+          class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-colors min-h-[40px]
+            
+              text-ink-muted hover:text-ink hover:bg-surface-2
+            "
+        >
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Settings</span>
+          </div>
+          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">F1 UI</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Sidebar Footer: User Card & Quick Logout -->
+  <div class="p-3 border-t border-line bg-surface flex-shrink-0">
+    <div class="p-2 rounded-md bg-surface-2/70 border border-line/60 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-[#164e3b]/15 text-[#164e3b] dark:text-emerald-300 font-bold font-mono text-xs flex items-center justify-center flex-shrink-0 border border-[#164e3b]/30">
+          AD
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="text-xs font-semibold text-ink truncate leading-tight">admin_user</span>
+          <span class="text-[10px] text-ink-muted uppercase font-mono tracking-wider truncate">
+            admin_desk
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick POST logout button -->
+      <form method="post" action="/accounts/logout/" data-logout hx-boost="false" class="flex-shrink-0">
+        <input type="hidden" name="csrfmiddlewaretoken" value="4UhlXqJ03396SwFS94qCAeBdpVjoOenxVRrjbmIhfdkKKJKJ3jxXcWl0F2VCYJTN">
+        <button
+          type="submit"
+          class="p-1.5 text-ink-muted hover:text-danger hover:bg-danger/10 rounded transition-colors touch-target"
+          title="Sign out"
+          aria-label="Sign out"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+  </aside>
+
+  <!-- Main Application Content Column -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+    <!-- Topbar Header -->
+    
+
+
+<header class="h-16 px-4 sm:px-6 lg:px-8 border-b border-line bg-surface/90 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between gap-4">
+  <!-- Left: Mobile Toggle & Breadcrumbs -->
+  <div class="flex items-center gap-3 min-w-0">
+    <!-- Hamburger button on mobile / tablet -->
+    <button
+      type="button"
+      @click="sidebarOpen = true"
+      class="lg:hidden touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors"
+      aria-label="Open sidebar navigation"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="Breadcrumb" class="flex items-center text-xs">
+      <ol class="flex items-center gap-1.5 flex-wrap">
+        <li>
+          <a href="/accounts/landing/" class="text-ink-muted hover:text-ink transition-colors flex items-center gap-1 font-medium">
+            <svg class="w-3.5 h-3.5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            <span class="hidden sm:inline">Kaveri ERP</span>
+          </a>
+        </li>
+        <li class="flex items-center gap-1.5 text-ink-muted">
+          <span class="text-line select-none">/</span>
+          <span class="font-semibold text-ink truncate" aria-current="page">
+            Factory Admin Desk
+          </span>
+        </li>
+      </ol>
+    </nav>
+  </div>
+
+  <!-- Center: Global Search UI -->
+  <div class="flex-1 max-w-md hidden md:block">
+    <div class="relative">
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-muted">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <input
+        type="search"
+        placeholder="Search orders, stock, invoices... (Ctrl+K)"
+        onclick="window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))"
+        class="w-full pl-9 pr-16 py-1.5 text-xs bg-surface-2/60 border border-line rounded-md text-ink placeholder:text-ink-muted focus:bg-surface focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 outline-none transition-colors"
+        aria-label="Global search"
+      />
+      <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+        <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface text-ink-muted border border-line shadow-xs">Ctrl+K</kbd>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Status, Notifications, Theme, User Menu -->
+  <div class="flex items-center gap-2 sm:gap-3">
+    <!-- Factory Online Status Badge -->
+    <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+      Plant 1 Active
+    </span>
+
+    <!-- Notifications Bell Dropdown -->
+    <div class="relative" x-data="{ notifOpen: false }">
+      <button
+        type="button"
+        @click="notifOpen = !notifOpen"
+        class="touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors relative"
+        aria-label="Notifications"
+        :aria-expanded="notifOpen"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+        <!-- Amber alert indicator badge -->
+        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#ea580c] ring-2 ring-surface"></span>
+      </button>
+
+      <!-- Notifications Dropdown Popover -->
+      <div
+        x-show="notifOpen"
+        @click.outside="notifOpen = false"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="absolute right-0 mt-2 w-80 bg-surface border border-line rounded-lg shadow-warm-lg z-50 overflow-hidden"
+        style="display: none;"
+      >
+        <div class="p-3 border-b border-line bg-surface-2/40 flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink">Factory Alerts & Updates</span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">3 New</span>
+        </div>
+
+        <div class="divide-y divide-line/60 max-h-72 overflow-y-auto">
+          <div class="p-3 hover:bg-surface-2/50 transition-colors flex gap-2.5 items-start">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 mt-1 flex-shrink-0"></span>
+            <div>
+              <p class="text-xs font-semibold text-ink leading-snug">PostgreSQL 16 Cluster Connected</p>
+              <p class="text-[11px] text-ink-muted mt-0.5">Database heartbeat verified on port 5432 with zero errors.</p>
+              <span class="text-[10px] text-ink-muted/80 font-mono mt-1 block">Just now</span>
+            </div>
+          </div>
+
+          <div class="p-3 hover:bg-surface-2/50 transition-colors flex gap-2.5 items-start">
+            <span class="w-2 h-2 rounded-full bg-[#ea580c] mt-1 flex-shrink-0"></span>
+            <div>
+              <p class="text-xs font-semibold text-ink leading-snug">Phase B0 Scaffold Verified</p>
+              <p class="text-[11px] text-ink-muted mt-0.5">Role gates, 5 factory roles, and session security armed.</p>
+              <span class="text-[10px] text-ink-muted/80 font-mono mt-1 block">10m ago</span>
+            </div>
+          </div>
+
+          <div class="p-3 hover:bg-surface-2/50 transition-colors flex gap-2.5 items-start">
+            <span class="w-2 h-2 rounded-full bg-blue-600 mt-1 flex-shrink-0"></span>
+            <div>
+              <p class="text-xs font-semibold text-ink leading-snug">Demo Mode Active</p>
+              <p class="text-[11px] text-ink-muted mt-0.5">Demo accounts ready for Salesman, Admin, Production, Auditor & Owner.</p>
+              <span class="text-[10px] text-ink-muted/80 font-mono mt-1 block">1h ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-2 border-t border-line bg-surface-2/30 text-center">
+          <a href="/healthz" target="_blank" class="text-[11px] font-semibold text-brand hover:underline">
+            View Live Healthz Endpoint &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme Toggle Switcher -->
+    <button
+      type="button"
+      onclick="window.Kaveri.Theme.toggle()"
+      class="touch-target p-2 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors"
+      aria-label="Toggle light or dark theme"
+    >
+      <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+      <svg class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+      </svg>
+    </button>
+
+    <div class="h-6 w-px bg-line"></div>
+
+    <!-- User Profile Dropdown Menu -->
+    <div class="relative" x-data="{ userMenuOpen: false }">
+      <button
+        type="button"
+        @click="userMenuOpen = !userMenuOpen"
+        class="flex items-center gap-2 p-1.5 rounded-md hover:bg-surface-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 touch-target"
+        aria-label="User account menu"
+        :aria-expanded="userMenuOpen"
+      >
+        <div class="w-7 h-7 rounded-full bg-[#164e3b]/15 text-[#164e3b] dark:text-emerald-300 font-bold font-mono text-xs flex items-center justify-center border border-[#164e3b]/30">
+          AD
+        </div>
+        <div class="hidden sm:flex flex-col text-left">
+          <span class="text-xs font-semibold text-ink leading-tight">admin_user</span>
+          <span class="text-[10px] text-ink-muted uppercase font-mono tracking-wider leading-none mt-0.5">
+            admin_desk
+          </span>
+        </div>
+        <svg class="w-3.5 h-3.5 text-ink-muted hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <!-- User Dropdown Popover -->
+      <div
+        x-show="userMenuOpen"
+        @click.outside="userMenuOpen = false"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="absolute right-0 mt-2 w-56 bg-surface border border-line rounded-lg shadow-warm-lg z-50 py-1"
+        style="display: none;"
+      >
+        <div class="px-3 py-2 border-b border-line bg-surface-2/30">
+          <p class="text-xs font-semibold text-ink">admin_user</p>
+          <p class="text-[10px] text-ink-muted mt-0.5 font-mono">Role: ADMIN_DESK</p>
+        </div>
+
+        <div class="py-1">
+          <div class="px-3 py-1 text-[10px] uppercase font-mono text-ink-muted/80 font-semibold tracking-wider">
+            Switch Role View
+          </div>
+          <a href="/accounts/salesman/" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Salesman Portal
+          </a>
+          <a href="/accounts/admin-desk/" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Admin Order Desk
+          </a>
+          <a href="/accounts/production/" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Production Desk
+          </a>
+          <a href="/accounts/accountant/" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Accountant Reports
+          </a>
+          <a href="/accounts/owner/" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Owner Executive
+          </a>
+        </div>
+
+        <div class="border-t border-line py-1">
+          <a href="/styleguide/" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Component Styleguide
+          </a>
+          <a href="/healthz" target="_blank" class="flex items-center px-3 py-1.5 text-xs text-ink hover:bg-surface-2 transition-colors">
+            Health Check API
+          </a>
+        </div>
+
+        <div class="border-t border-line p-1">
+          <form method="post" action="/accounts/logout/" data-logout hx-boost="false">
+            <input type="hidden" name="csrfmiddlewaretoken" value="4UhlXqJ03396SwFS94qCAeBdpVjoOenxVRrjbmIhfdkKKJKJ3jxXcWl0F2VCYJTN">
+            <button
+              type="submit"
+              class="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10 rounded transition-colors"
+            >
+              <span>Sign Out</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+    <!-- Page Content Landmark -->
+    <div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 outline-none" tabindex="-1">
+      
+<div class="space-y-6 max-w-7xl mx-auto">
+  <!-- Top Operator Banner with Realistic Industrial Header -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-5 sm:p-6 rounded-xl border border-line bg-surface shadow-warm">
+    <div class="flex items-center gap-4">
+      <div class="w-13 h-13 rounded-xl bg-gradient-to-br from-[#164e3b] to-[#0f3426] text-white flex items-center justify-center font-bold text-lg shadow-warm-sm flex-shrink-0 border border-emerald-400/20">
+        AD
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">Factory Admin Desk</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            admin_desk
+          </span>
+        </div>
+        <p class="text-xs text-ink-muted mt-1">Order inbox, verification, stock check, GST invoices, and dispatch.</p>
+      </div>
+    </div>
+
+    <!-- Quick Action Controls -->
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <a
+        href="/styleguide/"
+        class="touch-target px-3.5 py-2 text-xs font-semibold rounded-md border border-line bg-surface-2 hover:bg-surface text-ink transition-colors flex items-center gap-1.5 shadow-warm-sm"
+      >
+        <svg class="w-3.5 h-3.5 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <span>Component Styleguide</span>
+      </a>
+
+      <a
+        href="/healthz"
+        target="_blank"
+        class="touch-target px-3.5 py-2 text-xs font-semibold rounded-md bg-[#164e3b] hover:bg-[#0f392b] text-white transition-colors flex items-center gap-1.5 shadow-warm-sm"
+      >
+        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Node Health (200)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Real Manufacturing Operational KPI Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- KPI 1: Production Batch -->
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium text-ink-muted mb-1.5">
+          <span class="uppercase tracking-wider">Batch Production</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold border border-amber-500/20">Yield Alert</span>
+        </div>
+        <p class="text-xl font-bold text-ink">188 Pkts</p>
+        <p class="text-[11px] text-ink-muted mt-0.5">Murukku 200g (Batch 40kg) • 6 Scrap</p>
+      </div>
+      <div class="pt-3 mt-3 border-t border-line/60 flex items-center justify-between text-[11px] font-mono">
+        <span class="text-danger font-semibold">Yield: -6.00%</span>
+        <span class="text-ink-muted">Cost: ₹31.22/pkt</span>
+      </div>
+    </div>
+
+    <!-- KPI 2: Inventory & Raw Materials -->
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium text-ink-muted mb-1.5">
+          <span class="uppercase tracking-wider">Flour & Oil Stock</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">Reconciled</span>
+        </div>
+        <p class="text-xl font-bold text-ink">120 kg / 19.5 L</p>
+        <p class="text-[11px] text-ink-muted mt-0.5">Moving Wt Avg: ₹0.043125/g Flour</p>
+      </div>
+      <div class="pt-3 mt-3 border-t border-line/60 flex items-center justify-between text-[11px] font-mono">
+        <span class="text-emerald-700 dark:text-emerald-400 font-semibold">Ledger Intact</span>
+        <span class="text-ink-muted">Pouches: 306</span>
+      </div>
+    </div>
+
+    <!-- KPI 3: Sales Orders & Dispatch -->
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium text-ink-muted mb-1.5">
+          <span class="uppercase tracking-wider">Invoiced Total</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-800 dark:text-blue-300 font-semibold border border-blue-500/20">GST 5%</span>
+        </div>
+        <p class="text-xl font-bold text-ink">₹7,875.00</p>
+        <p class="text-[11px] text-ink-muted mt-0.5">INV 2026-27/0001 (150 Pkts)</p>
+      </div>
+      <div class="pt-3 mt-3 border-t border-line/60 flex items-center justify-between text-[11px] font-mono">
+        <span class="text-ink font-semibold">CGST+SGST: ₹375.00</span>
+        <span class="text-ink-muted">Stock: 88 FG</span>
+      </div>
+    </div>
+
+    <!-- KPI 4: Receivables & Audit -->
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between text-xs font-mono font-medium text-ink-muted mb-1.5">
+          <span class="uppercase tracking-wider">Receivables</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-800 dark:text-purple-300 font-semibold border border-purple-500/20">0-30 Days</span>
+        </div>
+        <p class="text-xl font-bold text-ink">₹3,875.00</p>
+        <p class="text-[11px] text-ink-muted mt-0.5">Retailer A • ₹4,000.00 Received</p>
+      </div>
+      <div class="pt-3 mt-3 border-t border-line/60 flex items-center justify-between text-[11px] font-mono">
+        <span class="text-purple-700 dark:text-purple-300 font-semibold">Audit Ready</span>
+        <span class="text-ink-muted">Zero Floats</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Core Split: Real Ledger Activity + Variance Monitor -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Column: Activity Ledger & Factory Workflow -->
+    <div class="lg:col-span-8 space-y-6">
+      <!-- Recent Transactions Table -->
+      <div class="rounded-xl border border-line bg-surface shadow-warm overflow-hidden">
+        <div class="p-4 border-b border-line flex items-center justify-between bg-surface-2/40">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-800 dark:text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <h2 class="text-xs font-bold font-mono uppercase tracking-wider text-ink">Factory Operations Ledger</h2>
+          </div>
+          <span class="text-[10px] font-mono text-ink-muted">Live Benchmark Stream</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-line bg-surface-2/70 text-ink-muted text-[11px] font-mono font-semibold uppercase">
+                <th class="py-2.5 px-4">Ref / Transaction</th>
+                <th class="py-2.5 px-3">Stage</th>
+                <th class="py-2.5 px-3">Entity</th>
+                <th class="py-2.5 px-3">Quantity</th>
+                <th class="py-2.5 px-3 text-right">Amount / Value</th>
+                <th class="py-2.5 px-4 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line/60">
+              <tr class="hover:bg-surface-2/40 transition-colors">
+                <td class="py-3 px-4 font-mono font-semibold text-ink">2026-27/INV/0001</td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/10 text-blue-800 dark:text-blue-300">Sales Invoice</span></td>
+                <td class="py-3 px-3 text-ink">Retailer A (Tamil Nadu)</td>
+                <td class="py-3 px-3 font-mono">150 Packets</td>
+                <td class="py-3 px-3 text-right font-mono font-bold text-ink">₹7,875.00</td>
+                <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">POSTED</span></td>
+              </tr>
+              <tr class="hover:bg-surface-2/40 transition-colors">
+                <td class="py-3 px-4 font-mono font-semibold text-ink">RUN-2026-001</td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/10 text-purple-800 dark:text-purple-300">Batch Production</span></td>
+                <td class="py-3 px-3 text-ink">Murukku 200g (Shared BOM)</td>
+                <td class="py-3 px-3 font-mono">188 Output / 6 Scrap</td>
+                <td class="py-3 px-3 text-right font-mono font-bold text-ink">₹5,870.00</td>
+                <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">COMPLETED</span></td>
+              </tr>
+              <tr class="hover:bg-surface-2/40 transition-colors">
+                <td class="py-3 px-4 font-mono font-semibold text-ink">PO-2026-0042</td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/10 text-amber-800 dark:text-amber-300">Raw Purchase</span></td>
+                <td class="py-3 px-3 text-ink">TN Agro Flour Mills</td>
+                <td class="py-3 px-3 font-mono">60,000 g (60 kg)</td>
+                <td class="py-3 px-3 text-right font-mono font-bold text-ink">₹2,700.00</td>
+                <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">RECEIVED</span></td>
+              </tr>
+              <tr class="hover:bg-surface-2/40 transition-colors">
+                <td class="py-3 px-4 font-mono font-semibold text-ink">REC-2026-0105</td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">Collection</span></td>
+                <td class="py-3 px-3 text-ink">Retailer A (Bank Transfer)</td>
+                <td class="py-3 px-3 font-mono">INV-0001 FIFO</td>
+                <td class="py-3 px-3 text-right font-mono font-bold text-emerald-700 dark:text-emerald-300">₹4,000.00</td>
+                <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">ALLOCATED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Batch Variance Monitoring Panel -->
+      <div class="rounded-xl border border-line bg-surface p-5 shadow-warm space-y-4">
+        <div class="flex items-center justify-between border-b border-line pb-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <h2 class="text-xs font-bold font-mono uppercase tracking-wider text-ink">Recipe Tolerance & Variance Monitor (3.00% Limit)</h2>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">Batch 40kg</span>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-mono text-[11px] mb-1">
+              <span class="text-ink font-semibold">Flour (Base Ingredient)</span>
+              <span class="text-emerald-700 dark:text-emerald-400 font-semibold">40.0 kg / 40.0 kg (0.00% • OK)</span>
+            </div>
+            <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 rounded-full w-full"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between font-mono text-[11px] mb-1">
+              <span class="text-ink font-semibold">Frying Oil (Step 2)</span>
+              <span class="text-danger font-semibold">10.5 L / 10.0 L (+5.00% • FLAGGED OVER TOLERANCE)</span>
+            </div>
+            <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden">
+              <div class="h-full bg-danger rounded-full w-[105%]"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between font-mono text-[11px] mb-1">
+              <span class="text-ink font-semibold">Printed Pouches</span>
+              <span class="text-emerald-700 dark:text-emerald-400 font-semibold">194 used / 200 planned (-3.00% • WITHIN BOUNDS)</span>
+            </div>
+            <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 rounded-full w-[97%]"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between font-mono text-[11px] mb-1">
+              <span class="text-ink font-semibold">Shipping Cartons</span>
+              <span class="text-emerald-700 dark:text-emerald-400 font-semibold">10 cartons used / 10 planned (0.00% • OK)</span>
+            </div>
+            <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 rounded-full w-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Node Cluster Status & Terminal Selector -->
+    <div class="lg:col-span-4 space-y-6">
+      <!-- Cluster Hardware & Infrastructure Health -->
+      <div class="rounded-xl border border-line bg-surface p-5 shadow-warm space-y-3.5">
+        <h2 class="text-xs font-bold font-mono uppercase tracking-wider text-ink flex items-center justify-between border-b border-line pb-2.5">
+          <span>Factory Node Telemetry</span>
+          <span class="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Synced
+          </span>
+        </h2>
+
+        <div class="space-y-2 text-xs font-mono">
+          <div class="flex items-center justify-between p-2 rounded bg-surface-2/60">
+            <span class="text-ink-muted">PostgreSQL 16 Engine</span>
+            <span class="font-bold text-ink">Port 5432 / Healthy</span>
+          </div>
+          <div class="flex items-center justify-between p-2 rounded bg-surface-2/60">
+            <span class="text-ink-muted">Monolith Runtime</span>
+            <span class="font-bold text-ink">Django 5.2 LTS</span>
+          </div>
+          <div class="flex items-center justify-between p-2 rounded bg-surface-2/60">
+            <span class="text-ink-muted">Accounting Guard</span>
+            <span class="font-bold text-emerald-700 dark:text-emerald-400">Zero Float Strict</span>
+          </div>
+          <div class="flex items-center justify-between p-2 rounded bg-surface-2/60">
+            <span class="text-ink-muted">Database Trigger</span>
+            <span class="font-bold text-ink">Append-Only Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Factory Role Terminal Matrix -->
+      <div class="rounded-xl border border-line bg-surface p-5 shadow-warm space-y-3">
+        <h2 class="text-xs font-bold font-mono uppercase tracking-wider text-ink border-b border-line pb-2.5">
+          Switch Operator View
+        </h2>
+        
+        <div class="space-y-1.5">
+          <a
+            href="/accounts/salesman/"
+            class="p-2.5 rounded-md border border-line bg-surface-2/40 hover:bg-surface-2 transition-colors flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-xs font-semibold text-ink group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Salesman Portal</p>
+              <p class="text-[11px] text-ink-muted">Mobile order capture & pricing</p>
+            </div>
+            <span class="text-xs text-ink-muted group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+          </a>
+
+          <a
+            href="/accounts/admin-desk/"
+            class="p-2.5 rounded-md border border-line bg-surface-2/40 hover:bg-surface-2 transition-colors flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-xs font-semibold text-ink group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Admin Order Desk</p>
+              <p class="text-[11px] text-ink-muted">Inbox, verification & invoicing</p>
+            </div>
+            <span class="text-xs text-ink-muted group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+          </a>
+
+          <a
+            href="/accounts/production/"
+            class="p-2.5 rounded-md border border-line bg-surface-2/40 hover:bg-surface-2 transition-colors flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-xs font-semibold text-ink group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Production Supervisor</p>
+              <p class="text-[11px] text-ink-muted">Recipe batch runs & costing</p>
+            </div>
+            <span class="text-xs text-ink-muted group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+          </a>
+
+          <a
+            href="/accounts/accountant/"
+            class="p-2.5 rounded-md border border-line bg-surface-2/40 hover:bg-surface-2 transition-colors flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-xs font-semibold text-ink group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Accountant Desk</p>
+              <p class="text-[11px] text-ink-muted">Stock ledger & GST reconciliation</p>
+            </div>
+            <span class="text-xs text-ink-muted group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+          </a>
+
+          <a
+            href="/accounts/owner/"
+            class="p-2.5 rounded-md border border-line bg-surface-2/40 hover:bg-surface-2 transition-colors flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-xs font-semibold text-ink group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Owner Executive</p>
+              <p class="text-[11px] text-ink-muted">Real-time KPIs & margin health</p>
+            </div>
+            <span class="text-xs text-ink-muted group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+          </a>
+
+          <a
+            href="/admin/"
+            class="p-2.5 rounded-md border border-line bg-surface-2/40 hover:bg-surface-2 transition-colors flex items-center justify-between group"
+          >
+            <div>
+              <p class="text-xs font-semibold text-ink group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Django Master Admin</p>
+              <p class="text-[11px] text-ink-muted">Core DB models & audit trail</p>
+            </div>
+            <span class="text-xs text-ink-muted group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div>
+
+    <!-- Application Shell Sub-Footer -->
+    <footer class="w-full border-t border-line bg-surface/60 py-4 px-4 sm:px-6 lg:px-8 text-xs text-ink-muted mt-auto">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p class="flex items-center gap-2">
+          <span>&copy; 2026 Kaveri Foods Order-to-Audit ERP.</span>
+          <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Plant Connected
+          </span>
+        </p>
+        <div class="flex items-center gap-4 text-[11px] font-mono">
+          <span>Django 5.2 LTS</span>
+          <span>•</span>
+          <span>PostgreSQL 16</span>
+          <span>•</span>
+          <a href="/styleguide/" class="hover:text-ink hover:underline">Component Library</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+  </main>
+
+  <!-- App Footer / Navigation Anchor -->
+  
+  
+
+  <!-- Accessible Toast Notification Region -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md pointer-events-none" aria-live="polite" aria-atomic="false">
+    
+  </div>
+
+  <!-- Modals and Dialogs Portal Container -->
+  <div id="modal-container" class="relative z-50">
+    
+  </div>
+
+  <!-- Self-Hosted Zero-CDN Scripts -->
+  <script src="../static/vendor/htmx.min.js"></script>
+  <script src="../static/vendor/alpine.min.js" defer></script>
+  <script src="../static/js/app.js"></script>
+
+  
+</body>
+</html>

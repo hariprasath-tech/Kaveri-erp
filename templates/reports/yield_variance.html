@@ -1,0 +1,102 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Production Yield & Scrap Variance — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'reports:hub' %}" class="text-ink-muted hover:text-ink text-sm">&larr; Reports Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Yield &amp; Scrap Variance</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Comparison of recipe theoretical yields against actual output and scrap percentage.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5" onclick="alert('Exporting Yield Variance Analytics...')">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+        <span>Export Yield Report</span>
+      </button>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Total Batches Analyzed</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">{{ report.total_batches_analyzed }} Batches</div>
+      <div class="text-xs text-ink-muted mt-1">Period: {{ report.period }}</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Average Yield Efficiency</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{{ report.avg_yield_percent }}</div>
+      <div class="text-xs text-emerald-600 mt-1">Benchmark standard: &ge;94%</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Average Scrap Loss</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">5.4%</div>
+      <div class="text-xs text-ink-muted mt-1">Dough trim &amp; frying fines</div>
+    </div>
+  </div>
+
+  <!-- Yield Runs Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-ink">Manufacturing Batch Runs Yield Table</h2>
+      <span class="text-xs font-mono text-ink-muted">Standard vs Actual</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[750px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Run ID</th>
+            <th class="px-4 py-3">Recipe / Product</th>
+            <th class="px-4 py-3">Date</th>
+            <th class="px-4 py-3 text-right">Raw Input (KG)</th>
+            <th class="px-4 py-3 text-right">Standard Output</th>
+            <th class="px-4 py-3 text-right">Actual Output</th>
+            <th class="px-4 py-3 text-right">Yield %</th>
+            <th class="px-4 py-3 text-right">Scrap %</th>
+            <th class="px-4 py-3 text-right">Variance</th>
+            <th class="px-4 py-3">Efficiency Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for r in report.runs %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">{{ r.run_id }}</td>
+            <td class="px-4 py-3.5 font-sans font-medium text-ink">{{ r.recipe }}</td>
+            <td class="px-4 py-3.5 text-ink-muted">{{ r.date }}</td>
+            <td class="px-4 py-3.5 text-right text-ink">{{ r.input_kg }} kg</td>
+            <td class="px-4 py-3.5 text-right text-ink-muted">{{ r.expected_output_kg }} kg</td>
+            <td class="px-4 py-3.5 text-right font-bold text-ink">{{ r.actual_output_kg }} kg</td>
+            <td class="px-4 py-3.5 text-right font-bold text-emerald-600 dark:text-emerald-400">{{ r.yield_percent }}</td>
+            <td class="px-4 py-3.5 text-right text-amber-600">{{ r.scrap_loss_percent }}</td>
+            <td class="px-4 py-3.5 text-right font-bold {% if '-' in r.variance %}text-rose-600{% else %}text-emerald-600{% endif %}">{{ r.variance }}</td>
+            <td class="px-4 py-3.5">
+              {% if r.status == 'EXCELLENT' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Excellent</span>
+              {% elif r.status == 'WITHIN_TOLERANCE' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 font-semibold">Within Tol.</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20 font-semibold">Scrap Alert</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

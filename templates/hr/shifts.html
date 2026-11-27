@@ -1,0 +1,84 @@
+{% extends "base_app.html" %}
+
+{% block title %}Shift & Roster Schedule — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6 max-w-full">
+  <!-- Preview Contract Mode Banner -->
+  <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <h4 class="text-xs font-mono font-bold tracking-wider uppercase">Preview Contract Mode — Verified F3.2 Batch 6 Schema (Zero Database Mutation)</h4>
+        <p class="text-xs text-amber-700/80 dark:text-amber-400/80">Plant Operator Line Allocation, Shift Timetable & Sanitation Rotations.</p>
+      </div>
+    </div>
+    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 flex-shrink-0">
+      Preview Contract
+    </span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink font-heading">Shift & Roster Schedule</h1>
+      <p class="text-sm text-ink-muted">Manufacturing line staffing, supervisor allocations, and sanitation intervals.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'hr:dashboard' %}" class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-2 text-ink hover:bg-surface-3 border border-line transition-all">
+        &larr; HR Overview
+      </a>
+      <button type="button" class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary-hover shadow-sm transition-all" onclick="alert('Roster schedule editor unlocks in Phase B8.')">
+        + Create Shift Roster
+      </button>
+    </div>
+  </div>
+
+  <!-- Shift Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for s in shifts %}
+    <div class="p-5 rounded-xl bg-surface border border-line shadow-warm-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">{{ s.shift_id }}</span>
+        <span class="text-xs font-mono font-medium px-2 py-0.5 rounded {% if s.status == 'Active Now' %}bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-surface-2 text-ink-muted border border-line{% endif %}">
+          {{ s.status }}
+        </span>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-ink">{{ s.name }}</h3>
+        <p class="text-xs font-mono text-ink-muted mt-0.5">{{ s.timing }}</p>
+      </div>
+      <div class="space-y-2 text-xs border-t border-line pt-3">
+        <div class="flex justify-between">
+          <span class="text-ink-muted">Supervisor:</span>
+          <span class="font-semibold text-ink">{{ s.supervisor }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-ink-muted">Extruder Line 1:</span>
+          <span class="font-mono text-ink">{{ s.line_1_operators }} operators</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-ink-muted">Fryer Line 2:</span>
+          <span class="font-mono text-ink">{{ s.line_2_operators }} operators</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-ink-muted">Packing Bay:</span>
+          <span class="font-mono text-ink">{{ s.packers }} staff</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-ink-muted">QC Inspector:</span>
+          <span class="font-mono text-ink">{{ s.qc_inspector }}</span>
+        </div>
+      </div>
+      <div class="p-2.5 rounded-lg bg-surface-2 border border-line/50 text-[11px] text-ink-muted">
+        <span class="font-semibold text-ink">Meal / Rest:</span> {{ s.break_time }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

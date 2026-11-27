@@ -105,6 +105,87 @@
   animation: rowHighlight 1.5s var(--ease-standard);
 }
 
+/* ============================================================================
+   Kaveri Brand Metallic/Golden Shimmer Animation
+   Lightweight, pure CSS keyframe sweep with high contrast legibility
+   ============================================================================ */
+@keyframes kaveriShine {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.kaveri-brand-shine {
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  animation: kaveriShine 6s ease-in-out infinite;
+  text-shadow: 0 0 1px rgba(217, 84, 30, 0.2);
+}
+
+/* Light Theme: Deep espresso bronze with warm roasted saffron & polished gold shimmer */
+:root:not(.dark) .kaveri-brand-shine {
+  background-image: linear-gradient(
+    115deg,
+    #1F1A14 0%,
+    #1F1A14 35%,
+    #D9541E 48%,
+    #F5C24D 50%,
+    #F2B52E 52%,
+    #1F1A14 65%,
+    #1F1A14 100%
+  );
+}
+
+/* Dark Theme: Luminous platinum warm gold with glowing saffron amber shimmer */
+.dark .kaveri-brand-shine {
+  background-image: linear-gradient(
+    115deg,
+    #F5EFE4 0%,
+    #F5EFE4 35%,
+    #F06A32 48%,
+    #FCD34D 50%,
+    #FBBF24 52%,
+    #F5EFE4 65%,
+    #F5EFE4 100%
+  );
+  filter: drop-shadow(0 0 8px rgba(245, 194, 77, 0.25));
+}
+
+/* Hey Dragon Glassmorphic Floating Orb Animation */
+@keyframes floatOrb {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.anim-float {
+  animation: floatOrb 3.5s ease-in-out infinite;
+}
+
+@keyframes acousticRipple {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.35;
+  }
+}
+
+.anim-acoustic {
+  animation: acousticRipple 1.6s ease-in-out infinite;
+}
+
 /* Reduced Motion and Motion-Off Overrides */
 @media (prefers-reduced-motion: reduce) {
   *,

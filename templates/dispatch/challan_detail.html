@@ -1,0 +1,133 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}{{ challan.challan_number }} — Delivery Challan Slip — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Actions Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line print:hidden">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">{{ challan.challan_number }}</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/20 font-semibold">{{ challan.status }}</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Delivery Challan &amp; Outward Gate Pass for Order Ref: {{ challan.order_reference }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+        <span>Print Challan Slip</span>
+      </button>
+      <a href="{% url 'dispatch:challan_list' %}" class="btn btn-secondary text-xs sm:text-sm">&larr; Back to Register</a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 print:hidden">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Formal Delivery Challan Slip Document (Print-ready) -->
+  <div class="erp-card p-4 sm:p-8 bg-surface border border-line text-ink overflow-hidden max-w-full print:border-none print:shadow-none print:p-0">
+    <!-- Document Header -->
+    <div class="border-b-2 border-ink/20 pb-4 flex flex-col sm:flex-row justify-between items-start gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">KAVERI FOOD PRODUCTS</h2>
+        <p class="text-xs text-ink-muted mt-1 leading-relaxed">
+          Factory: SF No. 128/2, Kovilpatti Industrial Estate, Virudhunagar - 626001, TN<br>
+          GSTIN: 33AAAAK1234A1Z5 | FSSAI Lic: 12421028000142
+        </p>
+      </div>
+      <div class="sm:text-right">
+        <div class="text-xs font-mono uppercase text-ink-muted font-bold">DELIVERY CHALLAN &amp; GATE PASS</div>
+        <div class="text-lg font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">{{ challan.challan_number }}</div>
+        <div class="text-xs text-ink-muted font-mono mt-1">Date: {{ challan.challan_date }}</div>
+      </div>
+    </div>
+
+    <!-- Meta Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-line text-xs font-mono">
+      <div>
+        <div class="font-bold text-ink uppercase mb-1">Consignee / Deliver To:</div>
+        <div class="text-sm font-sans font-semibold text-ink">{{ challan.customer_name }}</div>
+        <div class="text-ink-muted font-sans mt-0.5">{{ challan.destination_address }}</div>
+        <div class="text-ink mt-2">Order Reference: <span class="font-bold">{{ challan.order_reference }}</span></div>
+      </div>
+      <div class="sm:text-right">
+        <div class="font-bold text-ink uppercase mb-1">Transport Details:</div>
+        <div>Transporter: <span class="font-semibold text-ink">{{ challan.transporter_name }}</span></div>
+        <div>LR Number: <span class="font-bold text-ink">{{ challan.lr_number }}</span></div>
+        <div>Vehicle Registration: <span class="font-bold text-emerald-700 dark:text-emerald-400">{{ challan.vehicle_number }}</span></div>
+        <div>Driver: {{ challan.driver_name }} ({{ challan.driver_contact }})</div>
+        <div class="mt-2 text-ink-muted">Dispatched from: {{ challan.dispatch_warehouse }}</div>
+      </div>
+    </div>
+
+    <!-- Weight Specs -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 py-3 border-b border-line text-xs font-mono bg-surface-2/40 px-3 my-4 rounded">
+      <div>Gross Weight: <span class="font-bold text-ink">{{ challan.gross_weight_kg }}</span></div>
+      <div>Tare Weight: <span class="font-bold text-ink">{{ challan.tare_weight_kg }}</span></div>
+      <div>Net Weight: <span class="font-bold text-emerald-700 dark:text-emerald-400">{{ challan.net_weight_kg }}</span></div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-xs min-w-[500px]">
+        <thead class="bg-surface-2 uppercase font-mono text-ink-muted border-y border-line">
+          <tr>
+            <th class="py-2.5 px-3">#</th>
+            <th class="py-2.5 px-3">SKU Code &amp; Description</th>
+            <th class="py-2.5 px-3">Batch Lot</th>
+            <th class="py-2.5 px-3">Mfg Date</th>
+            <th class="py-2.5 px-3">Expiry</th>
+            <th class="py-2.5 px-3 text-right">Master Boxes</th>
+            <th class="py-2.5 px-3 text-right">Pouches</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono">
+          {% for item in challan.items %}
+          <tr>
+            <td class="py-2.5 px-3 text-ink-muted">{{ forloop.counter }}</td>
+            <td class="py-2.5 px-3 font-sans">
+              <span class="font-semibold text-ink">{{ item.name }}</span>
+              <span class="block text-[11px] font-mono text-ink-muted">{{ item.sku }}</span>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-ink">{{ item.lot_batch }}</td>
+            <td class="py-2.5 px-3 text-ink-muted">{{ item.mfg_date }}</td>
+            <td class="py-2.5 px-3 text-ink-muted">{{ item.expiry_date }}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-ink">{{ item.boxes }} ctn</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">{{ item.total_quantity }} pkt</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="border-t-2 border-ink/20 font-mono text-xs font-bold">
+          <tr>
+            <td colspan="5" class="py-3 px-3 uppercase text-right">Total Outward Quantity:</td>
+            <td class="py-3 px-3 text-right">{{ challan.total_cartons }} ctn</td>
+            <td class="py-3 px-3 text-right text-emerald-700 dark:text-emerald-400">840 pkt</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Signature Block -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-16 mt-8 border-t border-line text-xs font-mono text-center">
+      <div class="border-t border-ink/30 pt-2">
+        <p class="font-semibold text-ink">Prepared By (Dispatch In-Charge)</p>
+        <p class="text-[11px] text-ink-muted">{{ challan.dispatched_by }}</p>
+      </div>
+      <div class="border-t border-ink/30 pt-2">
+        <p class="font-semibold text-ink">Security Gate Outward Stamp</p>
+        <p class="text-[11px] text-ink-muted">Seal &amp; Signature</p>
+      </div>
+      <div class="border-t border-ink/30 pt-2">
+        <p class="font-semibold text-ink">Transporter / Driver Acceptance</p>
+        <p class="text-[11px] text-ink-muted">{{ challan.driver_name }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

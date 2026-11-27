@@ -31,10 +31,29 @@
   --hex-danger: #C23A2B;
   --hex-line: #E6DCCB;
 
-  /* Typography */
+  /* Typography Stacks & Scale */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ERP Ergonomic Typography Scale (WCAG 2.2 Readable at 100% Zoom) */
+  --text-body: 0.9375rem;       /* 15px */
+  --text-body-sm: 0.875rem;     /* 14px */
+  --text-sidebar-nav: 0.875rem; /* 14px */
+  --text-section-label: 0.75rem;/* 12px */
+  --text-topbar: 0.875rem;      /* 14px */
+  --text-title: 1.5rem;         /* 24px */
+  --text-section: 1.125rem;     /* 18px */
+  --text-kpi-val: 1.75rem;      /* 28px */
+  --text-kpi-sub: 0.875rem;     /* 14px */
+  --text-th: 0.75rem;           /* 12px */
+  --text-td: 0.875rem;          /* 14px */
+  --text-label: 0.875rem;       /* 14px */
+  --text-input: 0.875rem;       /* 14px */
+  --text-btn: 0.875rem;         /* 14px */
+  --text-badge: 0.75rem;        /* 12px */
+  --text-telemetry: 0.875rem;   /* 14px */
+  --text-caption: 0.75rem;      /* 12px */
 
   /* Grid & Radii */
   --radius-sm: 8px;

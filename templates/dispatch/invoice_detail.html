@@ -1,0 +1,209 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}{{ invoice.invoice_number }} — GST Tax Invoice — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Action Controls -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line print:hidden">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">{{ invoice.invoice_number }}</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">IRN Generated</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Section 31 CGST Act Original for Recipient</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+        <span>Print Invoice</span>
+      </button>
+      <a href="{% url 'dispatch:invoice_list' %}" class="btn btn-secondary text-xs sm:text-sm">&larr; Back to Register</a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 print:hidden">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Section 31 CGST Formal Tax Invoice -->
+  <div class="erp-card p-4 sm:p-8 bg-surface border border-line text-ink overflow-hidden max-w-full print:border-none print:shadow-none print:p-0">
+    <!-- Header with IRN Bar -->
+    <div class="border-b-2 border-ink/20 pb-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">{{ invoice.supplier.name }}</h2>
+          <p class="text-xs text-ink-muted mt-1 leading-relaxed max-w-lg">
+            {{ invoice.supplier.address }}<br>
+            <strong>GSTIN:</strong> {{ invoice.supplier.gstin }} | <strong>PAN:</strong> {{ invoice.supplier.pan }} | <strong>FSSAI Lic:</strong> {{ invoice.supplier.fssai }}
+          </p>
+        </div>
+        <div class="sm:text-right">
+          <div class="text-xs font-mono uppercase text-ink-muted font-bold">TAX INVOICE</div>
+          <div class="text-lg font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">{{ invoice.invoice_number }}</div>
+          <div class="text-xs text-ink-muted font-mono mt-1">Invoice Date: {{ invoice.invoice_date }}</div>
+          <div class="text-[11px] font-mono text-ink-muted">Ref: {{ invoice.order_reference }} / {{ invoice.challan_reference }}</div>
+        </div>
+      </div>
+
+      <!-- IRN Details Bar -->
+      <div class="mt-4 p-3 rounded-lg bg-surface-2 border border-line flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-xs font-mono">
+        <div>
+          <span class="text-ink-muted uppercase">IRN:</span>
+          <span class="font-bold text-ink break-all ml-1">{{ invoice.irn_hash }}</span>
+        </div>
+        <div class="text-ink-muted break-words">
+          Ack: <span class="text-ink font-bold">{{ invoice.ack_no }}</span> | Date: {{ invoice.ack_date }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bill to & Ship to -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 py-4 border-b border-line text-xs font-mono">
+      <div>
+        <div class="font-bold text-ink uppercase mb-1">Details of Receiver (Billed To):</div>
+        <div class="text-sm font-sans font-semibold text-ink">{{ invoice.customer.name }}</div>
+        <div class="text-ink-muted font-sans mt-0.5">{{ invoice.customer.billing_address }}</div>
+        <div class="mt-2">
+          <strong>GSTIN:</strong> {{ invoice.customer.gstin }}<br>
+          <strong>PAN:</strong> {{ invoice.customer.pan }}<br>
+          <strong>State:</strong> {{ invoice.customer.state_code }}
+        </div>
+      </div>
+      <div>
+        <div class="font-bold text-ink uppercase mb-1">Details of Consignee (Shipped To):</div>
+        <div class="text-sm font-sans font-semibold text-ink">{{ invoice.customer.name }}</div>
+        <div class="text-ink-muted font-sans mt-0.5">{{ invoice.customer.shipping_address }}</div>
+        <div class="mt-2 text-ink-muted">
+          State of Supply: {{ invoice.customer.state_code }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items Table -->
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-xs min-w-[640px]">
+        <thead class="bg-surface-2 uppercase font-mono text-ink-muted border-y border-line">
+          <tr>
+            <th class="py-2.5 px-3">#</th>
+            <th class="py-2.5 px-3">Description of Goods</th>
+            <th class="py-2.5 px-3">HSN</th>
+            <th class="py-2.5 px-3">Lot/Batch</th>
+            <th class="py-2.5 px-3 text-right">Qty</th>
+            <th class="py-2.5 px-3 text-right">Rate (₹)</th>
+            <th class="py-2.5 px-3 text-right">Taxable (₹)</th>
+            <th class="py-2.5 px-3 text-right">CGST</th>
+            <th class="py-2.5 px-3 text-right">SGST</th>
+            <th class="py-2.5 px-3 text-right">Total (₹)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono">
+          {% for item in invoice.items %}
+          <tr>
+            <td class="py-2.5 px-3 text-ink-muted">{{ item.s_no }}</td>
+            <td class="py-2.5 px-3 font-sans">
+              <span class="font-semibold text-ink">{{ item.name }}</span>
+              <span class="block text-[11px] font-mono text-ink-muted">{{ item.sku }}</span>
+            </td>
+            <td class="py-2.5 px-3 text-ink-muted">{{ item.hsn }}</td>
+            <td class="py-2.5 px-3 text-ink">{{ item.batch_lot }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-ink">{{ item.quantity }} {{ item.uom }}</td>
+            <td class="py-2.5 px-3 text-right text-ink">₹{{ item.rate }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-ink">₹{{ item.taxable_value }}</td>
+            <td class="py-2.5 px-3 text-right text-ink-muted">₹{{ item.cgst_amount }}</td>
+            <td class="py-2.5 px-3 text-right text-ink-muted">₹{{ item.sgst_amount }}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-ink">₹{{ item.total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HSN Summary & Totals Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 pt-4 border-t-2 border-ink/20">
+      <!-- HSN Tax Summary -->
+      <div>
+        <h4 class="text-xs font-mono uppercase font-bold text-ink mb-2">HSN / SAC Tax Summary</h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs font-mono border border-line">
+            <thead class="bg-surface-2 text-ink-muted border-b border-line">
+              <tr>
+                <th class="p-2">HSN</th>
+                <th class="p-2 text-right">Taxable</th>
+                <th class="p-2 text-right">CGST</th>
+                <th class="p-2 text-right">SGST</th>
+                <th class="p-2 text-right">Total Tax</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {% for h in invoice.hsn_summary %}
+              <tr>
+                <td class="p-2">{{ h.hsn }}</td>
+                <td class="p-2 text-right">₹{{ h.taxable_value }}</td>
+                <td class="p-2 text-right">₹{{ h.cgst_amount }} ({{ h.cgst_rate }})</td>
+                <td class="p-2 text-right">₹{{ h.sgst_amount }} ({{ h.sgst_rate }})</td>
+                <td class="p-2 text-right font-bold">₹{{ h.total_tax }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bank Details -->
+        <div class="mt-4 p-3 rounded-lg border border-line bg-surface-2/60 text-xs font-mono">
+          <div class="font-bold text-ink uppercase mb-1">Company Bank Details for RTGS / NEFT:</div>
+          <div>Bank: {{ invoice.supplier.bank_name }} ({{ invoice.supplier.branch }})</div>
+          <div>A/C No: <span class="font-bold text-ink">{{ invoice.supplier.account_no }}</span></div>
+          <div>IFSC Code: <span class="font-bold text-ink">{{ invoice.supplier.ifsc }}</span></div>
+        </div>
+      </div>
+
+      <!-- Financial Totals -->
+      <div class="space-y-2 text-xs font-mono">
+        <div class="flex justify-between py-1.5 border-b border-line">
+          <span class="text-ink-muted">Total Taxable Value:</span>
+          <span class="font-bold text-ink">₹{{ invoice.totals.total_taxable }}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-line">
+          <span class="text-ink-muted">Central GST (CGST):</span>
+          <span class="text-ink">₹{{ invoice.totals.total_cgst }}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-line">
+          <span class="text-ink-muted">State GST (SGST):</span>
+          <span class="text-ink">₹{{ invoice.totals.total_sgst }}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-line">
+          <span class="text-ink-muted">Integrated GST (IGST):</span>
+          <span class="text-ink">₹{{ invoice.totals.total_igst }}</span>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-line">
+          <span class="text-ink-muted">Round Off:</span>
+          <span class="text-ink">{{ invoice.totals.round_off }}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b-2 border-ink/30 text-base font-bold text-emerald-700 dark:text-emerald-400">
+          <span>Invoice Grand Total:</span>
+          <span>₹{{ invoice.totals.invoice_grand_total }}</span>
+        </div>
+        <div class="text-[11px] text-ink-muted italic pt-1">
+          Amount in words: {{ invoice.totals.amount_in_words }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign-off block -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-12 mt-6 border-t border-line text-xs font-mono">
+      <div>
+        <p class="text-ink-muted">Customer Seal &amp; Acknowledgement</p>
+      </div>
+      <div class="sm:text-right">
+        <p class="font-bold text-ink">For KAVERI FOOD PRODUCTS</p>
+        <p class="text-ink-muted mt-8">Authorized Signatory</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Generate Delivery Challan — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6" x-data="{
+  selectedOrder: '',
+  selectedTransporter: '',
+  vehicleNo: '',
+  driverName: '',
+  driverPhone: '',
+  grossWeight: '',
+  tareWeight: '35.00',
+  netWeight() {
+    let g = parseFloat(this.grossWeight) || 0;
+    let t = parseFloat(this.tareWeight) || 0;
+    return Math.max(0, g - t).toFixed(2);
+  }
+}">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Generate Delivery Challan</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Form</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Prepare gate pass, vehicle assignment, and lot-allocated outbound dispatch slip.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'dispatch:challan_list' %}" class="btn btn-secondary text-xs sm:text-sm">Cancel</a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Challan Form -->
+  <form method="POST" class="space-y-6">
+    {% csrf_token %}
+    <input type="hidden" name="challan_number" value="PREVIEW-DC-2026-0211" />
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Order & Destination Card -->
+      <div class="erp-card p-5 space-y-4">
+        <h3 class="text-sm font-bold text-ink border-b border-line pb-2">1. Sales Order Reference</h3>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Approved Order *</label>
+          <select name="order_reference" x-model="selectedOrder" required
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="">Select an approved order...</option>
+            {% for o in approved_orders %}
+            <option value="{{ o.order_number }}">{{ o.order_number }} — {{ o.customer_name }} ({{ o.total_boxes }} ctn)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Dispatch Warehouse *</label>
+          <select name="warehouse" required
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            {% for wh in warehouses %}
+            <option value="{{ wh.name }}">{{ wh.name }} ({{ wh.code }})</option>
+            {% empty %}
+            <option value="Plant 1 Finished Goods Depot">Plant 1 Finished Goods Depot (WH-CENTRAL-01)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Delivery Due Date</label>
+          <input type="date" name="delivery_date" value="2026-11-24"
+                 class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+      </div>
+
+      <!-- Vehicle & Transporter Card -->
+      <div class="erp-card p-5 space-y-4">
+        <h3 class="text-sm font-bold text-ink border-b border-line pb-2">2. Transporter &amp; Vehicle</h3>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Transporter / Agency *</label>
+          <select name="transporter" x-model="selectedTransporter" required
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="">Select transporter...</option>
+            {% for t in transporters %}
+            <option value="{{ t.name }}">{{ t.name }} ({{ t.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Vehicle Registration # *</label>
+          <input type="text" name="vehicle_number" x-model="vehicleNo" placeholder="e.g. TN-59-BZ-4819" required
+                 class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Driver Name</label>
+            <input type="text" name="driver_name" x-model="driverName" placeholder="Driver name"
+                   class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Driver Contact</label>
+            <input type="text" name="driver_phone" x-model="driverPhone" placeholder="Mobile #"
+                   class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Weighbridge & Gate Check Card -->
+      <div class="erp-card p-5 space-y-4">
+        <h3 class="text-sm font-bold text-ink border-b border-line pb-2">3. Weighbridge &amp; Gross Weights</h3>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Gross Loaded Weight (KG)</label>
+          <input type="number" step="0.01" name="gross_weight" x-model="grossWeight" placeholder="e.g. 285.50"
+                 class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Tare / Empty Weight (KG)</label>
+          <input type="number" step="0.01" name="tare_weight" x-model="tareWeight"
+                 class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div class="p-3 rounded-lg bg-surface-2 border border-line">
+          <div class="text-xs font-mono uppercase text-ink-muted">Calculated Net Weight</div>
+          <div class="text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">
+            <span x-text="netWeight()">0.00</span> KG
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+      <a href="{% url 'dispatch:challan_list' %}" class="btn btn-secondary text-xs sm:text-sm">Cancel</a>
+      <button type="submit" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f] px-6 py-2.5 flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+        <span>Confirm &amp; Generate Gate Pass</span>
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

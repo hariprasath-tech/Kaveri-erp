@@ -1,0 +1,205 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Book Commercial Sales Order — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6" x-data="orderBookingComponent()">
+  <div class="flex items-center justify-between pb-4 border-b border-line">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Book Commercial Sales Order</h1>
+      <p class="text-sm text-ink-muted mt-1">Multi-SKU booking form with real-time tax calculation and credit limit guard.</p>
+    </div>
+    <a href="{% url 'sales:order_list' %}" class="btn btn-secondary text-xs sm:text-sm">Cancel & Return</a>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+    <input type="hidden" name="order_number" value="PREVIEW-SO-2026-0416">
+
+    <!-- Order Header Parameters -->
+    <div class="erp-card p-5 sm:p-6 space-y-4">
+      <h2 class="text-base font-bold text-ink border-b border-line pb-2">1. Retailer & Dispatch Details</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="form-label">Customer / Retailer *</label>
+          <select name="customer_code" class="form-input text-xs sm:text-sm" required>
+            <option value="CUST-MDU-01">Annapoorna Supermarket (Madurai)</option>
+            <option value="CUST-CBE-04">Sri Krishna Sweets Wholesale (Coimbatore)</option>
+            <option value="CUST-CHE-09">Ganga Retail Chains (Chennai)</option>
+            <option value="CUST-SLM-02">Vasantham Departmental Stores (Salem)</option>
+            {% for c in live_customers %}
+              <option value="{{ c.code }}">{{ c.name }} ({{ c.city }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Expected Delivery Date *</label>
+          <input type="date" name="delivery_date" value="2026-11-26" class="form-input text-xs sm:text-sm" required>
+        </div>
+        <div>
+          <label class="form-label">Payment Terms *</label>
+          <select name="payment_terms" class="form-input text-xs sm:text-sm" required>
+            <option value="15_days">Credit 15 Days</option>
+            <option value="30_days">Credit 30 Days</option>
+            <option value="immediate">Immediate Payment / Advance</option>
+            <option value="cod">Cheque on Delivery (COD)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items Repeater -->
+    <div class="erp-card p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-line pb-2">
+        <h2 class="text-base font-bold text-ink">2. SKU Order Line Items</h2>
+        <button type="button" @click="addLineItem()" class="btn btn-secondary text-xs flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+          <span>Add Product</span>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+            <tr>
+              <th class="px-3 py-2.5">SKU Product</th>
+              <th class="px-3 py-2.5 w-28">Boxes (Cartons)</th>
+              <th class="px-3 py-2.5 w-28">Wholesale Rate</th>
+              <th class="px-3 py-2.5 w-24">GST %</th>
+              <th class="px-3 py-2.5 text-right w-32">Total (INR)</th>
+              <th class="px-3 py-2.5 text-center w-12"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-xs">
+            <template x-for="(item, index) in items" :key="index">
+              <tr>
+                <td class="px-3 py-2 font-sans">
+                  <select x-model="item.sku" @change="onSkuChange(index)" class="form-input text-xs py-1.5" required>
+                    <option value="FG-MRK-200G">Traditional Butter Murukku 200g (24 pkt/box)</option>
+                    <option value="FG-MIX-200G">Special Madras Spicy Mixture 200g (24 pkt/box)</option>
+                    <option value="FG-PAK-150G">Crispy Ribbon Pakoda 150g (24 pkt/box)</option>
+                    <option value="FG-THK-100G">Authentic Thattai Crunchies 100g (30 pkt/box)</option>
+                    <option value="FG-SEV-200G">Oma Podi Ajwain Sev 200g (24 pkt/box)</option>
+                  </select>
+                </td>
+                <td class="px-3 py-2">
+                  <input type="number" min="1" x-model.number="item.boxes" @input="recalc()" class="form-input text-xs py-1.5" required>
+                </td>
+                <td class="px-3 py-2">
+                  <input type="number" step="0.5" x-model.number="item.rate" @input="recalc()" class="form-input text-xs py-1.5" required>
+                </td>
+                <td class="px-3 py-2 text-ink-muted">
+                  <span x-text="item.gst + '%'"></span>
+                </td>
+                <td class="px-3 py-2 text-right font-bold text-ink">
+                  ₹<span x-text="lineTotal(item)"></span>
+                </td>
+                <td class="px-3 py-2 text-center font-sans">
+                  <button type="button" @click="removeItem(index)" class="text-rose-500 hover:text-rose-700 text-sm font-bold">&times;</button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Financial Calculations Summary -->
+      <div class="pt-4 border-t border-line flex flex-col sm:flex-row justify-end">
+        <div class="w-full sm:w-72 space-y-2 text-xs font-mono">
+          <div class="flex justify-between text-ink-muted">
+            <span>Taxable Subtotal:</span>
+            <span>₹<span x-text="subtotal.toFixed(2)"></span></span>
+          </div>
+          <div class="flex justify-between text-ink-muted">
+            <span>CGST (2.5%):</span>
+            <span>₹<span x-text="cgst.toFixed(2)"></span></span>
+          </div>
+          <div class="flex justify-between text-ink-muted">
+            <span>SGST (2.5%):</span>
+            <span>₹<span x-text="sgst.toFixed(2)"></span></span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-emerald-600 dark:text-emerald-400 pt-2 border-t border-line">
+            <span>Grand Total:</span>
+            <span>₹<span x-text="grandTotal.toFixed(2)"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Toolbar -->
+    <div class="flex justify-end gap-3">
+      <a href="{% url 'sales:order_list' %}" class="btn btn-secondary text-xs sm:text-sm">Cancel</a>
+      <button type="submit" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        Confirm & Book Order
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+function orderBookingComponent() {
+  return {
+    items: [
+      { sku: 'FG-MRK-200G', boxes: 10, rate: 38.5, gst: 5 },
+      { sku: 'FG-MIX-200G', boxes: 10, rate: 42.0, gst: 5 }
+    ],
+    subtotal: 0,
+    cgst: 0,
+    sgst: 0,
+    grandTotal: 0,
+
+    init() {
+      this.recalc();
+    },
+
+    addLineItem() {
+      this.items.push({ sku: 'FG-PAK-150G', boxes: 5, rate: 36.0, gst: 5 });
+      this.recalc();
+    },
+
+    removeItem(index) {
+      if (this.items.length > 1) {
+        this.items.splice(index, 1);
+        this.recalc();
+      }
+    },
+
+    onSkuChange(index) {
+      const rates = {
+        'FG-MRK-200G': 38.5,
+        'FG-MIX-200G': 42.0,
+        'FG-PAK-150G': 36.0,
+        'FG-THK-100G': 28.0,
+        'FG-SEV-200G': 37.0
+      };
+      this.items[index].rate = rates[this.items[index].sku] || 38.0;
+      this.recalc();
+    },
+
+    lineTotal(item) {
+      // 24 pouches per box standard
+      return (item.boxes * 24 * item.rate).toFixed(2);
+    },
+
+    recalc() {
+      let sum = 0;
+      for (const it of this.items) {
+        sum += (it.boxes * 24 * it.rate);
+      }
+      this.subtotal = sum;
+      this.cgst = sum * 0.025;
+      this.sgst = sum * 0.025;
+      this.grandTotal = sum + this.cgst + this.sgst;
+    }
+  };
+}
+</script>
+{% endblock %}

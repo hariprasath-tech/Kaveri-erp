@@ -44,6 +44,109 @@
 </head>
 <body class="bg-bg text-ink min-h-screen flex flex-col font-sans transition-colors duration-180 selection:bg-brand-2/30" hx-boost="true">
 
+  <!-- Startup Cinematic Splash Screen -->
+  
+
+
+
+<div
+  id="kaveri-splash-screen"
+  class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#071d15] text-white select-none overflow-hidden transition-all duration-500 ease-out"
+  style="display: none;"
+  role="status"
+  aria-live="polite"
+  aria-label="Loading Kaveri Foods ERP"
+>
+  <!-- Photorealistic Factory Cleanroom Background -->
+  <div
+    class="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-luminosity scale-105 transform transition-transform duration-1000 ease-out"
+    style="background-image: url('/static/img/generated/splash_factory.webp');"
+  ></div>
+
+  <!-- Deep Forest Atmospheric Gradient Overlay -->
+  <div class="absolute inset-0 bg-gradient-to-t from-[#051710] via-[#0b281d]/85 to-[#051710]/90"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-500/15 via-transparent to-black/70 pointer-events-none"></div>
+
+  <!-- Centered Startup Brand Container -->
+  <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-md w-full">
+    <!-- Emblem with Subtle Emerald Aura Glow -->
+    <div class="relative mb-6">
+      <div class="absolute -inset-4 rounded-3xl bg-emerald-500/20 blur-xl animate-pulse"></div>
+      <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#1b503c] to-[#0f3426] p-4 border border-emerald-400/30 shadow-2xl flex items-center justify-center">
+        <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-full h-full object-contain filter drop-shadow" width="96" height="96">
+      </div>
+    </div>
+
+    <!-- Title & Subtitle -->
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-[0.2em] uppercase leading-tight mb-1.5 drop-shadow-md">
+      Kaveri Foods
+    </h1>
+    <p class="text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-emerald-300 font-semibold mb-8 drop-shadow">
+      Order-to-Audit ERP
+    </p>
+
+    <!-- Subtle Animated Progress Indicator -->
+    <div class="w-48 sm:w-60 h-1.5 bg-white/10 rounded-full overflow-hidden mb-4 relative shadow-inner">
+      <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-[#ea580c] rounded-full transition-all duration-700 ease-out w-0"></div>
+    </div>
+
+    <!-- Live Workspace Preparing Status Text -->
+    <p id="splash-status-text" class="text-xs sm:text-sm font-mono text-emerald-100/90 tracking-wider flex items-center gap-2">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+      <span>Preparing your workspace...</span>
+    </p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    try {
+      var splashEl = document.getElementById('kaveri-splash-screen');
+      if (!splashEl) return;
+      var motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || 
+                          document.documentElement.getAttribute('data-motion') === 'off' ||
+                          new URLSearchParams(window.location.search).get('motion') === 'off';
+      var splashSeen = sessionStorage.getItem('kaveri-splash-seen');
+      var isExplicitSplash = new URLSearchParams(window.location.search).get('splash') === '1';
+
+      if (motionReduced || (splashSeen && !isExplicitSplash)) {
+        // Skip splash on subsequent page visits or when reduced motion is preferred
+        splashEl.style.display = 'none';
+        return;
+      }
+
+      // Display splash immediately
+      splashEl.style.display = 'flex';
+      var bar = document.getElementById('splash-progress-bar');
+      var status = document.getElementById('splash-status-text');
+
+      // Animate progress bar smoothly
+      requestAnimationFrame(function() {
+        if (bar) bar.style.width = '70%';
+      });
+
+      // Complete initialization in 850ms
+      setTimeout(function() {
+        if (bar) bar.style.width = '100%';
+        if (status) status.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Workspace Ready';
+
+        // Smooth transition / fade-out
+        setTimeout(function() {
+          splashEl.style.opacity = '0';
+          splashEl.style.pointerEvents = 'none';
+          sessionStorage.setItem('kaveri-splash-seen', 'true');
+          setTimeout(function() {
+            splashEl.style.display = 'none';
+          }, 450);
+        }, 200);
+      }, 750);
+    } catch(e) {
+      if (splashEl) splashEl.style.display = 'none';
+    }
+  })();
+</script>
+
+
   <!-- Accessible Skip Link -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -73,7 +176,7 @@
     <div class="flex items-center gap-3">
       <a href="/" class="flex items-center gap-2 group">
         <img src="../static/img/icons/icon.svg" alt="Kaveri Foods Logo" class="w-8 h-8 object-contain group-hover:scale-105 transition-motion">
-        <span class="font-display font-bold text-lg text-ink">Kaveri ERP</span>
+        <span class="font-display font-bold text-lg text-ink kaveri-brand-shine">Kaveri ERP</span>
       </a>
       <span class="text-line">•</span>
       <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand bg-brand/10 px-2 py-0.5 rounded">
@@ -119,7 +222,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <span>Search</span>
-        <kbd class="text-[10px] font-mono px-1 py-0.2 rounded bg-surface-2 text-ink-muted border border-line">Ctrl+K</kbd>
+        <kbd class="text-xs font-mono px-1 py-0.2 rounded bg-surface-2 text-ink-muted border border-line">Ctrl+K</kbd>
       </button>
 
       <!-- User Avatar -->
@@ -681,7 +784,7 @@
           :aria-selected="selected === item.value"
         >
           <span class="font-medium" x-text="item.label"></span>
-          <span class="text-[10px] text-ink-muted" x-text="item.sub"></span>
+          <span class="text-xs text-ink-muted" x-text="item.sub"></span>
         </div>
       </template>
 
@@ -778,9 +881,7 @@
         
 
 
-<div
-  class="relative w-full "
-  x-data="{
+<div class="relative w-full " x-data="{
     preset: 'this_month',
     startDate: '2026-11-01',
     endDate: '2026-11-30',
@@ -802,71 +903,51 @@
       }
       $dispatch('date-range-change', { start: this.startDate, end: this.endDate });
     }
-  }"
->
+  }">
   
-    <label class="block text-xs font-semibold text-ink-muted mb-1.5">Audit Period Range</label>
+  <label class="block text-xs font-semibold text-ink-muted mb-1.5">Audit Period Range</label>
   
 
   <!-- Quick Filter Pills -->
   <div class="flex items-center gap-1.5 mb-2 overflow-x-auto scrollbar-none">
-    <button
-      type="button"
-      @click="applyPreset('today')"
+    <button type="button" @click="applyPreset('today')"
       class="px-2.5 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap"
-      :class="preset === 'today' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'"
-    >
+      :class="preset === 'today' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'">
       Today
     </button>
-    <button
-      type="button"
-      @click="applyPreset('this_month')"
+    <button type="button" @click="applyPreset('this_month')"
       class="px-2.5 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap"
-      :class="preset === 'this_month' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'"
-    >
+      :class="preset === 'this_month' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'">
       This Month (Nov 2026)
     </button>
-    <button
-      type="button"
-      @click="applyPreset('last_month')"
+    <button type="button" @click="applyPreset('last_month')"
       class="px-2.5 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap"
-      :class="preset === 'last_month' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'"
-    >
+      :class="preset === 'last_month' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'">
       Last Month
     </button>
-    <button
-      type="button"
-      @click="applyPreset('fiscal_year')"
+    <button type="button" @click="applyPreset('fiscal_year')"
       class="px-2.5 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap"
-      :class="preset === 'fiscal_year' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'"
-    >
+      :class="preset === 'fiscal_year' ? 'bg-brand text-white font-semibold shadow-warm-sm' : 'bg-surface-2 text-ink hover:bg-line'">
       FY 2026-27
     </button>
   </div>
 
   <!-- From / To Date Inputs -->
   <div class="grid grid-cols-2 gap-2">
-    <div class="relative rounded-md border border-line bg-surface px-2.5 py-1.5 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand shadow-warm-sm">
-      <span class="block text-[10px] uppercase font-bold text-ink-muted">From</span>
-      <input
-        type="date"
-        name="from_date"
-        x-model="startDate"
-        class="w-full bg-transparent text-xs text-ink font-mono font-medium focus:outline-none p-0 border-none"
-      />
+    <div
+      class="relative rounded-md border border-line bg-surface px-2.5 py-1.5 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand shadow-warm-sm">
+      <span class="block text-xs uppercase font-bold text-ink-muted">From</span>
+      <input type="date" name="from_date" x-model="startDate"
+        class="w-full bg-transparent text-xs text-ink font-mono font-medium focus:outline-none p-0 border-none" />
     </div>
-    <div class="relative rounded-md border border-line bg-surface px-2.5 py-1.5 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand shadow-warm-sm">
-      <span class="block text-[10px] uppercase font-bold text-ink-muted">To</span>
-      <input
-        type="date"
-        name="to_date"
-        x-model="endDate"
-        class="w-full bg-transparent text-xs text-ink font-mono font-medium focus:outline-none p-0 border-none"
-      />
+    <div
+      class="relative rounded-md border border-line bg-surface px-2.5 py-1.5 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand shadow-warm-sm">
+      <span class="block text-xs uppercase font-bold text-ink-muted">To</span>
+      <input type="date" name="to_date" x-model="endDate"
+        class="w-full bg-transparent text-xs text-ink font-mono font-medium focus:outline-none p-0 border-none" />
     </div>
   </div>
 </div>
-
 
         <div class="flex flex-wrap gap-2 pt-2">
           
@@ -881,7 +962,7 @@
 >
   <span>Retailer A</span>
   
-    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-white/20 text-white">
+    <span class="px-1.5 py-0.2 rounded-full text-xs font-mono bg-white/20 text-white">
       12
     </span>
   
@@ -901,7 +982,7 @@
 >
   <span>Distributor B</span>
   
-    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-ink/10 text-ink-muted">
+    <span class="px-1.5 py-0.2 rounded-full text-xs font-mono bg-ink/10 text-ink-muted">
       4
     </span>
   
@@ -1045,7 +1126,7 @@
 
 <div class="inline-block transform -rotate-12 select-none pointer-events-none ">
   <div class="border-2 sm:border-[3px] border-dashed rounded px-3 py-1 font-mono font-black uppercase tracking-widest text-center
-     text-[10px] px-2 py-0.5
+     text-xs px-2 py-0.5
     
      text-leaf border-leaf/80 bg-leaf/10
     "
@@ -1061,7 +1142,7 @@
 
 <div class="inline-block transform -rotate-12 select-none pointer-events-none ">
   <div class="border-2 sm:border-[3px] border-dashed rounded px-3 py-1 font-mono font-black uppercase tracking-widest text-center
-     text-[10px] px-2 py-0.5
+     text-xs px-2 py-0.5
     
      text-brand border-brand/80 bg-brand/10 "
   >
@@ -1076,7 +1157,7 @@
 
 <div class="inline-block transform -rotate-12 select-none pointer-events-none ">
   <div class="border-2 sm:border-[3px] border-dashed rounded px-3 py-1 font-mono font-black uppercase tracking-widest text-center
-     text-[10px] px-2 py-0.5
+     text-xs px-2 py-0.5
     
      text-danger border-danger/80 bg-danger/10
     "
@@ -1098,7 +1179,7 @@
 >
   <span class="w-2 h-2 rounded-full bg-leaf"></span>
   <span class="font-mono tabular-nums">238 pkts</span>
-  <span class="text-[10px] uppercase font-bold tracking-wider opacity-85">
+  <span class="text-xs uppercase font-bold tracking-wider opacity-85">
     In Stock
     
   </span>
@@ -1135,7 +1216,7 @@
         </svg>
       </template>
       <span x-text="(pct > 0 ? '+' : '') + pct.toFixed(2) + '%'">+5.00%</span>
-      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-[9px] font-sans uppercase"></span>
+      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-xs font-mono uppercase"></span>
     </span>
   </div>
 
@@ -1188,7 +1269,7 @@
         </svg>
       </template>
       <span x-text="(pct > 0 ? '+' : '') + pct.toFixed(2) + '%'">-6.00%</span>
-      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-[9px] font-sans uppercase"></span>
+      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-xs font-mono uppercase"></span>
     </span>
   </div>
 
@@ -1241,7 +1322,7 @@
         </svg>
       </template>
       <span x-text="(pct > 0 ? '+' : '') + pct.toFixed(2) + '%'">0.00%</span>
-      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-[9px] font-sans uppercase"></span>
+      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-xs font-mono uppercase"></span>
     </span>
   </div>
 
@@ -1400,7 +1481,7 @@
         class="w-full text-center bg-transparent border-none text-base font-bold font-mono tabular-nums text-ink focus:outline-none focus:ring-0 p-0"
       />
       
-        <span class="block text-[10px] uppercase font-mono text-ink-muted -mt-0.5">pkts</span>
+        <span class="block text-xs uppercase font-mono text-ink-muted -mt-0.5">pkts</span>
       
     </div>
 
@@ -1417,82 +1498,6 @@
     </button>
   </div>
 
-  
-    <div class="flex items-center gap-1.5">
-      
-        <button
-          type="button"
-          @click="inc(1)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +1
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(0)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +0
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(,)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +,
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(5)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +5
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(0)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +0
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(,)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +,
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(1)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +1
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(0)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +0
-        </button>
-      
-        <button
-          type="button"
-          @click="inc(0)"
-          class="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 hover:bg-line text-ink transition-colors"
-        >
-          +0
-        </button>
-      
-    </div>
   
 </div>
 
@@ -1522,7 +1527,7 @@
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
       </div>
       <span class="mt-2 text-xs font-semibold text-ink">Order</span>
-      <span class="text-[10px] font-mono text-ink-muted">150 pkts</span>
+      <span class="text-xs font-mono text-ink-muted">150 pkts</span>
     </div>
 
     <!-- Step 2: Approved -->
@@ -1531,7 +1536,7 @@
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
       </div>
       <span class="mt-2 text-xs font-semibold text-ink">Approved</span>
-      <span class="text-[10px] font-mono text-ink-muted">Stock OK</span>
+      <span class="text-xs font-mono text-ink-muted">Stock OK</span>
     </div>
 
     <!-- Step 3: Invoiced -->
@@ -1540,7 +1545,7 @@
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
       </div>
       <span class="mt-2 text-xs font-semibold text-ink">Invoiced</span>
-      <span class="text-[10px] font-mono text-ink-muted">₹7,875.00</span>
+      <span class="text-xs font-mono text-ink-muted">₹7,875.00</span>
     </div>
 
     <!-- Step 4: Dispatched (Current) -->
@@ -1549,7 +1554,7 @@
         <span>4</span>
       </div>
       <span class="mt-2 text-xs font-semibold text-brand">Dispatched</span>
-      <span class="text-[10px] font-mono text-ink-muted">238 &rarr; 88 pkts</span>
+      <span class="text-xs font-mono text-ink-muted">238 &rarr; 88 pkts</span>
     </div>
 
     <!-- Step 5: Payment Collected -->
@@ -1558,7 +1563,7 @@
         <span>5</span>
       </div>
       <span class="mt-2 text-xs font-medium text-ink-muted">Settled</span>
-      <span class="text-[10px] font-mono text-ink-muted">Due ₹3,875</span>
+      <span class="text-xs font-mono text-ink-muted">Due ₹3,875</span>
     </div>
   </div>
 </div>
@@ -2432,7 +2437,7 @@
 
 <nav class="flex items-center justify-between border-t border-line px-4 py-3 sm:px-6" aria-label="Pagination">
   <div class="hidden sm:block">
-    <p class="text-xs text-ink-muted">
+    <p class="text-sm text-ink-muted">
       Showing page <span class="font-semibold text-ink font-mono">1</span> of <span class="font-semibold text-ink font-mono">4</span>
       (<span class="font-semibold text-ink font-mono">38</span> total items)
     </p>
@@ -2441,24 +2446,24 @@
     <button
       type="button"
       disabled aria-disabled="true"
-      class="touch-target px-3 py-1.5 text-xs font-semibold rounded-md border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      class="touch-target px-3 py-1.5 text-sm font-semibold rounded-md border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       aria-label="Previous page"
     >
       &larr; Previous
     </button>
     <div class="flex items-center gap-1">
-      <span class="px-3 py-1 text-xs font-mono font-bold bg-brand text-white rounded-md">
+      <span class="px-3 py-1 text-sm font-mono font-bold bg-brand text-white rounded-md">
         1
       </span>
       
-        <span class="text-xs text-ink-muted px-1">...</span>
-        <span class="px-2 py-1 text-xs font-mono text-ink-muted">4</span>
+        <span class="text-sm text-ink-muted px-1">...</span>
+        <span class="px-2 py-1 text-sm font-mono text-ink-muted">4</span>
       
     </div>
     <button
       type="button"
       
-      class="touch-target px-3 py-1.5 text-xs font-semibold rounded-md border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      class="touch-target px-3 py-1.5 text-sm font-semibold rounded-md border border-line bg-surface text-ink hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       aria-label="Next page"
     >
       Next &rarr;
@@ -2555,114 +2560,642 @@
 <!-- Persistent Assistant Launcher & Command Palette Integration -->
 
 
-<div class="fixed bottom-6 right-6 z-40 ">
-  <button
-    type="button"
-    @click="$dispatch('open-assistant')"
-    class="touch-target flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-ink text-surface shadow-warm-lg hover:brightness-110 active:scale-95 transition-motion focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none select-none"
-    aria-label="Open AI Voice & Chat Assistant"
-  >
-    <div class="relative w-5 h-5 flex items-center justify-center">
-      <svg class="w-5 h-5 text-brand-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
-      </svg>
-      <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-leaf animate-pulse" title="Assistant Ready"></span>
+<div
+  x-data="dragonLauncherComponent()"
+  x-init="init()"
+  x-show="assistantEnabled"
+  x-cloak
+  class="fixed bottom-6 right-6 z-40 "
+>
+  <!-- Ambient Glow & Interaction Wrapper -->
+  <div class="relative group">
+    <!-- State Halo Outer Rings -->
+    <template x-if="voiceState === 'LISTENING'">
+      <span class="absolute -inset-2.5 rounded-full bg-emerald-500/25 animate-ping pointer-events-none"></span>
+    </template>
+    <template x-if="voiceState === 'SPEAKING'">
+      <span class="absolute -inset-3 rounded-full border-2 border-cyan-400/50 anim-acoustic pointer-events-none"></span>
+    </template>
+    <template x-if="voiceState === 'PROCESSING'">
+      <span class="absolute -inset-2 rounded-full border-2 border-amber-400/60 border-t-transparent animate-spin pointer-events-none"></span>
+    </template>
+    <template x-if="voiceState === 'ERROR' || voiceState === 'PERMISSION_DENIED'">
+      <span class="absolute -inset-1.5 rounded-full border-2 border-rose-500/50 pointer-events-none"></span>
+    </template>
+
+    <!-- Main Circular Floating Glass Orb -->
+    <button
+      type="button"
+      @click="window.dispatchEvent(new CustomEvent('open-assistant'))"
+      class="glass-orb relative w-15 h-15 sm:w-16 sm:h-16 rounded-full flex items-center justify-center p-2.5 transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 shadow-warm-lg select-none cursor-pointer"
+      :class="{
+        'anim-float': voiceState === 'IDLE',
+        'ring-2 ring-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.4)]': voiceState === 'LISTENING',
+        'ring-2 ring-cyan-500 shadow-[0_0_24px_rgba(6,182,212,0.4)]': voiceState === 'SPEAKING',
+        'ring-2 ring-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.4)]': voiceState === 'PROCESSING',
+        'ring-2 ring-rose-500 shadow-[0_0_18px_rgba(244,63,94,0.4)]': voiceState === 'ERROR' || voiceState === 'PERMISSION_DENIED'
+      }"
+      :title="orbTooltip()"
+      :aria-label="orbTooltip()"
+      id="hey-dragon-orb-button"
+    >
+      <!-- Centered Official Robot Avatar -->
+      <img
+        src="../static/img/dragon/robot_avatar.png"
+        alt="Hey Dragon Assistant"
+        class="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow pointer-events-none transition-transform duration-300 group-hover:scale-110"
+        loading="eager"
+      />
+
+      <!-- Status Indicator Dot -->
+      <span
+        class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-stone-900 transition-colors"
+        :class="{
+          'bg-emerald-500 animate-pulse': voiceState === 'IDLE' || voiceState === 'LISTENING',
+          'bg-cyan-500': voiceState === 'SPEAKING',
+          'bg-amber-500 animate-spin': voiceState === 'PROCESSING',
+          'bg-rose-500': voiceState === 'ERROR' || voiceState === 'PERMISSION_DENIED'
+        }"
+      ></span>
+    </button>
+
+    <!-- Quick Tooltip Chip on Hover -->
+    <div
+      class="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1.5 rounded-xl text-xs font-medium text-ink bg-surface/95 dark:bg-stone-900/95 border border-line shadow-warm opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap hidden sm:flex items-center gap-1.5 backdrop-blur-md"
+    >
+      <span class="font-bold text-[#164e3b] dark:text-emerald-400">Hey Dragon</span>
+      <span class="text-ink-muted text-[11px]" x-text="orbStatusText()"></span>
     </div>
-    <span class="text-xs font-semibold">Assistant</span>
-    <kbd class="hidden sm:inline-block px-1.5 py-0.2 text-[10px] font-mono text-ink-muted bg-surface/10 rounded">
-      ?
-    </kbd>
-  </button>
+  </div>
 </div>
 
+<script>
+function dragonLauncherComponent() {
+  return {
+    assistantEnabled: localStorage.getItem('kaveri-dragon-assistant') !== 'off',
+    voiceState: 'IDLE',
 
+    init() {
+      // Sync assistant enabled setting
+      window.addEventListener('assistant-setting-changed', (e) => {
+        this.assistantEnabled = Boolean(e.detail && e.detail.enabled);
+      });
+
+      // Sync voice state changes from DragonVoiceEngine or assistant panel
+      window.addEventListener('dragon-voice-state-changed', (e) => {
+        if (e.detail && e.detail.state) {
+          this.voiceState = e.detail.state;
+        }
+      });
+    },
+
+    orbTooltip() {
+      if (!this.assistantEnabled) return 'Hey Dragon Disabled';
+      switch (this.voiceState) {
+        case 'LISTENING': return 'Hey Dragon: Listening...';
+        case 'PROCESSING': return 'Hey Dragon: Thinking...';
+        case 'SPEAKING': return 'Hey Dragon: Speaking';
+        case 'ERROR': return 'Hey Dragon: Mic Error';
+        case 'PERMISSION_DENIED': return 'Hey Dragon: Mic Blocked';
+        default: return 'Hey Dragon ERP Voice Assistant';
+      }
+    },
+
+    orbStatusText() {
+      switch (this.voiceState) {
+        case 'LISTENING': return '• Listening';
+        case 'PROCESSING': return '• Thinking';
+        case 'SPEAKING': return '• Speaking';
+        default: return '• Voice ERP';
+      }
+    }
+  };
+}
+</script>
+
+
+
+
+<script src="../static/js/assistant/lexicon.js"></script>
+<script src="../static/js/assistant/audio_processor.js"></script>
+<script src="../static/js/assistant/voice_engine.js"></script>
+
+<script>
+function dragonAssistantComponent() {
+  return {
+    open: false,
+    engine: null,
+    voiceState: 'IDLE',
+    inputLevel: 0,
+    wakeWordEnabled: true,
+    noiseMode: 'factory',
+    language: 'en-IN',
+    interimTranscript: '',
+    sensitivePrompt: null,
+    inputMessage: '',
+    messages: [
+      {
+        role: 'assistant',
+        text: 'Namaste! I am Hey Dragon, your factory voice assistant. Say "Hey Dragon" or ask about stock, active batches, or customer credit.',
+        screen_url: null
+      }
+    ],
+
+    init() {
+      // Listen for open assistant trigger
+      window.addEventListener('open-assistant', () => {
+        this.openDrawer();
+      });
+      // Listen for assistant toggle setting changes
+      window.addEventListener('assistant-setting-changed', (e) => {
+        if (!e.detail.enabled) {
+          this.closeDrawer();
+        }
+      });
+      window.addEventListener('assistant-lang-changed', (e) => {
+        if (e.detail && e.detail.language) {
+          this.language = e.detail.language;
+          this.changeLanguage();
+        }
+      });
+      window.addEventListener('assistant-noise-changed', (e) => {
+        if (e.detail && e.detail.noiseMode) {
+          this.noiseMode = e.detail.noiseMode;
+          this.setNoiseMode(this.noiseMode);
+        }
+      });
+    },
+
+    openDrawer() {
+      this.open = true;
+      if (!this.engine && typeof DragonVoiceEngine !== 'undefined') {
+        this.engine = new DragonVoiceEngine({
+          language: this.language.startsWith('en') ? 'en-IN' : 'ta-IN',
+          wakeWordEnabled: this.wakeWordEnabled,
+          noiseMode: this.noiseMode,
+          onStateChange: (state) => {
+            this.voiceState = state;
+          },
+          onLevelChange: (pct) => {
+            this.inputLevel = pct;
+          },
+          onInterimTranscript: (text) => {
+            this.interimTranscript = text;
+          },
+          onFinalTranscript: (canonical, raw) => {
+            this.interimTranscript = '';
+            this.messages.push({ role: 'user', text: raw || canonical });
+          },
+          onAssistantReply: (data) => {
+            this.messages.push({
+              role: 'assistant',
+              text: data.reply || data.text,
+              screen_url: data.screen_url || null
+            });
+          },
+          onSensitiveActionPrompt: (prompt) => {
+            this.sensitivePrompt = prompt;
+          },
+          onError: (err) => {
+            if (err && (err.name === 'NotSupportedError' || err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+              this.voiceState = 'NOT_SUPPORTED';
+              return;
+            }
+            console.warn('Voice engine error:', err);
+          }
+        });
+      }
+
+      // Auto start listening on drawer open if voice is supported
+      if (this.engine && this.voiceState === 'IDLE') {
+        if (typeof DragonVoiceEngine !== 'undefined' && DragonVoiceEngine.isVoiceSupported && !DragonVoiceEngine.isVoiceSupported()) {
+          this.voiceState = 'NOT_SUPPORTED';
+          return;
+        }
+        this.engine.start().catch((e) => {
+          if (e && (e.name === 'NotSupportedError' || e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError')) {
+            this.voiceState = 'NOT_SUPPORTED';
+            return;
+          }
+          console.log('Voice microphone permission prompt or denied:', e);
+        });
+      }
+    },
+
+    closeDrawer() {
+      this.open = false;
+      if (this.engine) {
+        this.engine.stop();
+        this.voiceState = 'IDLE';
+        this.inputLevel = 0;
+      }
+    },
+
+    toggleVoice() {
+      if (!this.engine) {
+        this.openDrawer();
+        return;
+      }
+
+      if (this.voiceState === 'SPEAKING') {
+        // BARGE-IN interrupt
+        this.engine.bargeIn();
+        return;
+      }
+
+      if (this.voiceState === 'LISTENING') {
+        this.engine.stop();
+      } else {
+        if (typeof DragonVoiceEngine !== 'undefined' && DragonVoiceEngine.isVoiceSupported && !DragonVoiceEngine.isVoiceSupported()) {
+          this.voiceState = 'NOT_SUPPORTED';
+          return;
+        }
+        this.engine.start().catch((err) => {
+          if (err && (err.name === 'NotSupportedError' || err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+            this.voiceState = 'NOT_SUPPORTED';
+            return;
+          }
+          console.warn('Microphone error:', err);
+        });
+      }
+    },
+
+    toggleWakeWord() {
+      if (this.engine) {
+        this.engine.setWakeWordEnabled(this.wakeWordEnabled);
+      }
+    },
+
+    changeLanguage() {
+      const realLang = this.language.startsWith('ta') ? 'ta-IN' : 'en-IN';
+      if (this.engine) {
+        this.engine.setLanguage(realLang);
+      }
+    },
+
+    setNoiseMode(mode) {
+      this.noiseMode = mode;
+      if (this.engine) {
+        this.engine.setNoiseMode(mode);
+      }
+    },
+
+    sendTextMessage() {
+      const text = (this.inputMessage || '').trim();
+      if (!text) return;
+
+      this.messages.push({ role: 'user', text: text });
+      this.inputMessage = '';
+
+      if (this.engine) {
+        this.engine.executeUserQuery(text);
+      } else {
+        // Fallback fetch
+        fetch('/api/v1/assistant/chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || ''
+          },
+          body: JSON.stringify({ message: text, language: this.language })
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            this.messages.push({
+              role: 'assistant',
+              text: data.reply || 'Understood.',
+              screen_url: data.screen_url || null
+            });
+          });
+      }
+    },
+
+    sendPresetQuery(query) {
+      this.inputMessage = query;
+      this.sendTextMessage();
+    },
+
+    confirmSensitivePrompt() {
+      if (!this.sensitivePrompt) return;
+      const canonical = this.sensitivePrompt.canonical;
+      this.sensitivePrompt = null;
+      if (this.engine) {
+        this.engine.executeUserQuery(canonical);
+      }
+    },
+
+    cancelSensitivePrompt() {
+      this.sensitivePrompt = null;
+      this.messages.push({
+        role: 'assistant',
+        text: 'Action cancelled. No ERP transactions were created.',
+        screen_url: null
+      });
+      if (this.engine) {
+        this.engine.speak('Action cancelled.');
+      }
+    },
+
+    voiceStateLabel() {
+      switch (this.voiceState) {
+        case 'LISTENING': return 'Listening...';
+        case 'PROCESSING': return 'Thinking...';
+        case 'SPEAKING': return 'Speaking';
+        case 'INTERRUPTED': return 'Interrupted';
+        case 'PERMISSION_DENIED': return 'Mic Blocked';
+        case 'NOT_SUPPORTED': return 'Text Only';
+        case 'ERROR': return 'Mic Error';
+        default: return 'Voice Ready';
+      }
+    },
+
+    voiceButtonClass() {
+      switch (this.voiceState) {
+        case 'LISTENING':
+          return 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-500/40 animate-pulse';
+        case 'SPEAKING':
+          return 'bg-blue-600 text-white border-blue-500';
+        case 'PROCESSING':
+          return 'bg-amber-600 text-white border-amber-500';
+        case 'INTERRUPTED':
+          return 'bg-rose-600 text-white border-rose-500';
+        case 'PERMISSION_DENIED':
+          return 'bg-rose-500/10 text-rose-600 border-rose-300';
+        case 'NOT_SUPPORTED':
+          return 'bg-surface-2 text-ink-muted border-line opacity-80';
+        default:
+          return 'bg-surface-2 hover:bg-surface text-ink border-line';
+      }
+    },
+
+    voiceButtonTitle() {
+      switch (this.voiceState) {
+        case 'SPEAKING': return 'Assistant speaking. Click to Barge-in / Interrupt.';
+        case 'LISTENING': return 'Microphone active. Click to pause.';
+        case 'PERMISSION_DENIED': return 'Microphone permission blocked in browser.';
+        case 'NOT_SUPPORTED': return 'Voice input unavailable (no microphone detected). Text assistance is ready.';
+        default: return 'Click to speak or say "Hey Dragon".';
+      }
+    }
+  };
+}
+</script>
 
 <div
-  x-data="{
-    open: false,
-    messages: [
-      { role: 'assistant', text: 'Namaste! I am the Kaveri ERP assistant. I can answer questions about your stock, orders, and benchmark costs. What would you like to review?' }
-    ],
-    inputMessage: '',
-    isListening: false
-  }"
-  @open-assistant.window="open = true"
+  x-data="dragonAssistantComponent()"
+  x-init="init()"
+  @open-assistant.window="openDrawer()"
   x-show="open"
-  @keydown.escape.window="open = false"
+  @keydown.escape.window="closeDrawer()"
   :data-dialog-open="open ? 'true' : 'false'"
   class="relative z-50"
   style="display: none;"
   id="assistant-drawer"
 >
   <!-- Backdrop -->
-  <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="open = false"></div>
+  <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="closeDrawer()"></div>
 
   <!-- Right Drawer Shell -->
   <div class="fixed inset-y-0 right-0 z-10 flex max-w-full">
     <div
-      class="w-screen max-w-md border-l border-line bg-surface p-5 shadow-warm-lg flex flex-col justify-between"
+      class="glass-panel w-screen max-w-md sm:max-w-lg border-l border-line p-4 sm:p-5 shadow-warm-lg flex flex-col justify-between"
       role="dialog"
-      aria-label="Kaveri Foods Assistant"
+      aria-label="Hey Dragon Voice & Chat Assistant"
       @click.stop
     >
       <!-- Header -->
-      <div class="flex items-center justify-between pb-3 border-b border-line">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+      <div class="pb-3 border-b border-line space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl glass-orb flex items-center justify-center p-1.5 shrink-0 shadow-warm-sm border border-emerald-500/20">
+              <img src="../static/img/dragon/robot_avatar.png" alt="Hey Dragon" class="w-7 h-7 object-contain">
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display text-base font-bold text-ink">Hey Dragon</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider
+                  bg-surface-2 text-ink-muted border border-line"
+                >
+                  <span x-text="voiceStateLabel()"></span>
+                </span>
+              </div>
+              <span class="text-xs text-ink-muted">Kaveri Assistant • Factory Voice AI</span>
+            </div>
           </div>
-          <div>
-            <h3 class="font-display text-sm font-bold text-ink">Kaveri Assistant</h3>
-            <span class="text-[10px] text-leaf flex items-center gap-1 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-leaf"></span> Read-only • 24/7 Cloud
-            </span>
+
+          <button
+            type="button"
+            @click="closeDrawer()"
+            class="touch-target p-1.5 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors"
+            aria-label="Close Assistant"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Voice Processing Controls & Mode Bar -->
+        <div class="p-2.5 rounded-lg bg-surface-2/80 border border-line/60 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <!-- Wake Word Switch -->
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-ink-muted hover:text-ink">
+              <input type="checkbox" x-model="wakeWordEnabled" @change="toggleWakeWord()" class="rounded border-line text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5" />
+              <span class="font-medium">Wake Word ("Hey Dragon")</span>
+            </label>
+
+            <!-- Language Selector -->
+            <div class="flex items-center gap-1">
+              <span class="text-ink-muted">Lang:</span>
+              <select
+                x-model="language"
+                @change="changeLanguage()"
+                class="rounded border border-line bg-surface text-ink px-2 py-0.5 text-xs font-medium focus:outline-none focus:border-emerald-600"
+              >
+                <option value="en-IN">English (India)</option>
+                <option value="ta-IN">Tamil (தமிழ்)</option>
+                <option value="en-IN-thanglish">Thanglish</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Environment Noise Gating Mode & VU Meter -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-line/40">
+            <div class="flex items-center gap-1.5">
+              <span class="text-ink-muted">DSP Mode:</span>
+              <button
+                type="button"
+                @click="setNoiseMode(noiseMode === 'factory' ? 'standard' : 'factory')"
+                class="px-2 py-0.5 rounded font-mono font-semibold transition-colors flex items-center gap-1"
+                :class="noiseMode === 'factory' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30' : 'bg-surface text-ink-muted border border-line'"
+              >
+                <span x-text="noiseMode === 'factory' ? '🏭 Plant 75dB+' : '🏢 Office Clean'"></span>
+              </button>
+            </div>
+
+            <!-- Live VU Meter Input Level Bar -->
+            <div class="flex items-center gap-1.5 flex-1 max-w-[130px]" title="Microphone Input VU Meter">
+              <span class="font-mono text-[10px] text-ink-muted">MIC</span>
+              <div class="flex-1 bg-surface h-2 rounded-full overflow-hidden border border-line/60">
+                <div
+                  class="h-full rounded-full transition-all duration-75"
+                  :style="`width: ${inputLevel}%;`"
+                  :class="inputLevel > 75 ? 'bg-rose-500' : (inputLevel > 30 ? 'bg-emerald-500' : 'bg-surface-2')"
+                ></div>
+              </div>
+              <span class="font-mono text-[10px] text-ink-muted" x-text="`${inputLevel}%`"></span>
+            </div>
           </div>
         </div>
-        <button type="button" @click="open = false" class="touch-target p-1 text-ink-muted hover:text-ink rounded">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
       </div>
 
       <!-- Messages Body -->
-      <div class="flex-1 overflow-y-auto py-4 space-y-3" role="log" aria-live="polite">
+      <div class="flex-1 overflow-y-auto py-3 space-y-3" role="log" aria-live="polite">
         <template x-for="(msg, i) in messages" :key="i">
-          <div class="flex flex-col" :class="msg.role === 'user' ? 'items-end' : 'items-start'">
+          <div class="flex items-start" :class="msg.role === 'user' ? 'justify-end' : 'justify-start gap-2.5'">
+            <template x-if="msg.role !== 'user'">
+              <div class="w-7 h-7 rounded-full glass-orb shrink-0 flex items-center justify-center p-1 border border-emerald-500/30 shadow-xs mt-0.5">
+                <img src="../static/img/dragon/robot_avatar.png" alt="Dragon" class="w-5 h-5 object-contain">
+              </div>
+            </template>
             <div
-              class="max-w-[85%] rounded-lg p-3 text-xs leading-relaxed"
-              :class="msg.role === 'user' ? 'bg-brand text-white rounded-br-none' : 'bg-surface-2 text-ink border border-line rounded-bl-none'"
-              x-text="msg.text"
-            ></div>
+              class="max-w-[85%] rounded-xl p-3 text-sm leading-relaxed shadow-warm-xs"
+              :class="msg.role === 'user' ? 'bg-[#164e3b] text-white rounded-br-none' : 'bg-surface-2 text-ink border border-line rounded-bl-none'"
+            >
+              <div x-text="msg.text"></div>
+
+              <!-- Optional ERP Deep Link Screen Button -->
+              <template x-if="msg.screen_url">
+                <div class="mt-2 pt-2 border-t border-line/60 flex items-center justify-between">
+                  <a :href="msg.screen_url" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1">
+                    <span>View in ERP Screen</span>
+                    <span>&rarr;</span>
+                  </a>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Live Streaming Interim Transcript Bubble -->
+        <template x-if="interimTranscript">
+          <div class="flex flex-col items-end animate-pulse">
+            <div class="max-w-[85%] rounded-xl p-2.5 text-xs text-white/90 bg-[#164e3b]/80 border border-emerald-500/30 rounded-br-none italic">
+              <span class="font-mono text-[10px] opacity-75 mr-1 block text-emerald-200">Listening...</span>
+              <span x-text="interimTranscript"></span>
+            </div>
           </div>
         </template>
       </div>
 
-      <!-- Footer / Input Form -->
-      <div class="pt-3 border-t border-line space-y-2">
+      <!-- Sensitive Action Review Safeguard Dialog -->
+      <template x-if="sensitivePrompt">
+        <div class="mb-3 p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-2.5">
+          <div class="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-semibold text-xs">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>Review Spoken Action Before Execution</span>
+          </div>
+          <p class="text-xs text-ink-muted" x-text="sensitivePrompt.description"></p>
+          <div>
+            <label class="block text-[11px] font-mono text-ink-muted mb-1">Recognized Intent:</label>
+            <input
+              type="text"
+              x-model="sensitivePrompt.canonical"
+              class="w-full rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-amber-600"
+            />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              @click="cancelSensitivePrompt()"
+              class="px-2.5 py-1 text-xs font-semibold rounded border border-line bg-surface text-ink-muted hover:text-ink"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              @click="confirmSensitivePrompt()"
+              class="px-3 py-1 text-xs font-semibold rounded bg-[#164e3b] text-white hover:bg-[#0f392b]"
+            >
+              Confirm & Execute
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- Quick Context Chips -->
+      <div class="py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+        <button
+          type="button"
+          @click="sendPresetQuery('What is stock level of Butter Murukku?')"
+          class="px-2.5 py-1 rounded-full bg-surface-2 border border-line hover:border-emerald-600 text-ink-muted hover:text-ink whitespace-nowrap transition-colors"
+        >
+          Butter Murukku Stock
+        </button>
+        <button
+          type="button"
+          @click="sendPresetQuery('Check active batches')"
+          class="px-2.5 py-1 rounded-full bg-surface-2 border border-line hover:border-emerald-600 text-ink-muted hover:text-ink whitespace-nowrap transition-colors"
+        >
+          Active Lots & Expiry
+        </button>
+        <button
+          type="button"
+          @click="sendPresetQuery('What is HSN 1905 GST rate?')"
+          class="px-2.5 py-1 rounded-full bg-surface-2 border border-line hover:border-emerald-600 text-ink-muted hover:text-ink whitespace-nowrap transition-colors"
+        >
+          HSN 1905 GST
+        </button>
+      </div>
+
+      <!-- Footer Voice & Text Controls -->
+      <div class="pt-3 border-t border-line space-y-2.5">
+        <!-- Input Group with Mic and Send -->
         <div class="flex items-center gap-2">
+          <!-- Main Microphone / Barge-in Toggle Button -->
+          <button
+            type="button"
+            @click="toggleVoice()"
+            class="touch-target relative p-2.5 rounded-lg border transition-all flex items-center justify-center shadow-warm-sm"
+            :class="voiceButtonClass()"
+            :title="voiceButtonTitle()"
+            :aria-label="voiceButtonTitle()"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+            </svg>
+            <template x-if="voiceState === 'LISTENING'">
+              <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            </template>
+          </button>
+
+          <!-- Text Fallback Input Box -->
           <input
             type="text"
             x-model="inputMessage"
-            placeholder="Ask about stock, invoices, or recipe variance..."
-            class="flex-1 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
-            @keydown.enter="if(inputMessage) { messages.push({ role: 'user', text: inputMessage }); inputMessage = ''; }"
+            placeholder="Say 'Hey Dragon' or ask about stock, batches, pricing..."
+            class="flex-1 rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-emerald-600"
+            @keydown.enter="sendTextMessage()"
           />
+
+          <!-- Text Send Button -->
           <button
             type="button"
-            class="touch-target p-2 text-white bg-brand rounded-md shadow-warm hover:brightness-105 active:scale-95"
+            class="touch-target p-2.5 text-white bg-[#164e3b] hover:bg-[#0f392b] rounded-lg shadow-warm active:scale-95 transition-all"
             aria-label="Send message"
-            @click="if(inputMessage) { messages.push({ role: 'user', text: inputMessage }); inputMessage = ''; }"
+            @click="sendTextMessage()"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>
         </div>
-        <p class="text-[10px] text-ink-muted text-center">
-          Answers use role-scoped data only. The assistant cannot alter ERP transactions.
+
+        <!-- Assistant Safeguard Disclosure -->
+        <p class="text-[11px] text-ink-muted text-center leading-tight">
+          Role-scoped read access. Spoken operational vouchers require manual confirmation.
         </p>
       </div>
     </div>
@@ -2677,11 +3210,13 @@
     query: '',
     selectedIndex: 0,
     commands: [
-      { id: 'new_order', label: 'Create New Sales Order', section: 'Sales', shortcut: 'G O', url: '/sales/orders/new/' },
-      { id: 'stock_ledger', label: 'View Stock Ledger & Movements', section: 'Inventory', shortcut: 'G S', url: '/inventory/ledger/' },
-      { id: 'prod_run', label: 'Start Production Run (Murukku 200g)', section: 'Production', shortcut: 'G P', url: '/production/runs/new/' },
-      { id: 'gst_summary', label: 'Export GSTR-1 & Sales Register', section: 'Reports', shortcut: 'G R', url: '/reports/sales/' },
-      { id: 'ask_ai', label: 'Ask AI Assistant for ERP Help', section: 'Assistant', shortcut: '?', url: '#assistant' }
+      { id: 'stock_overview', label: 'View Stock Balances & Locations', section: 'Inventory', shortcut: 'G I', url: '/inventory/overview/' },
+      { id: 'stock_ledger', label: 'View Immutable Stock Ledger', section: 'Inventory', shortcut: 'G L', url: '/inventory/ledger/' },
+      { id: 'product_catalog', label: 'Product & SKU Master Directory', section: 'Masters', shortcut: 'G M', url: '/masters/products/' },
+      { id: 'customer_directory', label: 'Customer & Retailer Register', section: 'Masters', shortcut: 'G C', url: '/masters/customers/' },
+      { id: 'import_center', label: 'Universal Excel & CSV Import Center', section: 'Imports', shortcut: 'G E', url: '/imports/' },
+      { id: 'gst_rates', label: 'GST Tax Rates & HSN Master', section: 'Statutory', shortcut: 'G T', url: '/masters/gst/' },
+      { id: 'ask_ai', label: 'Ask Hey Dragon Voice & AI Assistant', section: 'Assistant', shortcut: '?', url: '#assistant' }
     ],
     get filteredCommands() {
       if (!this.query) return this.commands;
@@ -2699,20 +3234,21 @@
   }"
   @keydown.window.prevent.cmd.k="open = true"
   @keydown.window.prevent.ctrl.k="open = true"
+  @open-command-palette.window="open = true"
   @keydown.escape.window="open = false"
   :data-dialog-open="open ? 'true' : 'false'"
-  class="relative z-50"
-  style="display: none;"
+  class="fixed inset-0 z-50 overflow-y-auto"
   x-show="open"
   id="command-palette-modal"
+  style="display: none;"
 >
   <!-- Backdrop -->
   <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="open = false"></div>
 
   <!-- Palette Dialog -->
-  <div class="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 lg:p-8 flex min-h-full items-start justify-center pt-20">
+  <div class="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 lg:p-8 flex min-h-full items-start justify-center pt-20 pointer-events-none">
     <div
-      class="w-full max-w-xl rounded-xl border border-line bg-surface p-2 shadow-warm-lg overflow-hidden"
+      class="w-full max-w-xl rounded-xl border border-line bg-surface p-2 shadow-warm-lg overflow-hidden pointer-events-auto"
       role="dialog"
       aria-modal="true"
       @click.stop
@@ -2728,7 +3264,7 @@
           class="w-full bg-transparent text-sm text-ink placeholder-ink-muted focus:outline-none p-1"
           x-init="$watch('open', value => { if (value) $nextTick(() => $el.focus()) })"
         />
-        <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
+        <kbd class="text-xs font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">
           ESC
         </kbd>
       </div>
@@ -2737,14 +3273,14 @@
         <template x-for="(cmd, index) in filteredCommands" :key="cmd.id">
           <div
             @click="selectCommand(cmd)"
-            class="touch-target px-3 py-2 rounded-md flex items-center justify-between text-xs cursor-pointer transition-colors"
+            class="touch-target px-3 py-2 rounded-md flex items-center justify-between text-sm cursor-pointer transition-colors"
             :class="index === selectedIndex ? 'bg-brand/10 text-brand font-semibold' : 'text-ink hover:bg-surface-2'"
           >
             <div class="flex items-center gap-2">
-              <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted" x-text="cmd.section"></span>
+              <span class="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-ink-muted" x-text="cmd.section"></span>
               <span x-text="cmd.label"></span>
             </div>
-            <kbd class="text-[10px] font-mono text-ink-muted" x-text="cmd.shortcut"></kbd>
+            <kbd class="text-xs font-mono text-ink-muted" x-text="cmd.shortcut"></kbd>
           </div>
         </template>
       </div>

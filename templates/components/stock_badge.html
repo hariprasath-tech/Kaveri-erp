@@ -10,7 +10,7 @@
 >
   <span class="w-2 h-2 rounded-full {% if s == 'in_stock' %}bg-leaf{% elif s == 'low_stock' %}bg-warn animate-pulse{% elif s == 'shortage' %}bg-danger animate-ping{% else %}bg-ink-muted{% endif %}"></span>
   <span class="font-mono tabular-nums">{{ qty }} {{ unit|default:'' }}</span>
-  <span class="text-[10px] uppercase font-bold tracking-wider opacity-85">
+  <span class="text-xs uppercase font-bold tracking-wider opacity-85">
     {% if s == 'in_stock' %}In Stock
     {% elif s == 'low_stock' %}Low Stock (Reorder: {{ reorder_level }})
     {% elif s == 'shortage' %}Shortage

@@ -1,0 +1,79 @@
+{% extends "base_app.html" %}
+
+{% block title %}Contract Labor & Third-Party Suppliers — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6 max-w-full">
+  <!-- Preview Contract Mode Banner -->
+  <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <h4 class="text-xs font-mono font-bold tracking-wider uppercase">Preview Contract Mode — Verified F3.2 Batch 6 Schema (Zero Database Mutation)</h4>
+        <p class="text-xs text-amber-700/80 dark:text-amber-400/80">Contractor Manpower Register. Daily billing obligations and GSTIN KYC verification status.</p>
+      </div>
+    </div>
+    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 flex-shrink-0">
+      Preview Contract
+    </span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink font-heading">Contract Labor & Third-Party Agencies</h1>
+      <p class="text-sm text-ink-muted">Third-party agency deployments, daily wage liabilities, and contractor compliance.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'hr:dashboard' %}" class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-2 text-ink hover:bg-surface-3 border border-line transition-all">
+        &larr; HR Overview
+      </a>
+      <button type="button" class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary-hover shadow-sm transition-all" onclick="alert('Contractor agency onboarding ready in Phase B8.')">
+        + Add Contractor
+      </button>
+    </div>
+  </div>
+
+  <!-- Contractor Table -->
+  <div class="p-5 rounded-xl bg-surface border border-line shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[700px]">
+        <thead>
+          <tr class="border-b border-line text-xs font-mono font-medium text-ink-muted uppercase bg-surface-2/50">
+            <th class="py-2.5 px-3">Contractor ID</th>
+            <th class="py-2.5 px-3">Agency Name</th>
+            <th class="py-2.5 px-3">Supervisor Contact</th>
+            <th class="py-2.5 px-3">Workers Deployed</th>
+            <th class="py-2.5 px-3">Daily Wage Rate</th>
+            <th class="py-2.5 px-3">Daily Liability</th>
+            <th class="py-2.5 px-3">GSTIN</th>
+            <th class="py-2.5 px-3">KYC Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-sm">
+          {% for c in contractors %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-3 font-mono text-xs font-bold text-primary">{{ c.contractor_id }}</td>
+            <td class="py-3 px-3 font-semibold text-ink">{{ c.contractor_name }}</td>
+            <td class="py-3 px-3 font-mono text-xs text-ink-muted">{{ c.supervisor_contact }}</td>
+            <td class="py-3 px-3 font-mono text-sm font-bold text-ink">{{ c.workers_deployed }} staff</td>
+            <td class="py-3 px-3 font-mono text-xs text-ink">&#8377; {{ c.rate_per_day }}</td>
+            <td class="py-3 px-3 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">&#8377; {{ c.daily_liability }}</td>
+            <td class="py-3 px-3 font-mono text-xs text-ink-muted">{{ c.gstin }}</td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                {{ c.verification_status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

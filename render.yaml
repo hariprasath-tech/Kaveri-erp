@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: kaveri-foods-erp
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /healthz/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kaveri-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: kaveri-redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: DEMO_MODE
+        value: "True"
+      - key: SEED_ON_START
+        value: "True"
+
+  - type: redis
+    name: kaveri-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: kaveri-db
+    databaseName: snackfactory
+    user: snackuser
+    plan: free
+    region: oregon

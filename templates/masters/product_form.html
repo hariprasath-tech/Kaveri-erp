@@ -1,0 +1,140 @@
+{% extends "base_app.html" %}
+
+{% block title %}{{ title }} — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider">
+    <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+    <span>/</span>
+    <a href="{% url 'masters:product_list' %}" class="hover:underline">Products</a>
+    <span>/</span>
+    <span class="text-[#164e3b] dark:text-emerald-400 font-bold">{{ title }}</span>
+  </div>
+
+  <div class="bg-surface border border-line rounded-xl shadow-warm-sm p-6 sm:p-8">
+    <h1 class="text-xl font-display font-bold text-ink mb-1">{{ title }}</h1>
+    <p class="text-sm text-ink-muted mb-6">Enter SKU code, classification, inventory unit, pricing, and buffer thresholds.</p>
+
+    <form method="post" class="space-y-6" data-record-id="{{ form.instance.pk|default:'' }}" data-module="product">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="p-3.5 rounded-lg bg-danger/10 border border-danger/30 text-danger text-sm space-y-1">
+        {% for err in form.non_field_errors %}
+        <p>{{ err }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Section 1: Identification & Taxonomy -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">1. Identification & Classification</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Product SKU / Code *</label>
+            {{ form.code }}
+            {% if form.code.errors %}<p class="text-danger text-xs mt-1">{{ form.code.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Product Trade Name *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<p class="text-danger text-xs mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Category Classification *</label>
+            {{ form.category }}
+            {% if form.category.errors %}<p class="text-danger text-xs mt-1">{{ form.category.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Product Type *</label>
+            {{ form.product_type }}
+            {% if form.product_type.errors %}<p class="text-danger text-xs mt-1">{{ form.product_type.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Base Inventory Unit *</label>
+            {{ form.base_uom }}
+            {% if form.base_uom.errors %}<p class="text-danger text-xs mt-1">{{ form.base_uom.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Barcode / GTIN</label>
+            {{ form.barcode }}
+            {% if form.barcode.errors %}<p class="text-danger text-xs mt-1">{{ form.barcode.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Taxation & HSN -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">2. Taxation & Compliance</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">HSN Code (2 to 8 digits)</label>
+            {{ form.hsn_code }}
+            {% if form.hsn_code.errors %}<p class="text-danger text-xs mt-1">{{ form.hsn_code.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">GST Percentage (%) *</label>
+            {{ form.gst_percentage }}
+            {% if form.gst_percentage.errors %}<p class="text-danger text-xs mt-1">{{ form.gst_percentage.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Costing & Pricing -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">3. Standard Costing & Selling Price</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Standard Purchase Cost (₹)</label>
+            {{ form.standard_cost }}
+            {% if form.standard_cost.errors %}<p class="text-danger text-xs mt-1">{{ form.standard_cost.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Standard List Price (₹, Excl. GST)</label>
+            {{ form.standard_price }}
+            {% if form.standard_price.errors %}<p class="text-danger text-xs mt-1">{{ form.standard_price.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Inventory Thresholds -->
+      <div class="space-y-4">
+        <h2 class="text-sm font-mono uppercase font-bold tracking-wider text-ink-muted pb-1 border-b border-line">4. Inventory Buffer Thresholds</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Minimum Buffer Stock Level (Base UOM)</label>
+            {{ form.min_stock_level }}
+            {% if form.min_stock_level.errors %}<p class="text-danger text-xs mt-1">{{ form.min_stock_level.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Reorder Level Trigger (Base UOM)</label>
+            {{ form.reorder_level }}
+            {% if form.reorder_level.errors %}<p class="text-danger text-xs mt-1">{{ form.reorder_level.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Description & Status -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-ink mb-1.5">Description & Storage Notes</label>
+          {{ form.description }}
+          {% if form.description.errors %}<p class="text-danger text-xs mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          {{ form.is_active }}
+          <label class="text-sm font-medium text-ink">Active product SKU available for transactions</label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+        <a href="{% url 'masters:product_list' %}" class="px-4 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink transition-colors">Cancel</a>
+        <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

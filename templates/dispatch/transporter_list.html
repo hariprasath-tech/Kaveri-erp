@@ -1,0 +1,76 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Logistics & Transporters Directory — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Logistics &amp; Transporters Directory</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Module 8</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Empanelled transport agencies, third-party logistics (3PL) partners, and dedicated company fleet.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'dispatch:dashboard' %}" class="btn btn-secondary text-xs sm:text-sm">
+        &larr; Dispatch Hub
+      </a>
+      <a href="{% url 'dispatch:challan_create' %}" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        Assign Vehicle &amp; Challan
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Transporter Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for t in transporters %}
+    <div class="erp-card p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-xs font-mono font-bold text-ink-muted">{{ t.code }}</span>
+          <h2 class="text-base font-bold text-ink mt-0.5">{{ t.name }}</h2>
+        </div>
+        <div>
+          {% if t.status == 'COMPANY_OWNED' %}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 font-semibold">Company Fleet</span>
+          {% else %}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Empanelled 3PL</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="space-y-1.5 text-xs text-ink-muted border-y border-line py-3">
+        <div class="flex items-center justify-between">
+          <span>Operating Hub:</span>
+          <span class="font-semibold text-ink">{{ t.city }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Fleet Capacity:</span>
+          <span class="font-mono text-ink">{{ t.fleet_size }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>GSTIN:</span>
+          <span class="font-mono text-ink">{{ t.gstin }}</span>
+        </div>
+      </div>
+
+      <div class="text-xs">
+        <div class="text-ink-muted">Key Contact:</div>
+        <div class="font-medium text-ink mt-0.5">{{ t.contact_person }}</div>
+        <div class="font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">{{ t.phone }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

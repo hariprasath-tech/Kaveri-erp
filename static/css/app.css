@@ -8,6 +8,7 @@
 
 @layer base {
   html {
+    font-size: 16px;
     background-color: rgb(var(--color-bg));
     color: rgb(var(--color-ink));
     font-family: var(--font-sans);
@@ -17,10 +18,18 @@
   }
 
   body {
+    font-size: var(--text-body, 0.9375rem);
+    line-height: 1.5;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+  }
+
+  /* Form controls typography defaults */
+  input, select, textarea {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 
   /* Accessible focus indicators */
@@ -33,6 +42,11 @@
   ::selection {
     background-color: rgb(var(--color-brand-2) / 0.3);
     color: rgb(var(--color-ink));
+  }
+
+  /* Alpine.js cloak */
+  [x-cloak] {
+    display: none !important;
   }
 }
 
@@ -85,5 +99,171 @@
 
   .skip-link:focus {
     top: 1rem;
+  }
+
+  /* =========================================================================
+     GLOBAL UNIFIED DESIGN SYSTEM TOKENS & UTILITIES
+     ========================================================================= */
+  .erp-page-title {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: rgb(var(--color-ink));
+  }
+  @media (min-width: 640px) {
+    .erp-page-title {
+      font-size: 1.875rem;
+    }
+  }
+
+  .erp-section-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: rgb(var(--color-ink));
+  }
+
+  .erp-card-title {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: rgb(var(--color-ink));
+  }
+
+  .erp-body {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: rgb(var(--color-ink));
+  }
+
+  .erp-body-sm {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: rgb(var(--color-ink-muted));
+  }
+
+  .erp-label {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: rgb(var(--color-ink-muted));
+  }
+
+  .erp-helper {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: rgb(var(--color-ink-muted));
+  }
+
+  .erp-th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(var(--color-ink-muted));
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+  }
+
+  .erp-td {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: rgb(var(--color-ink));
+    padding: 0.875rem 1rem;
+    vertical-align: middle;
+  }
+
+  .erp-td-mono {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .erp-input {
+    min-height: 44px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgb(var(--color-line));
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-ink));
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .erp-input:focus {
+    outline: none;
+    border-color: #164e3b;
+    box-shadow: 0 0 0 3px rgba(22, 78, 59, 0.15);
+  }
+
+  .erp-btn {
+    min-height: 44px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .erp-card {
+    background-color: rgb(var(--color-surface) / 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--color-line));
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-warm-sm);
+    padding: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .erp-card {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Glassmorphic Bubble & Panel Utilities */
+  .glass-orb {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15),
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .dark .glass-orb {
+    background: rgba(18, 15, 12, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+  }
+
+  .glass-panel {
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+  }
+  .dark .glass-panel {
+    background: rgba(20, 17, 13, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.6);
   }
 }

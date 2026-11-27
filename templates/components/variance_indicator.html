@@ -21,7 +21,7 @@
         </svg>
       </template>
       <span x-text="(pct > 0 ? '+' : '') + pct.toFixed(2) + '%'">{% if pct > 0 %}+{% endif %}{{ pct|floatformat:2 }}%</span>
-      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-[9px] font-sans uppercase"></span>
+      <span x-text="isFlagged ? 'FLAGGED' : (Math.abs(pct) === tol ? 'TOLERANCE' : 'OK')" class="text-xs font-mono uppercase"></span>
     </span>
   </div>
 

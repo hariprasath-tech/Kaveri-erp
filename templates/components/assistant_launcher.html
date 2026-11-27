@@ -1,21 +1,114 @@
-{# Floating AI Assistant Launcher Button #}
-{# Positioned bottom-right above mobile nav; includes pulse status dot and keyboard badge #}
-<div class="fixed bottom-6 right-6 z-40 {{ extra_class }}">
-  <button
-    type="button"
-    @click="$dispatch('open-assistant')"
-    class="touch-target flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-ink text-surface shadow-warm-lg hover:brightness-110 active:scale-95 transition-motion focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none select-none"
-    aria-label="Open AI Voice & Chat Assistant"
-  >
-    <div class="relative w-5 h-5 flex items-center justify-center">
-      <svg class="w-5 h-5 text-brand-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
-      </svg>
-      <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-leaf animate-pulse" title="Assistant Ready"></span>
+{% load static %}
+{# Floating AI Assistant Glassmorphic Launcher Orb with "Hey Dragon" Voice & Chat Experience #}
+<div
+  x-data="dragonLauncherComponent()"
+  x-init="init()"
+  x-show="assistantEnabled"
+  x-cloak
+  class="fixed bottom-6 right-6 z-40 {{ extra_class }}"
+>
+  <!-- Ambient Glow & Interaction Wrapper -->
+  <div class="relative group">
+    <!-- State Halo Outer Rings -->
+    <template x-if="voiceState === 'LISTENING'">
+      <span class="absolute -inset-2.5 rounded-full bg-emerald-500/25 animate-ping pointer-events-none"></span>
+    </template>
+    <template x-if="voiceState === 'SPEAKING'">
+      <span class="absolute -inset-3 rounded-full border-2 border-cyan-400/50 anim-acoustic pointer-events-none"></span>
+    </template>
+    <template x-if="voiceState === 'PROCESSING'">
+      <span class="absolute -inset-2 rounded-full border-2 border-amber-400/60 border-t-transparent animate-spin pointer-events-none"></span>
+    </template>
+    <template x-if="voiceState === 'ERROR' || voiceState === 'PERMISSION_DENIED'">
+      <span class="absolute -inset-1.5 rounded-full border-2 border-rose-500/50 pointer-events-none"></span>
+    </template>
+
+    <!-- Main Circular Floating Glass Orb -->
+    <button
+      type="button"
+      @click="window.dispatchEvent(new CustomEvent('open-assistant'))"
+      class="glass-orb relative w-15 h-15 sm:w-16 sm:h-16 rounded-full flex items-center justify-center p-2.5 transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 shadow-warm-lg select-none cursor-pointer"
+      :class="{
+        'anim-float': voiceState === 'IDLE',
+        'ring-2 ring-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.4)]': voiceState === 'LISTENING',
+        'ring-2 ring-cyan-500 shadow-[0_0_24px_rgba(6,182,212,0.4)]': voiceState === 'SPEAKING',
+        'ring-2 ring-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.4)]': voiceState === 'PROCESSING',
+        'ring-2 ring-rose-500 shadow-[0_0_18px_rgba(244,63,94,0.4)]': voiceState === 'ERROR' || voiceState === 'PERMISSION_DENIED'
+      }"
+      :title="orbTooltip()"
+      :aria-label="orbTooltip()"
+      id="hey-dragon-orb-button"
+    >
+      <!-- Centered Official Robot Avatar -->
+      <img
+        src="{% static 'img/dragon/robot_avatar.png' %}"
+        alt="Hey Dragon Assistant"
+        class="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow pointer-events-none transition-transform duration-300 group-hover:scale-110"
+        loading="eager"
+      />
+
+      <!-- Status Indicator Dot -->
+      <span
+        class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-stone-900 transition-colors"
+        :class="{
+          'bg-emerald-500 animate-pulse': voiceState === 'IDLE' || voiceState === 'LISTENING',
+          'bg-cyan-500': voiceState === 'SPEAKING',
+          'bg-amber-500 animate-spin': voiceState === 'PROCESSING',
+          'bg-rose-500': voiceState === 'ERROR' || voiceState === 'PERMISSION_DENIED'
+        }"
+      ></span>
+    </button>
+
+    <!-- Quick Tooltip Chip on Hover -->
+    <div
+      class="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1.5 rounded-xl text-xs font-medium text-ink bg-surface/95 dark:bg-stone-900/95 border border-line shadow-warm opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap hidden sm:flex items-center gap-1.5 backdrop-blur-md"
+    >
+      <span class="font-bold text-[#164e3b] dark:text-emerald-400">Hey Dragon</span>
+      <span class="text-ink-muted text-[11px]" x-text="orbStatusText()"></span>
     </div>
-    <span class="text-xs font-semibold">Assistant</span>
-    <kbd class="hidden sm:inline-block px-1.5 py-0.2 text-[10px] font-mono text-ink-muted bg-surface/10 rounded">
-      ?
-    </kbd>
-  </button>
+  </div>
 </div>
+
+<script>
+function dragonLauncherComponent() {
+  return {
+    assistantEnabled: localStorage.getItem('kaveri-dragon-assistant') !== 'off',
+    voiceState: 'IDLE',
+
+    init() {
+      // Sync assistant enabled setting
+      window.addEventListener('assistant-setting-changed', (e) => {
+        this.assistantEnabled = Boolean(e.detail && e.detail.enabled);
+      });
+
+      // Sync voice state changes from DragonVoiceEngine or assistant panel
+      window.addEventListener('dragon-voice-state-changed', (e) => {
+        if (e.detail && e.detail.state) {
+          this.voiceState = e.detail.state;
+        }
+      });
+    },
+
+    orbTooltip() {
+      if (!this.assistantEnabled) return 'Hey Dragon Disabled';
+      switch (this.voiceState) {
+        case 'LISTENING': return 'Hey Dragon: Listening...';
+        case 'PROCESSING': return 'Hey Dragon: Thinking...';
+        case 'SPEAKING': return 'Hey Dragon: Speaking';
+        case 'ERROR': return 'Hey Dragon: Mic Error';
+        case 'PERMISSION_DENIED': return 'Hey Dragon: Mic Blocked';
+        default: return 'Hey Dragon ERP Voice Assistant';
+      }
+    },
+
+    orbStatusText() {
+      switch (this.voiceState) {
+        case 'LISTENING': return '• Listening';
+        case 'PROCESSING': return '• Thinking';
+        case 'SPEAKING': return '• Speaking';
+        default: return '• Voice ERP';
+      }
+    }
+  };
+}
+</script>

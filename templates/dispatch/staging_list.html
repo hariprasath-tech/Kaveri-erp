@@ -1,0 +1,106 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Staging Bay & Carton Scanning — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Staging Bay & Carton Scanning</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Module 8</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Barcode validation for corrugated master cartons prior to loading onto dispatch vehicles.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'dispatch:dashboard' %}" class="btn btn-secondary text-xs sm:text-sm">
+        &larr; Dispatch Hub
+      </a>
+      <a href="{% url 'dispatch:challan_create' %}" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        Proceed to Challan
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 4 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Barcode Scanner Input Simulator -->
+  <div class="erp-card p-4 sm:p-6" x-data="{ barcodeInput: '', scannedItems: [], simulatedBay: 'Bay 2 (Outbound Madurai)' }">
+    <div class="flex flex-col md:flex-row md:items-center gap-4 justify-between">
+      <div>
+        <h2 class="text-base font-bold text-ink">Handheld Scanner / Barcode Wedge</h2>
+        <p class="text-xs text-ink-muted mt-0.5">Focus the field below and trigger hardware laser scanner or press enter after typing barcode.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-mono text-ink-muted">Active Bay:</span>
+        <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-surface-2 border border-line text-ink" x-text="simulatedBay"></span>
+      </div>
+    </div>
+
+    <form method="POST" class="mt-4 flex flex-col sm:flex-row gap-3">
+      {% csrf_token %}
+      <div class="relative flex-1">
+        <input type="text" name="barcode" x-model="barcodeInput" placeholder="Scan or enter carton barcode (e.g. CARTON-MRK-20261122-0014)..." required
+               class="w-full px-4 py-2.5 text-sm font-mono rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+      </div>
+      <button type="submit" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f] px-5 py-2.5 flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+        <span>Verify &amp; Add</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Staging Register Table -->
+  <div class="erp-card overflow-hidden">
+    <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between">
+      <h2 class="text-base font-bold text-ink">Outbound Loading Bay Verification Register</h2>
+      <span class="text-xs font-mono text-ink-muted">{{ staging_items|length }} Cartons in Queue</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Carton Barcode</th>
+            <th class="px-4 py-3">Sales Order</th>
+            <th class="px-4 py-3">Customer</th>
+            <th class="px-4 py-3">SKU / Packaging</th>
+            <th class="px-4 py-3">Batch Lot</th>
+            <th class="px-4 py-3">Weight</th>
+            <th class="px-4 py-3">Staging Bay</th>
+            <th class="px-4 py-3 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for item in staging_items %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3 font-semibold text-emerald-700 dark:text-emerald-400">
+              {{ item.carton_barcode }}
+            </td>
+            <td class="px-4 py-3 text-ink-muted">{{ item.order_number }}</td>
+            <td class="px-4 py-3 font-sans text-ink font-medium">{{ item.customer }}</td>
+            <td class="px-4 py-3 text-ink">{{ item.sku }} ({{ item.pouches_count }} pkt)</td>
+            <td class="px-4 py-3 text-ink-muted">{{ item.batch_lot }}</td>
+            <td class="px-4 py-3 text-ink">{{ item.weight_kg }} kg</td>
+            <td class="px-4 py-3 text-ink-muted">{{ item.staging_bay }}</td>
+            <td class="px-4 py-3 text-right">
+              {% if item.scanned %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Scanned ({{ item.scanned_at }})</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-semibold">Pending Scan</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

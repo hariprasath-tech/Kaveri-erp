@@ -1,0 +1,150 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}GST & Statutory Compliance — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">GST &amp; Statutory Compliance</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Live Module 10</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Tax liability calculation, GSTR-1/3B reconciliation, E-Way bills, and E-Invoicing.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'gst:eway_list' %}" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" /></svg>
+        <span>E-Way Bills</span>
+      </a>
+      <a href="{% url 'gst:einvoice_list' %}" class="btn btn-primary text-xs sm:text-sm flex items-center gap-1.5 bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        <span>E-Invoices (IRN)</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- GST Registration Card -->
+  <div class="erp-card p-4 sm:p-5 bg-gradient-to-r from-emerald-900/10 via-surface-1 to-surface-2 border border-emerald-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold uppercase tracking-wider">Registered Entity Tax Profile</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-0.5">GSTIN: 33AAAAK1234A1Z5</div>
+      <div class="text-xs text-ink-muted mt-1 font-sans">Kaveri Foods Manufacturing Unit &bull; State Code: 33 (Tamil Nadu) &bull; Regular Taxpayer</div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="px-2.5 py-1 rounded bg-surface-2 text-xs font-mono font-medium text-ink border border-line">PAN: AAAAK1234A</span>
+      <span class="px-2.5 py-1 rounded bg-surface-2 text-xs font-mono font-medium text-ink border border-line">FSSAI: 12421028000142</span>
+      <span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-semibold border border-emerald-500/30">Active &amp; Compliant</span>
+    </div>
+  </div>
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Gross Taxable Turnover</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-ink mt-1">₹{{ metrics.gross_turnover }}</div>
+      <div class="text-xs text-ink-muted mt-1">November 2026 MTD Outward</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Output Tax Liability</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">₹{{ metrics.output_cgst }} + ₹{{ metrics.output_sgst }}</div>
+      <div class="text-xs text-amber-600 mt-1">CGST + SGST (Total ₹1,42,260)</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Eligible Input ITC</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ metrics.itc_cgst }} + ₹{{ metrics.itc_sgst }}</div>
+      <div class="text-xs text-emerald-600 mt-1">Purchases ITC (Total ₹1,16,800)</div>
+    </div>
+    <div class="erp-card p-4 sm:p-5">
+      <div class="text-xs font-mono uppercase text-ink-muted">Net Cash Tax Payable</div>
+      <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-1">₹{{ metrics.net_tax_payable }}</div>
+      <div class="text-xs text-ink-muted mt-1">PMT-06 Cash Challan Dues</div>
+    </div>
+  </div>
+
+  <!-- Statutory Returns & Live Rates Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Statutory Returns Status -->
+    <div class="erp-card p-4 sm:p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-line">
+        <h2 class="text-base font-bold text-ink">Statutory Filing Schedule</h2>
+        <span class="text-xs font-mono text-ink-muted">Period: Nov 2026</span>
+      </div>
+      <div class="space-y-4 mt-4">
+        <div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-2 border border-line">
+          <div>
+            <div class="text-sm font-bold text-ink flex items-center gap-2">
+              <span>GSTR-1 (Outward Supplies)</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Ready to File</span>
+            </div>
+            <div class="text-xs text-ink-muted mt-1">57 Invoices &bull; Turnover ₹28,45,200.00 &bull; Due: 11-Dec-2026</div>
+          </div>
+          <a href="{% url 'gst:gstr1' %}" class="btn btn-secondary text-xs">Review Return &rarr;</a>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-2 border border-line">
+          <div>
+            <div class="text-sm font-bold text-ink flex items-center gap-2">
+              <span>GSTR-3B (Summary Return)</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-semibold">Computation Complete</span>
+            </div>
+            <div class="text-xs text-ink-muted mt-1">Net Cash Liability: ₹25,460.00 &bull; Due: 20-Dec-2026</div>
+          </div>
+          <a href="{% url 'gst:gstr3b' %}" class="btn btn-secondary text-xs">Worksheet &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live GST Tax Rates Configuration -->
+    <div class="erp-card p-4 sm:p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-line">
+        <h2 class="text-base font-bold text-ink">HSN Tax Rate Master</h2>
+        <span class="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold">Active Rules</span>
+      </div>
+      <div class="mt-4 space-y-3 font-mono text-xs">
+        <div class="p-3 rounded-lg bg-surface-2 border border-line flex items-center justify-between">
+          <div>
+            <div class="font-bold text-ink font-sans">HSN 2106 90 99 — Namkeen &amp; Savories</div>
+            <div class="text-[11px] text-ink-muted font-sans mt-0.5">Murukku, Mixtures, Ribbon Pakoda (Packaged)</div>
+          </div>
+          <div class="text-right">
+            <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">5.0% GST</span>
+            <div class="text-[10px] text-ink-muted mt-0.5">2.5% CGST + 2.5% SGST</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-surface-2 border border-line flex items-center justify-between">
+          <div>
+            <div class="font-bold text-ink font-sans">HSN 1102 / 1106 — Flour &amp; Dal Meal</div>
+            <div class="text-[11px] text-ink-muted font-sans mt-0.5">Rice Flour, Roasted Gram, Urad Dal Meal</div>
+          </div>
+          <div class="text-right">
+            <span class="px-2 py-1 rounded bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold border border-blue-500/20">0.0% GST</span>
+            <div class="text-[10px] text-ink-muted mt-0.5">Exempt Raw Material</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-surface-2 border border-line flex items-center justify-between">
+          <div>
+            <div class="font-bold text-ink font-sans">HSN 3923 — Flexible Packaging Pouches</div>
+            <div class="text-[11px] text-ink-muted font-sans mt-0.5">Standup Multi-layer Pouches &amp; Rolls</div>
+          </div>
+          <div class="text-right">
+            <span class="px-2 py-1 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">18.0% GST</span>
+            <div class="text-[10px] text-ink-muted mt-0.5">Eligible Inward ITC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

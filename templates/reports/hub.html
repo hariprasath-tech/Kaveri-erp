@@ -1,0 +1,64 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Business Intelligence & Reports Hub — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Business Intelligence &amp; Reports</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Live Module 12</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Operational analytics, inventory ageing, yield variance, P&amp;L performance, and audit trails.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'reports:audit_trail' %}" class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+        <span>Security Audit Trail</span>
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Reports Directory Categories -->
+  <div class="space-y-8">
+    {% for cat in directory %}
+    <div>
+      <h2 class="text-lg font-bold text-ink mb-3 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        <span>{{ cat.category }}</span>
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for r in cat.reports %}
+        <div class="erp-card p-4 sm:p-5 flex flex-col justify-between hover:border-emerald-500/40 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-2 text-ink-muted border border-line">{{ r.code }}</span>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Active</span>
+            </div>
+            <h3 class="text-base font-bold text-ink mt-2.5">{{ r.title }}</h3>
+            <p class="text-xs text-ink-muted mt-1.5 leading-relaxed">{{ r.description }}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-line flex items-center justify-end">
+            <a href="{% url r.route %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1">
+              <span>Launch Report</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

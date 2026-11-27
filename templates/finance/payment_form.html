@@ -1,0 +1,100 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Record Financial Voucher — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6" x-data="{
+  voucherType: 'PAYMENT',
+  mode: 'BANK_TRANSFER',
+  amount: '',
+  counterparty: ''
+}">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Record Financial Voucher</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">Voucher Form</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Post official cash or bank payments and customer receipts to general ledger.</p>
+    </div>
+    <a href="{% url 'finance:payment_list' %}" class="btn btn-secondary text-xs sm:text-sm">Cancel</a>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Voucher Entry Form -->
+  <form method="POST" class="erp-card p-6 space-y-6 max-w-2xl mx-auto overflow-hidden max-w-full">
+    {% csrf_token %}
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Voucher Type *</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center gap-2 p-3 rounded-lg border border-line cursor-pointer" :class="voucherType === 'PAYMENT' ? 'bg-[#164e3b]/10 border-emerald-600' : 'bg-surface'">
+            <input type="radio" name="voucher_type" value="PAYMENT" x-model="voucherType" class="text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-sm font-semibold text-ink">Payment (Outflow)</span>
+          </label>
+          <label class="flex items-center gap-2 p-3 rounded-lg border border-line cursor-pointer" :class="voucherType === 'RECEIPT' ? 'bg-[#164e3b]/10 border-emerald-600' : 'bg-surface'">
+            <input type="radio" name="voucher_type" value="RECEIPT" x-model="voucherType" class="text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-sm font-semibold text-ink">Receipt (Inflow)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Payment Mode *</label>
+          <select name="mode" x-model="mode" class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink">
+            <option value="BANK_TRANSFER">NEFT / RTGS (Online Bank)</option>
+            <option value="CHEQUE">Bank Cheque / DD</option>
+            <option value="CASH">Cash (Petty Cash)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Voucher Date *</label>
+          <input type="date" name="voucher_date" value="2026-11-23" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Counterparty (Entity) *</label>
+        <input type="text" name="counterparty" x-model="counterparty" placeholder="Customer or Supplier name..." required
+               class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Amount (INR) *</label>
+          <input type="number" step="0.01" name="amount" x-model="amount" placeholder="0.00" required
+                 class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Reference / UTR / Cheque #</label>
+          <input type="text" name="reference_utr" placeholder="UTR / Cheque number..."
+                 class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-line bg-surface text-ink" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-ink-muted uppercase font-mono mb-1">Narration / Notes</label>
+        <textarea name="narration" rows="2" placeholder="Audit description of payment or settlement..."
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-line bg-surface text-ink"></textarea>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
+      <a href="{% url 'finance:payment_list' %}" class="btn btn-secondary text-xs sm:text-sm">Cancel</a>
+      <button type="submit" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f] px-5 py-2.5">
+        Record Voucher &amp; Post Ledger
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

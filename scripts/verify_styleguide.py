@@ -3,8 +3,6 @@ Verification script for Phase F1 - Component Library & Styleguide.
 Renders templates/styleguide.html using Django 5.2 template engine,
 verifying that all includes, tags, and components compile without syntax errors.
 """
-import os
-import sys
 from pathlib import Path
 
 # Setup minimal Django environment for template testing
@@ -39,6 +37,7 @@ if not settings.configured:
     django.setup()
 
 from django.template.loader import render_to_string
+
 
 def test_styleguide_rendering():
     print("Testing Django 5.2 setup and full styleguide template rendering...")

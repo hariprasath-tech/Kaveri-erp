@@ -1,0 +1,121 @@
+{% extends "base_app.html" %}
+
+{% block title %}Master Audit Trail — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Audit Trail</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Master Data Audit Trail</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Immutable record of creation, updates, pricing revisions, and bulk operations. Read-only for all operators.</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-4 relative">
+      <input type="text" name="q" value="{{ search_q }}" placeholder="Search record ID, entity name, or user..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <div class="sm:col-span-3">
+      <select name="module" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Master Modules</option>
+        {% for code, label in modules %}
+        <option value="{{ code }}" {% if selected_module == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-3">
+      <select name="action" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Actions</option>
+        {% for code, label in actions %}
+        <option value="{{ code }}" {% if selected_action == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2 flex items-center gap-2">
+      <button type="submit" class="w-full py-2 text-sm font-semibold rounded-md bg-surface-2 hover:bg-line text-ink border border-line transition-colors">Filter</button>
+      {% if search_q or selected_module or selected_action %}
+      <a href="{% url 'masters:audit_list' %}" class="px-2.5 py-2 text-sm text-ink-muted hover:text-ink">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Audit Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs font-mono uppercase bg-surface-2 text-ink-muted border-b border-line">
+          <tr>
+            <th class="py-3 px-4">Timestamp</th>
+            <th class="py-3 px-4">Operator</th>
+            <th class="py-3 px-4">Action</th>
+            <th class="py-3 px-4">Module</th>
+            <th class="py-3 px-4 font-mono">Record ID</th>
+            <th class="py-3 px-4">Record Name</th>
+            <th class="py-3 px-4 font-mono">IP Address</th>
+            <th class="py-3 px-4">Changes Snapshot</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for log in page_obj %}
+          <tr class="hover:bg-surface-2/60 transition-colors">
+            <td class="py-3 px-4 font-mono text-ink-muted whitespace-nowrap">{{ log.created_at|date:"d-M-Y H:i:s" }}</td>
+            <td class="py-3 px-4 font-semibold text-ink">{{ log.user.username|default:"System" }}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-xs font-mono uppercase font-bold
+                {% if log.action == 'create' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300
+                {% elif log.action == 'update' %}bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300
+                {% elif log.action == 'deactivate' %}bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300
+                {% elif log.action == 'pricing_change' %}bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300
+                {% else %}bg-surface-2 text-ink-muted border border-line{% endif %}">
+                {{ log.get_action_display }}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-medium text-ink">{{ log.get_module_display }}</td>
+            <td class="py-3 px-4 font-mono font-medium text-ink">#{{ log.record_id }}</td>
+            <td class="py-3 px-4 font-medium text-ink max-w-xs truncate">{{ log.record_name }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ log.ip_address|default:"127.0.0.1" }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted max-w-sm truncate">
+              {% if log.changes %}
+              {{ log.changes }}
+              {% else %}
+              -
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="py-8 text-center text-ink-muted text-sm">No audit log records found matching the filter criteria.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="p-4 border-t border-line flex items-center justify-between text-sm text-ink-muted">
+      <div>Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} audit records</div>
+      <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if selected_module %}&module={{ selected_module }}{% endif %}{% if selected_action %}&action={{ selected_action }}{% endif %}" class="px-3 py-1.5 rounded border border-line hover:bg-surface-2 text-ink">Previous</a>
+        {% endif %}
+        <span class="px-3 py-1.5 font-mono">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if selected_module %}&module={{ selected_module }}{% endif %}{% if selected_action %}&action={{ selected_action }}{% endif %}" class="px-3 py-1.5 rounded border border-line hover:bg-surface-2 text-ink">Next</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

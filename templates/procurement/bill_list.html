@@ -1,0 +1,66 @@
+{% extends "base_app.html" %}
+
+{% block title %}Vendor Commercial Bills — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'procurement:dashboard' %}" class="hover:underline">Procurement</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Vendor Bills</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Vendor Commercial Bills</h1>
+      <p class="text-sm text-ink-muted mt-0.5">3-Way matched vendor invoices ready for accounts payable disbursement.</p>
+    </div>
+    <div>
+      <a href="{% url 'procurement:bill_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>Verify 3-Way Match</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2/70 text-xs text-ink-muted font-mono uppercase border-b border-line">
+          <tr>
+            <th class="py-3 px-4">Bill Number</th>
+            <th class="py-3 px-4">Supplier</th>
+            <th class="py-3 px-4">PO Ref</th>
+            <th class="py-3 px-4">GRN Ref</th>
+            <th class="py-3 px-4 text-right">Taxable (₹)</th>
+            <th class="py-3 px-4 text-right">Total Bill (₹)</th>
+            <th class="py-3 px-4 text-center">3-Way Match</th>
+            <th class="py-3 px-4 text-center">Payment Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for b in bills %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-4 font-mono font-medium text-ink">{{ b.bill_number }}</td>
+            <td class="py-3 px-4 font-medium text-ink">{{ b.supplier_name }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ b.po_number }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ b.grn_number }}</td>
+            <td class="py-3 px-4 font-mono text-right text-xs">₹ {{ b.taxable_amount }}</td>
+            <td class="py-3 px-4 font-mono text-right text-xs font-semibold text-ink">₹ {{ b.total_amount }}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2.5 py-0.5 text-xs font-mono font-bold rounded {% if b.match_status == 'MATCHED' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                {{ b.match_status }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2.5 py-0.5 text-xs font-mono font-bold rounded {% if b.payment_status == 'APPROVED_FOR_PAYMENT' %}bg-emerald-100 text-emerald-800{% else %}bg-surface-2 text-ink-muted{% endif %}">
+                {{ b.payment_status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

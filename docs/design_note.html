@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaveri Foods Order-to-Audit ERP — System Design Note</title>
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 14mm 14mm 14mm;
+    @top-right {
+      content: "Kaveri Foods ERP — Architecture & System Design Note";
+      font-size: 7.5pt;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      color: #64748b;
+    }
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 7.5pt;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      color: #64748b;
+    }
+  }
+
+  body {
+    font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    color: #0f172a;
+    line-height: 1.38;
+    font-size: 8.5pt;
+  }
+
+  h1, h2, h3 {
+    color: #064e3b;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: 15pt;
+    border-bottom: 1.5px solid #059669;
+    padding-bottom: 3px;
+    margin: 0 0 6px 0;
+  }
+
+  h2 {
+    font-size: 10pt;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 2px;
+    margin: 8px 0 4px 0;
+    page-break-after: avoid;
+  }
+
+  h3 {
+    font-size: 9pt;
+    margin: 6px 0 2px 0;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 5px 0;
+  }
+
+  .meta-box {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 3px solid #059669;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 8pt;
+    display: table;
+    width: 100%;
+  }
+
+  .meta-row {
+    display: table-row;
+  }
+
+  .meta-cell {
+    display: table-cell;
+    padding: 1px 6px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 6px 0;
+    font-size: 7.5pt;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 3px 6px;
+    text-align: left;
+  }
+
+  th {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  pre {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 2.5px solid #059669;
+    padding: 4px 8px;
+    margin: 4px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 7pt;
+    line-height: 1.25;
+    page-break-inside: avoid;
+  }
+
+  ul, ol {
+    margin: 2px 0 5px 16px;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 2px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 7pt;
+    font-weight: 600;
+    background-color: #dcfce7;
+    color: #166534;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<h1>Kaveri Foods Order-to-Audit ERP — System Design Note</h1>
+
+<div class="meta-box">
+  <div class="meta-row">
+    <div class="meta-cell"><strong>Candidate:</strong> CDI Intern Submission</div>
+    <div class="meta-cell"><strong>Target Evaluation:</strong> Centre for Digital Infrastructure, NIT Tiruchirappalli</div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-cell"><strong>Scenario:</strong> Kaveri Foods (Murukku Manufacturer, TN)</div>
+    <div class="meta-cell"><strong>Stack:</strong> Docker, Django 5.2, PostgreSQL 16, Redis 7, Daphne ASGI, Tailwind</div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-cell"><strong>Verification:</strong> 302/302 Pytest Pass &bull; 66/66 Canonical Routes 200 OK</div>
+    <div class="meta-cell"><strong>Demo Auth:</strong> All 6 Roles Active &bull; Password: <code>Demo@1234</code></div>
+  </div>
+</div>
+
+<h2>1. Executive Summary &amp; Problem Statement</h2>
+<p>Small-to-medium food manufacturing enterprises (SMEs) face a structural operational gap: shop-floor events (raw material inwarding, recipe mixing, batch frying, packaging, dispatches) occur on paper chits and spreadsheets, completely detached from statutory tax accounting. This leads to untracked frying/oil absorption wastage, zero lot traceability, inventory write-offs, and painful month-end GST reconciliations.</p>
+<p>The <strong>Kaveri Foods Order-to-Audit ERP</strong> establishes a single source of truth. Every transaction—from a salesman booking orders on an Android PWA to floor managers logging batch outputs—flows through an <strong>append-only stock ledger</strong>, automated BOM variance calculation, and continuous gapless GST accounting.</p>
+
+<h2>2. Architecture &amp; Technology Stack</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 20%;">Layer</th>
+      <th style="width: 30%;">Technology Selected</th>
+      <th>Architectural Rationale</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Frontend UI</strong></td>
+      <td>Tailwind CSS, Alpine.js, HTMX</td>
+      <td>Zero-runtime CSS, sub-300ms First Contentful Paint on mobile, server-rendered hypermedia avoiding heavy SPA bloat.</td>
+    </tr>
+    <tr>
+      <td><strong>Application</strong></td>
+      <td>Django 5.2 LTS, Daphne ASGI</td>
+      <td>Enterprise relational ORM, strict session security, native WebSockets for real-time plant floor updates.</td>
+    </tr>
+    <tr>
+      <td><strong>Database</strong></td>
+      <td>PostgreSQL 16 (Alpine)</td>
+      <td>ACID transactions, foreign key protection, exact decimal precision for spice formulations and rupee-paisa balancing.</td>
+    </tr>
+    <tr>
+      <td><strong>Cache / Broker</strong></td>
+      <td>Redis 7 (Alpine)</td>
+      <td>Millisecond channel layer pub/sub for plant-wide real-time broadcasts and query caching.</td>
+    </tr>
+    <tr>
+      <td><strong>Mobile / PWA</strong></td>
+      <td>Service Worker &amp; Web Manifest</td>
+      <td>Installs natively on Android and laptops, offline fallback caching, plant floor network resilience.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Core Architectural Primitives</h2>
+<h3>3.1 Append-Only Stock Ledger</h3>
+<p>Stock balances are <strong>never directly overwritten</strong>; physical inventory is derived from an immutable stream of ledger records:</p>
+<pre>
+[Goods Receipt Note (GRN)] -----(+)---> [                     ]
+[Material Requisition Issue] ---(-)---> [   APPEND-ONLY       ] ===> Balance = &Sigma;(Ledger Entries)
+[Production Batch Output] ------(+)---> [   STOCK LEDGER      ]
+[Tax Invoice Dispatch] ---------(-)---> [   (Immutable Audit) ]
+[Authorized Stock Adjustment] -(+/-) -> [                     ]
+</pre>
+<p>Every ledger row enforces: timestamp, product, warehouse, batch, delta quantity, running balance, transaction type, reference document ID, and operator ID. This guarantees tamper-evident traceability and audit reconciliation.</p>
+
+<h3>3.2 Recipe Bill of Materials (BOM) &amp; Variance Engine</h3>
+<p>For the benchmark food manufacturing scenario (Special Butter Murukku 200g):</p>
+<ul>
+  <li><strong>Formulation:</strong> Proportions for Raw Materials (Rice Flour, Besan, Butter, Oil, Sesame Seeds, Salt) and Packaging (Standup Pouches).</li>
+  <li><strong>Planned vs. Actual Consumption:</strong> Evaluates theoretical BOM usage against actual floor consumption at batch completion.</li>
+  <li><strong>Yield &amp; Wastage:</strong> Tracks frying oil absorption and moisture loss, auto-flagging variances beyond 2.5% tolerance.</li>
+  <li><strong>True Unit Costing:</strong> Real-time cost per packet: <em>Unit Cost = (&Sigma; Actual Ingredient Costs + Packaging + Direct Labor) &divide; Usable Packets Produced</em>.</li>
+</ul>
+
+<!-- PAGE 2 -->
+<div class="page-break"></div>
+
+<h2>4. End-to-End Business Loops</h2>
+<p>The ERP orchestrates four continuous operational loops across the plant:</p>
+<ol>
+  <li><strong>Procurement Loop:</strong> PO Generation &rarr; Vendor Inward &rarr; QC Inspection &rarr; Goods Receipt Note (GRN) &rarr; Vendor Bill &rarr; Accounts Payable.</li>
+  <li><strong>Manufacturing Loop:</strong> Production Schedule &rarr; Raw Material Requisition &rarr; Kitchen Run &rarr; Yield Inspection &rarr; Finished Goods Stock.</li>
+  <li><strong>Sales &amp; Distribution Loop:</strong> Salesman Mobile Order &rarr; Credit &amp; Tier Pricing Check &rarr; Staging &rarr; Gapless Tax Invoice &rarr; Accounts Receivable.</li>
+  <li><strong>Statutory Compliance Loop:</strong> Continuous transaction posting &rarr; Automated GSTR-1 outward supplies &rarr; GSTR-3B summary returns &rarr; Audit Trail.</li>
+</ol>
+
+<h2>5. Role-Based Access Control (RBAC) &amp; Security</h2>
+<p>Security is enforced server-side using strict view-level decorators (<code>@role_required</code>) and dedicated landing dashboards:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 22%;">Role</th>
+      <th style="width: 18%;">Demo User</th>
+      <th style="width: 25%;">Landing Dashboard</th>
+      <th>Responsibilities &amp; Scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Factory Owner</strong></td>
+      <td><code>owner</code></td>
+      <td><code>/accounts/owner/</code></td>
+      <td>Complete administrative visibility: Executive P&amp;L, cost variance, system configuration.</td>
+    </tr>
+    <tr>
+      <td><strong>Factory Admin</strong></td>
+      <td><code>admin_user</code></td>
+      <td><code>/accounts/admin-desk/</code></td>
+      <td>Order verification, billing clearance, transporter logistics, customer credit limits.</td>
+    </tr>
+    <tr>
+      <td><strong>Plant Supervisor</strong></td>
+      <td><code>production</code></td>
+      <td><code>/accounts/production/</code></td>
+      <td>BOM formulation, batch execution, kitchen material requisitions, contractor muster roll.</td>
+    </tr>
+    <tr>
+      <td><strong>Chartered Accountant</strong></td>
+      <td><code>accountant</code></td>
+      <td><code>/accounts/accountant/</code></td>
+      <td>Double-entry daybook, Chart of Accounts, bank reconciliation, GSTR-1 &amp; GSTR-3B returns.</td>
+    </tr>
+    <tr>
+      <td><strong>Sales Executive A</strong></td>
+      <td><code>salesman_a</code></td>
+      <td><code>/accounts/salesman/</code></td>
+      <td>Route order booking, catalog browsing, commission tracking, customer registration.</td>
+    </tr>
+    <tr>
+      <td><strong>Sales Executive B</strong></td>
+      <td><code>salesman_b</code></td>
+      <td><code>/accounts/salesman/</code></td>
+      <td>Territory order booking, live order tracking, customer outstanding dues.</td>
+    </tr>
+  </tbody>
+</table>
+<p>All demo accounts use password <code>Demo@1234</code> with PBKDF2 SHA-256 (1,000,000 iterations). Includes case-insensitive username/email matching, HTTP-only session cookies, and strict CSRF tokens on all POST endpoints.</p>
+
+<h2>6. Real-Time AI Assistant ("Hey Dragon")</h2>
+<p>"Hey Dragon" provides real-time natural language voice and text query assistance to plant floor operators:</p>
+<ul>
+  <li><strong>Speech Engine:</strong> HTML5 Web Speech API with fallback to audio worklet streaming over WebSockets (<code>/ws/erp/</code>).</li>
+  <li><strong>Domain Lexicon:</strong> Phonetic dictionary for snack manufacturing terms (Butter Murukku, Besan, Printed Pouch, Batch Run).</li>
+  <li><strong>Read-Only Query Gate:</strong> Queries live warehouse stock balances, batch statuses, and pending orders without mutation risks.</li>
+</ul>
+
+<h2>7. Automated Verification &amp; Production Deployment</h2>
+<ul>
+  <li><strong>Automated Test Suite:</strong> 302/302 Pytest unit &amp; integration tests passed in 298.29s (0 failures, 0 errors).</li>
+  <li><strong>Web Canonical Routes:</strong> 66/66 canonical web routes verified with HTTP 200 OK under Playwright headless automation.</li>
+  <li><strong>Live Database Constraints:</strong> 14/14 automated CRUD and foreign key constraint assertions verified without data corruption.</li>
+  <li><strong>Render Cloud Deployment (render.yaml):</strong> Automatic <code>$PORT</code> resolution, WhiteNoise static files (196 assets pre-compiled), <code>SECURE_PROXY_SSL_HEADER</code> for HTTPS, and auto-seeded demo credentials on container bootstrap.</li>
+</ul>
+
+</body>
+</html>

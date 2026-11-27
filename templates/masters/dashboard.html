@@ -1,0 +1,292 @@
+{% extends "base_app.html" %}
+
+{% block title %}Master Data Management — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header & Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <span>ERP Configuration</span>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Phase F2.1 Master Data</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Master Data Management</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Foundational catalog records: products, taxonomy, measurement units, customer tiers, and vendor profiles.</p>
+    </div>
+    <div class="flex items-center flex-wrap gap-2">
+      <a href="{% url 'imports:dashboard' %}" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-[#164e3b] dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span>Bulk Import Center</span>
+      </a>
+      <a href="{% url 'masters:audit_list' %}" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Audit Trail</span>
+      </a>
+      {% if can_manage_products %}
+      <a href="{% url 'masters:product_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Product SKU</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- KPI Metrics Grid -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between text-sm text-ink-muted font-medium mb-1">
+        <span>Total Products</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+      </div>
+      <div id="kpi-products" class="text-2xl sm:text-3xl font-bold font-mono text-ink">{{ counts.products }}</div>
+      <div id="kpi-active-products" class="text-sm text-ink-muted mt-1">{{ counts.active_products }} active SKUs</div>
+    </div>
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between text-sm text-ink-muted font-medium mb-1">
+        <span>Customers</span>
+        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+      </div>
+      <div id="kpi-customers" class="text-2xl sm:text-3xl font-bold font-mono text-ink">{{ counts.customers }}</div>
+      <div class="text-sm text-ink-muted mt-1">Retailers & Distributors</div>
+    </div>
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between text-sm text-ink-muted font-medium mb-1">
+        <span>Suppliers</span>
+        <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+      </div>
+      <div id="kpi-suppliers" class="text-2xl sm:text-3xl font-bold font-mono text-ink">{{ counts.suppliers }}</div>
+      <div class="text-sm text-ink-muted mt-1">Flour & Packaging Vendors</div>
+    </div>
+    <div class="bg-surface border border-line rounded-lg p-4 shadow-warm-sm">
+      <div class="flex items-center justify-between text-sm text-ink-muted font-medium mb-1">
+        <span>Pricing Rules</span>
+        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+      </div>
+      <div id="kpi-pricing" class="text-2xl sm:text-3xl font-bold font-mono text-ink">{{ counts.pricing_rules }}</div>
+      <div id="kpi-tax" class="text-sm text-ink-muted mt-1">{{ counts.tax_rules }} active GST HSNs</div>
+    </div>
+  </div>
+
+  <!-- Master Modules Quick Access Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <!-- 1. Product Master -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-warm-sm hover:border-[#164e3b]/50 transition-all flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-[#164e3b] dark:text-emerald-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-ink border border-line">{{ counts.products }} SKUs</span>
+        </div>
+        <h2 class="text-lg font-bold text-ink">Products Master</h2>
+        <p class="text-sm text-ink-muted mt-1 leading-relaxed">Raw ingredients, packaging materials, finished savories, HSN codes, and buffer thresholds.</p>
+      </div>
+      <div class="flex items-center justify-between mt-5 pt-3 border-t border-line text-sm">
+        <a href="{% url 'masters:product_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">View Catalog &rarr;</a>
+        {% if can_manage_products %}
+        <a href="{% url 'masters:product_create' %}" class="text-ink-muted hover:text-ink">+ Add SKU</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 2. Product Categories -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-warm-sm hover:border-[#164e3b]/50 transition-all flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-[#164e3b] dark:text-emerald-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-ink border border-line">{{ counts.categories }} Categories</span>
+        </div>
+        <h2 class="text-lg font-bold text-ink">Product Categories</h2>
+        <p class="text-sm text-ink-muted mt-1 leading-relaxed">Hierarchical taxonomies for savory snacks, sweets, mixtures, and raw commodity groups.</p>
+      </div>
+      <div class="flex items-center justify-between mt-5 pt-3 border-t border-line text-sm">
+        <a href="{% url 'masters:category_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">Manage Categories &rarr;</a>
+        {% if can_manage_products %}
+        <a href="{% url 'masters:category_create' %}" class="text-ink-muted hover:text-ink">+ Add Category</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 3. Units of Measurement (UOM) -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-warm-sm hover:border-[#164e3b]/50 transition-all flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-[#164e3b] dark:text-emerald-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 18h12l3-18H3z" />
+            </svg>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-ink border border-line">{{ counts.units }} Units</span>
+        </div>
+        <h2 class="text-lg font-bold text-ink">Units of Measurement (UOM)</h2>
+        <p class="text-sm text-ink-muted mt-1 leading-relaxed">Mass (kg, g), volume (L, ml), packaging (cartons, pkts), and dimension-safe conversion multipliers.</p>
+      </div>
+      <div class="flex items-center justify-between mt-5 pt-3 border-t border-line text-sm">
+        <a href="{% url 'masters:uom_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">View UOM & Rules &rarr;</a>
+        {% if can_manage_products %}
+        <a href="{% url 'masters:uom_create' %}" class="text-ink-muted hover:text-ink">+ Add Unit</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 4. Customer Master -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-warm-sm hover:border-[#164e3b]/50 transition-all flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-ink border border-line">{{ counts.customers }} Registered</span>
+        </div>
+        <h2 class="text-lg font-bold text-ink">Customer Master</h2>
+        <p class="text-sm text-ink-muted mt-1 leading-relaxed">Commercial retailers, distributors, verified GSTIN identification, credit limits, and price tiers.</p>
+      </div>
+      <div class="flex items-center justify-between mt-5 pt-3 border-t border-line text-sm">
+        <a href="{% url 'masters:customer_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">Customer Directory &rarr;</a>
+        {% if can_manage_customers %}
+        <a href="{% url 'masters:customer_create' %}" class="text-ink-muted hover:text-ink">+ Add Customer</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 5. Supplier Master -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-warm-sm hover:border-[#164e3b]/50 transition-all flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-ink border border-line">{{ counts.suppliers }} Vendors</span>
+        </div>
+        <h2 class="text-lg font-bold text-ink">Supplier Master</h2>
+        <p class="text-sm text-ink-muted mt-1 leading-relaxed">Rice flour mills, edible oil refiners, spice merchants, pouch printers, and bank remittance data.</p>
+      </div>
+      <div class="flex items-center justify-between mt-5 pt-3 border-t border-line text-sm">
+        <a href="{% url 'masters:supplier_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">Supplier Directory &rarr;</a>
+        {% if can_manage_suppliers %}
+        <a href="{% url 'masters:supplier_create' %}" class="text-ink-muted hover:text-ink">+ Add Supplier</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 6. Pricing & GST Rules -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-warm-sm hover:border-[#164e3b]/50 transition-all flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-700 dark:text-indigo-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-ink border border-line">{{ counts.pricing_rules }} Rules</span>
+        </div>
+        <h2 class="text-lg font-bold text-ink">Product Pricing & GST</h2>
+        <p class="text-sm text-ink-muted mt-1 leading-relaxed">Tier rates, customer-specific overrides, date-controlled price history, and HSN tax splits.</p>
+      </div>
+      <div class="flex items-center justify-between mt-5 pt-3 border-t border-line text-sm">
+        <a href="{% url 'masters:pricing_list' %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">Pricing Rules &rarr;</a>
+        <a href="{% url 'masters:gst_list' %}" class="text-ink-muted hover:text-ink">GST Rates &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Products & Audit Activity Table -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+    <!-- Recent Products -->
+    <div class="lg:col-span-7 bg-surface border border-line rounded-xl p-5 shadow-warm-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-ink flex items-center gap-2">
+          <span>Recently Added Products</span>
+          <span class="text-xs font-mono text-ink-muted font-normal">(Last 5 SKUs)</span>
+        </h3>
+        <a href="{% url 'masters:product_list' %}" class="text-sm font-medium text-[#164e3b] dark:text-emerald-400 hover:underline">View All</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs font-mono uppercase bg-surface-2 text-ink-muted border-y border-line">
+            <tr>
+              <th class="py-2.5 px-3">SKU</th>
+              <th class="py-2.5 px-3">Product Name</th>
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3 text-right">Standard Price</th>
+              <th class="py-2.5 px-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {% for prod in recent_products %}
+            <tr class="hover:bg-surface-2/60 transition-colors">
+              <td class="py-2.5 px-3 font-mono font-medium text-ink">
+                <a href="{% url 'masters:product_detail' prod.pk %}" class="hover:underline text-[#164e3b] dark:text-emerald-400">{{ prod.code }}</a>
+              </td>
+              <td class="py-2.5 px-3 font-medium text-ink">{{ prod.name }}</td>
+              <td class="py-2.5 px-3 text-ink-muted">{{ prod.category.name }}</td>
+              <td class="py-2.5 px-3 font-mono text-right font-medium text-ink">₹{{ prod.standard_price }}</td>
+              <td class="py-2.5 px-3 text-center">
+                {% if prod.is_active %}
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Active</span>
+                {% else %}
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-surface-2 text-ink-muted border border-line">Inactive</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="py-6 text-center text-ink-muted text-sm">No products created yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Audit Logs -->
+    <div class="lg:col-span-5 bg-surface border border-line rounded-xl p-5 shadow-warm-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-ink flex items-center gap-2">
+          <span>Master Audit Trail</span>
+          <span class="text-xs font-mono text-ink-muted font-normal">(Live)</span>
+        </h3>
+        <a href="{% url 'masters:audit_list' %}" class="text-sm font-medium text-[#164e3b] dark:text-emerald-400 hover:underline">Full Trail</a>
+      </div>
+      <div class="space-y-3">
+        {% for log in recent_audits %}
+        <div class="flex items-start gap-3 text-sm p-2 rounded-lg hover:bg-surface-2/60 transition-colors">
+          <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 {% if log.action == 'create' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300{% elif log.action == 'update' %}bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300{% elif log.action == 'deactivate' %}bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300{% else %}bg-surface-2 text-ink-muted{% endif %} font-mono text-xs font-bold">
+            {{ log.action|slice:":1"|upper }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="font-medium text-ink truncate">{{ log.record_name }}</span>
+              <span class="text-xs text-ink-muted font-mono flex-shrink-0">{{ log.created_at|date:"H:i" }}</span>
+            </div>
+            <p class="text-xs text-ink-muted truncate">
+              {{ log.get_action_display }} on <span class="font-mono text-ink">{{ log.get_module_display }}</span> by {{ log.user.username|default:"System" }}
+            </p>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-sm text-ink-muted text-center py-6">No master audit logs recorded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

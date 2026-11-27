@@ -1,0 +1,97 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Accounts Receivable & Ageing Matrix — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Accounts Receivable &amp; Ageing Matrix</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">AR</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Customer credit tracking and 30-60-90 day aging analysis.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'finance:payment_create' %}" class="btn btn-primary text-xs sm:text-sm bg-[#164e3b] text-white hover:bg-[#123e2f]">
+        Record Customer Receipt
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Ageing Buckets Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">Total Outstanding</div>
+      <div class="text-xl font-bold font-mono text-ink mt-1">₹{{ summary.total_receivable }}</div>
+      <div class="text-[11px] text-ink-muted mt-0.5">Gross receivables</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">0 - 30 Days (Current)</div>
+      <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">₹{{ summary.current_0_30 }}</div>
+      <div class="text-[11px] text-emerald-600 mt-0.5 font-medium">Within credit terms</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">31 - 60 Days (Aging)</div>
+      <div class="text-xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">₹{{ summary.aging_31_60 }}</div>
+      <div class="text-[11px] text-amber-600 mt-0.5">Follow-up initiated</div>
+    </div>
+    <div class="erp-card p-4">
+      <div class="text-xs font-mono uppercase text-ink-muted">61 - 90 Days (Overdue)</div>
+      <div class="text-xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">₹{{ summary.aging_61_90 }}</div>
+      <div class="text-[11px] text-rose-600 mt-0.5">Hold further orders</div>
+    </div>
+  </div>
+
+  <!-- Customers Ageing Matrix Table -->
+  <div class="erp-card overflow-hidden max-w-full">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm min-w-[640px]">
+        <thead class="bg-surface-2 text-xs font-mono uppercase text-ink-muted border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Customer / Retailer</th>
+            <th class="px-4 py-3 text-right">Credit Limit</th>
+            <th class="px-4 py-3 text-right">Total Due</th>
+            <th class="px-4 py-3 text-right">0-30 Days</th>
+            <th class="px-4 py-3 text-right">31-60 Days</th>
+            <th class="px-4 py-3 text-right">61-90 Days</th>
+            <th class="px-4 py-3 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line font-mono text-xs">
+          {% for c in customers %}
+          <tr class="hover:bg-surface-2/50 transition-colors">
+            <td class="px-4 py-3 font-sans font-medium text-ink">{{ c.customer_name }}</td>
+            <td class="px-4 py-3 text-right text-ink-muted">₹{{ c.credit_limit }}</td>
+            <td class="px-4 py-3 text-right font-bold text-ink">₹{{ c.total_outstanding }}</td>
+            <td class="px-4 py-3 text-right text-emerald-600">₹{{ c.current_0_30 }}</td>
+            <td class="px-4 py-3 text-right text-amber-600">₹{{ c.aging_31_60 }}</td>
+            <td class="px-4 py-3 text-right text-rose-600 font-bold">₹{{ c.aging_61_90 }}</td>
+            <td class="px-4 py-3 text-right">
+              {% if c.status == 'HEALTHY' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-semibold">Healthy</span>
+              {% elif c.status == 'WATCH' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-semibold">Watch</span>
+              {% elif c.status == 'LIMIT_REACHED' %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 font-semibold">Limit Reached</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-stone-500/20">{{ c.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -16,7 +16,7 @@
 >
   <span>{{ label }}</span>
   {% if count is not None %}
-    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono {% if active %}bg-white/20 text-white{% else %}bg-ink/10 text-ink-muted{% endif %}">
+    <span class="px-1.5 py-0.2 rounded-full text-xs font-mono {% if active %}bg-white/20 text-white{% else %}bg-ink/10 text-ink-muted{% endif %}">
       {{ count }}
     </span>
   {% endif %}

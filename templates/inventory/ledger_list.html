@@ -1,0 +1,198 @@
+{% extends "base_app.html" %}
+
+{% block title %}Immutable Stock Ledger — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'inventory:dashboard' %}" class="hover:underline">Inventory</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Audit Stock Ledger</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Immutable Stock Movement Ledger</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Strictly append-only audit trail recording every material receipt, issue, transfer, and adjustment.</p>
+    </div>
+    <div class="flex items-center flex-wrap gap-2">
+      <!-- Export Dropdown -->
+      <div class="relative" x-data="{ open: false }">
+        <button @click="open = !open" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+          <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Export Ledger</span>
+          <svg class="w-3 h-3 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+        </button>
+        <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-1 w-44 bg-surface border border-line rounded-md shadow-lg py-1 z-20 text-sm">
+          <a href="{% url 'inventory:export_stock_ledger' 'excel' %}" class="block px-3.5 py-2 hover:bg-surface-2 text-ink">Export Excel (.xlsx)</a>
+          <a href="{% url 'inventory:export_stock_ledger' 'csv' %}" class="block px-3.5 py-2 hover:bg-surface-2 text-ink">Export CSV (.csv)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Nav Tabs -->
+  {% include "inventory/nav_tabs.html" with active_tab="ledger" %}
+
+  <!-- Filter & Search Bar -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-3 relative">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search ref, SKU, batch..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <div class="sm:col-span-2">
+      <select name="product" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Products</option>
+        {% for p in products %}
+          <option value="{{ p.id }}" {% if selected_product == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }} [{{ p.code }}]</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <select name="warehouse" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Warehouses</option>
+        {% for wh in warehouses %}
+          <option value="{{ wh.id }}" {% if selected_warehouse == wh.id|stringformat:"s" %}selected{% endif %}>{{ wh.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <select name="tx_type" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Types</option>
+        {% for code, label in transaction_types %}
+          <option value="{{ code }}" {% if selected_tx_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-3 flex items-center gap-2">
+      <button type="submit" class="w-full px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] text-white hover:bg-[#123e2f] transition-colors">
+        Filter Ledger
+      </button>
+      {% if query or selected_product or selected_warehouse or selected_tx_type %}
+        <a href="{% url 'inventory:stock_ledger_list' %}" class="px-2.5 py-2 text-sm font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:bg-surface-2 transition-colors">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Ledger Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-ink-muted uppercase font-mono text-xs tracking-wider border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Tx Ref & Time</th>
+            <th class="px-3 py-3">Type</th>
+            <th class="px-3 py-3">Product SKU</th>
+            <th class="px-3 py-3">Warehouse / Location</th>
+            <th class="px-3 py-3">Batch</th>
+            <th class="px-3 py-3 text-right">In (+)</th>
+            <th class="px-3 py-3 text-right">Out (-)</th>
+            <th class="px-3 py-3 text-right">Running Balance</th>
+            {% if can_view_valuation %}
+              <th class="px-3 py-3 text-right">Unit Rate</th>
+              <th class="px-4 py-3 text-right">Total Cost</th>
+            {% endif %}
+            <th class="px-3 py-3">Ref Doc / Note</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-ink font-mono text-xs">
+          {% for e in page_obj %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="px-4 py-3">
+              <div class="font-bold text-[#164e3b] dark:text-emerald-400">{{ e.transaction_reference }}</div>
+              <div class="text-[11px] text-ink-muted">{{ e.transaction_timestamp|date:"d-M-Y H:i" }}</div>
+            </td>
+            <td class="px-3 py-3">
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold
+                {% if 'IN' in e.transaction_type or e.transaction_type == 'RECEIPT' or e.transaction_type == 'OPENING' %}bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20
+                {% elif 'OUT' in e.transaction_type or e.transaction_type == 'ISSUE' %}bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/20
+                {% else %}bg-surface-2 text-ink border border-line{% endif %}">
+                {{ e.get_transaction_type_display }}
+              </span>
+            </td>
+            <td class="px-3 py-3">
+              <div class="font-bold text-ink">{{ e.product.code }}</div>
+              <div class="text-[11px] text-ink-muted truncate max-w-[120px]">{{ e.product.name }}</div>
+            </td>
+            <td class="px-3 py-3">
+              <div class="font-semibold text-ink">{{ e.warehouse.code }}</div>
+              <div class="text-[11px] text-ink-muted">
+                {% if e.location %}{{ e.location.code }}{% else %}—{% endif %}
+              </div>
+            </td>
+            <td class="px-3 py-3">
+              {% if e.batch %}
+                <span class="px-1 py-0.5 rounded bg-surface-2 border border-line text-ink">
+                  {{ e.batch.batch_number }}
+                </span>
+              {% else %}
+                <span class="text-ink-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="px-3 py-3 text-right font-bold">
+              {% if e.quantity_in > 0 %}
+                <span class="text-emerald-700 dark:text-emerald-400">+{{ e.quantity_in }}</span>
+              {% else %}
+                <span class="text-ink-muted">0.0000</span>
+              {% endif %}
+            </td>
+            <td class="px-3 py-3 text-right font-bold">
+              {% if e.quantity_out > 0 %}
+                <span class="text-rose-700 dark:text-rose-400">-{{ e.quantity_out }}</span>
+              {% else %}
+                <span class="text-ink-muted">0.0000</span>
+              {% endif %}
+            </td>
+            <td class="px-3 py-3 text-right font-bold text-ink">
+              {{ e.running_balance }}
+            </td>
+            {% if can_view_valuation %}
+              <td class="px-3 py-3 text-right text-ink-muted">
+                ₹{{ e.unit_cost|floatformat:2 }}
+              </td>
+              <td class="px-4 py-3 text-right font-bold text-ink">
+                ₹{{ e.total_cost }}
+              </td>
+            {% endif %}
+            <td class="px-3 py-3 text-[11px] text-ink-muted">
+              {% if e.reference_document %}<div class="font-semibold text-ink">{{ e.reference_document }}</div>{% endif %}
+              {% if e.notes %}<div>{{ e.notes|truncatechars:25 }}</div>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="{% if can_view_valuation %}11{% else %}9{% endif %}" class="px-4 py-12 text-center text-ink-muted text-sm font-sans">
+              No ledger transactions found matching criteria.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="px-4 py-3 bg-surface border-t border-line flex items-center justify-between text-xs text-ink-muted">
+      <div>
+        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} entries
+      </div>
+      <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&product={{ selected_product }}&warehouse={{ selected_warehouse }}&tx_type={{ selected_tx_type }}" class="px-2.5 py-1 rounded border border-line hover:bg-surface-2 text-ink">Previous</a>
+        {% endif %}
+        <span class="px-2.5 py-1 font-bold text-ink">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&product={{ selected_product }}&warehouse={{ selected_warehouse }}&tx_type={{ selected_tx_type }}" class="px-2.5 py-1 rounded border border-line hover:bg-surface-2 text-ink">Next</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,91 +1,532 @@
-{# AI Voice & Chat Assistant Drawer Panel UI #}
-{# Read-only ERP Assistant with role-scoped responses and source screen links #}
-<div
-  x-data="{
+{% load static %}
+{# AI Voice & Chat Assistant Drawer Panel UI with Siri-Level "Hey Dragon" Voice Experience #}
+
+<script src="{% static 'js/assistant/lexicon.js' %}"></script>
+<script src="{% static 'js/assistant/audio_processor.js' %}"></script>
+<script src="{% static 'js/assistant/voice_engine.js' %}"></script>
+
+<script>
+function dragonAssistantComponent() {
+  return {
     open: false,
-    messages: [
-      { role: 'assistant', text: 'Namaste! I am the Kaveri ERP assistant. I can answer questions about your stock, orders, and benchmark costs. What would you like to review?' }
-    ],
+    engine: null,
+    voiceState: 'IDLE',
+    inputLevel: 0,
+    wakeWordEnabled: true,
+    noiseMode: 'factory',
+    language: 'en-IN',
+    interimTranscript: '',
+    sensitivePrompt: null,
     inputMessage: '',
-    isListening: false
-  }"
-  @open-assistant.window="open = true"
+    messages: [
+      {
+        role: 'assistant',
+        text: 'Namaste! I am Hey Dragon, your factory voice assistant. Say "Hey Dragon" or ask about stock, active batches, or customer credit.',
+        screen_url: null
+      }
+    ],
+
+    init() {
+      // Listen for open assistant trigger
+      window.addEventListener('open-assistant', () => {
+        this.openDrawer();
+      });
+      // Listen for assistant toggle setting changes
+      window.addEventListener('assistant-setting-changed', (e) => {
+        if (!e.detail.enabled) {
+          this.closeDrawer();
+        }
+      });
+      window.addEventListener('assistant-lang-changed', (e) => {
+        if (e.detail && e.detail.language) {
+          this.language = e.detail.language;
+          this.changeLanguage();
+        }
+      });
+      window.addEventListener('assistant-noise-changed', (e) => {
+        if (e.detail && e.detail.noiseMode) {
+          this.noiseMode = e.detail.noiseMode;
+          this.setNoiseMode(this.noiseMode);
+        }
+      });
+    },
+
+    openDrawer() {
+      this.open = true;
+      if (!this.engine && typeof DragonVoiceEngine !== 'undefined') {
+        this.engine = new DragonVoiceEngine({
+          language: this.language.startsWith('en') ? 'en-IN' : 'ta-IN',
+          wakeWordEnabled: this.wakeWordEnabled,
+          noiseMode: this.noiseMode,
+          onStateChange: (state) => {
+            this.voiceState = state;
+          },
+          onLevelChange: (pct) => {
+            this.inputLevel = pct;
+          },
+          onInterimTranscript: (text) => {
+            this.interimTranscript = text;
+          },
+          onFinalTranscript: (canonical, raw) => {
+            this.interimTranscript = '';
+            this.messages.push({ role: 'user', text: raw || canonical });
+          },
+          onAssistantReply: (data) => {
+            this.messages.push({
+              role: 'assistant',
+              text: data.reply || data.text,
+              screen_url: data.screen_url || null
+            });
+          },
+          onSensitiveActionPrompt: (prompt) => {
+            this.sensitivePrompt = prompt;
+          },
+          onError: (err) => {
+            if (err && (err.name === 'NotSupportedError' || err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+              this.voiceState = 'NOT_SUPPORTED';
+              return;
+            }
+            console.warn('Voice engine error:', err);
+          }
+        });
+      }
+
+      // Auto start listening on drawer open if voice is supported
+      if (this.engine && this.voiceState === 'IDLE') {
+        if (typeof DragonVoiceEngine !== 'undefined' && DragonVoiceEngine.isVoiceSupported && !DragonVoiceEngine.isVoiceSupported()) {
+          this.voiceState = 'NOT_SUPPORTED';
+          return;
+        }
+        this.engine.start().catch((e) => {
+          if (e && (e.name === 'NotSupportedError' || e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError')) {
+            this.voiceState = 'NOT_SUPPORTED';
+            return;
+          }
+          console.log('Voice microphone permission prompt or denied:', e);
+        });
+      }
+    },
+
+    closeDrawer() {
+      this.open = false;
+      if (this.engine) {
+        this.engine.stop();
+        this.voiceState = 'IDLE';
+        this.inputLevel = 0;
+      }
+    },
+
+    toggleVoice() {
+      if (!this.engine) {
+        this.openDrawer();
+        return;
+      }
+
+      if (this.voiceState === 'SPEAKING') {
+        // BARGE-IN interrupt
+        this.engine.bargeIn();
+        return;
+      }
+
+      if (this.voiceState === 'LISTENING') {
+        this.engine.stop();
+      } else {
+        if (typeof DragonVoiceEngine !== 'undefined' && DragonVoiceEngine.isVoiceSupported && !DragonVoiceEngine.isVoiceSupported()) {
+          this.voiceState = 'NOT_SUPPORTED';
+          return;
+        }
+        this.engine.start().catch((err) => {
+          if (err && (err.name === 'NotSupportedError' || err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+            this.voiceState = 'NOT_SUPPORTED';
+            return;
+          }
+          console.warn('Microphone error:', err);
+        });
+      }
+    },
+
+    toggleWakeWord() {
+      if (this.engine) {
+        this.engine.setWakeWordEnabled(this.wakeWordEnabled);
+      }
+    },
+
+    changeLanguage() {
+      const realLang = this.language.startsWith('ta') ? 'ta-IN' : 'en-IN';
+      if (this.engine) {
+        this.engine.setLanguage(realLang);
+      }
+    },
+
+    setNoiseMode(mode) {
+      this.noiseMode = mode;
+      if (this.engine) {
+        this.engine.setNoiseMode(mode);
+      }
+    },
+
+    sendTextMessage() {
+      const text = (this.inputMessage || '').trim();
+      if (!text) return;
+
+      this.messages.push({ role: 'user', text: text });
+      this.inputMessage = '';
+
+      if (this.engine) {
+        this.engine.executeUserQuery(text);
+      } else {
+        // Fallback fetch
+        const csrfEl = document.querySelector('[name=csrfmiddlewaretoken]');
+        const token = (csrfEl && csrfEl.value) || (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+        fetch('/api/v1/assistant/chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': token
+          },
+          body: JSON.stringify({ message: text, language: this.language })
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            this.messages.push({
+              role: 'assistant',
+              text: data.reply || 'Understood.',
+              screen_url: data.screen_url || null
+            });
+          });
+      }
+    },
+
+    sendPresetQuery(query) {
+      this.inputMessage = query;
+      this.sendTextMessage();
+    },
+
+    confirmSensitivePrompt() {
+      if (!this.sensitivePrompt) return;
+      const canonical = this.sensitivePrompt.canonical;
+      this.sensitivePrompt = null;
+      if (this.engine) {
+        this.engine.executeUserQuery(canonical);
+      }
+    },
+
+    cancelSensitivePrompt() {
+      this.sensitivePrompt = null;
+      this.messages.push({
+        role: 'assistant',
+        text: 'Action cancelled. No ERP transactions were created.',
+        screen_url: null
+      });
+      if (this.engine) {
+        this.engine.speak('Action cancelled.');
+      }
+    },
+
+    voiceStateLabel() {
+      switch (this.voiceState) {
+        case 'LISTENING': return 'Listening...';
+        case 'PROCESSING': return 'Thinking...';
+        case 'SPEAKING': return 'Speaking';
+        case 'INTERRUPTED': return 'Interrupted';
+        case 'PERMISSION_DENIED': return 'Mic Blocked';
+        case 'NOT_SUPPORTED': return 'Text Only';
+        case 'ERROR': return 'Mic Error';
+        default: return 'Voice Ready';
+      }
+    },
+
+    voiceButtonClass() {
+      switch (this.voiceState) {
+        case 'LISTENING':
+          return 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-500/40 animate-pulse';
+        case 'SPEAKING':
+          return 'bg-blue-600 text-white border-blue-500';
+        case 'PROCESSING':
+          return 'bg-amber-600 text-white border-amber-500';
+        case 'INTERRUPTED':
+          return 'bg-rose-600 text-white border-rose-500';
+        case 'PERMISSION_DENIED':
+          return 'bg-rose-500/10 text-rose-600 border-rose-300';
+        case 'NOT_SUPPORTED':
+          return 'bg-surface-2 text-ink-muted border-line opacity-80';
+        default:
+          return 'bg-surface-2 hover:bg-surface text-ink border-line';
+      }
+    },
+
+    voiceButtonTitle() {
+      switch (this.voiceState) {
+        case 'SPEAKING': return 'Assistant speaking. Click to Barge-in / Interrupt.';
+        case 'LISTENING': return 'Microphone active. Click to pause.';
+        case 'PERMISSION_DENIED': return 'Microphone permission blocked in browser.';
+        case 'NOT_SUPPORTED': return 'Voice input unavailable (no microphone detected). Text assistance is ready.';
+        default: return 'Click to speak or say "Hey Dragon".';
+      }
+    }
+  };
+}
+</script>
+
+<div
+  x-data="dragonAssistantComponent()"
+  x-init="init()"
+  @open-assistant.window="openDrawer()"
   x-show="open"
-  @keydown.escape.window="open = false"
+  @keydown.escape.window="closeDrawer()"
   :data-dialog-open="open ? 'true' : 'false'"
   class="relative z-50"
   style="display: none;"
   id="assistant-drawer"
 >
   <!-- Backdrop -->
-  <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm" @click="open = false"></div>
+  <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="closeDrawer()"></div>
 
   <!-- Right Drawer Shell -->
   <div class="fixed inset-y-0 right-0 z-10 flex max-w-full">
     <div
-      class="w-screen max-w-md border-l border-line bg-surface p-5 shadow-warm-lg flex flex-col justify-between"
+      class="glass-panel w-screen max-w-md sm:max-w-lg border-l border-line p-4 sm:p-5 shadow-warm-lg flex flex-col justify-between"
       role="dialog"
-      aria-label="Kaveri Foods Assistant"
+      aria-label="Hey Dragon Voice & Chat Assistant"
       @click.stop
     >
       <!-- Header -->
-      <div class="flex items-center justify-between pb-3 border-b border-line">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+      <div class="pb-3 border-b border-line space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl glass-orb flex items-center justify-center p-1.5 shrink-0 shadow-warm-sm border border-emerald-500/20">
+              <img src="{% static 'img/dragon/robot_avatar.png' %}" alt="Hey Dragon" class="w-7 h-7 object-contain">
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display text-base font-bold text-ink">Hey Dragon</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider
+                  {% if voiceState == 'LISTENING' %}bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30
+                  {% elif voiceState == 'SPEAKING' %}bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30
+                  {% elif voiceState == 'PROCESSING' %}bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30
+                  {% elif voiceState == 'INTERRUPTED' %}bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30
+                  {% else %}bg-surface-2 text-ink-muted border border-line{% endif %}"
+                >
+                  <span x-text="voiceStateLabel()"></span>
+                </span>
+              </div>
+              <span class="text-xs text-ink-muted">Kaveri Assistant • Factory Voice AI</span>
+            </div>
           </div>
-          <div>
-            <h3 class="font-display text-sm font-bold text-ink">Kaveri Assistant</h3>
-            <span class="text-[10px] text-leaf flex items-center gap-1 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-leaf"></span> Read-only • 24/7 Cloud
-            </span>
+
+          <button
+            type="button"
+            @click="closeDrawer()"
+            class="touch-target p-1.5 text-ink-muted hover:text-ink hover:bg-surface-2 rounded-md transition-colors"
+            aria-label="Close Assistant"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Voice Processing Controls & Mode Bar -->
+        <div class="p-2.5 rounded-lg bg-surface-2/80 border border-line/60 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <!-- Wake Word Switch -->
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-ink-muted hover:text-ink">
+              <input type="checkbox" x-model="wakeWordEnabled" @change="toggleWakeWord()" class="rounded border-line text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5" />
+              <span class="font-medium">Wake Word ("Hey Dragon")</span>
+            </label>
+
+            <!-- Language Selector -->
+            <div class="flex items-center gap-1">
+              <span class="text-ink-muted">Lang:</span>
+              <select
+                x-model="language"
+                @change="changeLanguage()"
+                class="rounded border border-line bg-surface text-ink px-2 py-0.5 text-xs font-medium focus:outline-none focus:border-emerald-600"
+              >
+                <option value="en-IN">English (India)</option>
+                <option value="ta-IN">Tamil (தமிழ்)</option>
+                <option value="en-IN-thanglish">Thanglish</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Environment Noise Gating Mode & VU Meter -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-line/40">
+            <div class="flex items-center gap-1.5">
+              <span class="text-ink-muted">DSP Mode:</span>
+              <button
+                type="button"
+                @click="setNoiseMode(noiseMode === 'factory' ? 'standard' : 'factory')"
+                class="px-2 py-0.5 rounded font-mono font-semibold transition-colors flex items-center gap-1"
+                :class="noiseMode === 'factory' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30' : 'bg-surface text-ink-muted border border-line'"
+              >
+                <span x-text="noiseMode === 'factory' ? '🏭 Plant 75dB+' : '🏢 Office Clean'"></span>
+              </button>
+            </div>
+
+            <!-- Live VU Meter Input Level Bar -->
+            <div class="flex items-center gap-1.5 flex-1 max-w-[130px]" title="Microphone Input VU Meter">
+              <span class="font-mono text-[10px] text-ink-muted">MIC</span>
+              <div class="flex-1 bg-surface h-2 rounded-full overflow-hidden border border-line/60">
+                <div
+                  class="h-full rounded-full transition-all duration-75"
+                  :style="`width: ${inputLevel}%;`"
+                  :class="inputLevel > 75 ? 'bg-rose-500' : (inputLevel > 30 ? 'bg-emerald-500' : 'bg-surface-2')"
+                ></div>
+              </div>
+              <span class="font-mono text-[10px] text-ink-muted" x-text="`${inputLevel}%`"></span>
+            </div>
           </div>
         </div>
-        <button type="button" @click="open = false" class="touch-target p-1 text-ink-muted hover:text-ink rounded">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
       </div>
 
       <!-- Messages Body -->
-      <div class="flex-1 overflow-y-auto py-4 space-y-3" role="log" aria-live="polite">
+      <div class="flex-1 overflow-y-auto py-3 space-y-3" role="log" aria-live="polite">
         <template x-for="(msg, i) in messages" :key="i">
-          <div class="flex flex-col" :class="msg.role === 'user' ? 'items-end' : 'items-start'">
+          <div class="flex items-start" :class="msg.role === 'user' ? 'justify-end' : 'justify-start gap-2.5'">
+            <template x-if="msg.role !== 'user'">
+              <div class="w-7 h-7 rounded-full glass-orb shrink-0 flex items-center justify-center p-1 border border-emerald-500/30 shadow-xs mt-0.5">
+                <img src="{% static 'img/dragon/robot_avatar.png' %}" alt="Dragon" class="w-5 h-5 object-contain">
+              </div>
+            </template>
             <div
-              class="max-w-[85%] rounded-lg p-3 text-xs leading-relaxed"
-              :class="msg.role === 'user' ? 'bg-brand text-white rounded-br-none' : 'bg-surface-2 text-ink border border-line rounded-bl-none'"
-              x-text="msg.text"
-            ></div>
+              class="max-w-[85%] rounded-xl p-3 text-sm leading-relaxed shadow-warm-xs"
+              :class="msg.role === 'user' ? 'bg-[#164e3b] text-white rounded-br-none' : 'bg-surface-2 text-ink border border-line rounded-bl-none'"
+            >
+              <div x-text="msg.text"></div>
+
+              <!-- Optional ERP Deep Link Screen Button -->
+              <template x-if="msg.screen_url">
+                <div class="mt-2 pt-2 border-t border-line/60 flex items-center justify-between">
+                  <a :href="msg.screen_url" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1">
+                    <span>View in ERP Screen</span>
+                    <span>&rarr;</span>
+                  </a>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Live Streaming Interim Transcript Bubble -->
+        <template x-if="interimTranscript">
+          <div class="flex flex-col items-end animate-pulse">
+            <div class="max-w-[85%] rounded-xl p-2.5 text-xs text-white/90 bg-[#164e3b]/80 border border-emerald-500/30 rounded-br-none italic">
+              <span class="font-mono text-[10px] opacity-75 mr-1 block text-emerald-200">Listening...</span>
+              <span x-text="interimTranscript"></span>
+            </div>
           </div>
         </template>
       </div>
 
-      <!-- Footer / Input Form -->
-      <div class="pt-3 border-t border-line space-y-2">
+      <!-- Sensitive Action Review Safeguard Dialog -->
+      <template x-if="sensitivePrompt">
+        <div class="mb-3 p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-2.5">
+          <div class="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-semibold text-xs">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>Review Spoken Action Before Execution</span>
+          </div>
+          <p class="text-xs text-ink-muted" x-text="sensitivePrompt.description"></p>
+          <div>
+            <label class="block text-[11px] font-mono text-ink-muted mb-1">Recognized Intent:</label>
+            <input
+              type="text"
+              x-model="sensitivePrompt.canonical"
+              class="w-full rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-amber-600"
+            />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              @click="cancelSensitivePrompt()"
+              class="px-2.5 py-1 text-xs font-semibold rounded border border-line bg-surface text-ink-muted hover:text-ink"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              @click="confirmSensitivePrompt()"
+              class="px-3 py-1 text-xs font-semibold rounded bg-[#164e3b] text-white hover:bg-[#0f392b]"
+            >
+              Confirm & Execute
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- Quick Context Chips -->
+      <div class="py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+        <button
+          type="button"
+          @click="sendPresetQuery('What is stock level of Butter Murukku?')"
+          class="px-2.5 py-1 rounded-full bg-surface-2 border border-line hover:border-emerald-600 text-ink-muted hover:text-ink whitespace-nowrap transition-colors"
+        >
+          Butter Murukku Stock
+        </button>
+        <button
+          type="button"
+          @click="sendPresetQuery('Check active batches')"
+          class="px-2.5 py-1 rounded-full bg-surface-2 border border-line hover:border-emerald-600 text-ink-muted hover:text-ink whitespace-nowrap transition-colors"
+        >
+          Active Lots & Expiry
+        </button>
+        <button
+          type="button"
+          @click="sendPresetQuery('What is HSN 1905 GST rate?')"
+          class="px-2.5 py-1 rounded-full bg-surface-2 border border-line hover:border-emerald-600 text-ink-muted hover:text-ink whitespace-nowrap transition-colors"
+        >
+          HSN 1905 GST
+        </button>
+      </div>
+
+      <!-- Footer Voice & Text Controls -->
+      <div class="pt-3 border-t border-line space-y-2.5">
+        <!-- Input Group with Mic and Send -->
         <div class="flex items-center gap-2">
+          <!-- Main Microphone / Barge-in Toggle Button -->
+          <button
+            type="button"
+            @click="toggleVoice()"
+            class="touch-target relative p-2.5 rounded-lg border transition-all flex items-center justify-center shadow-warm-sm"
+            :class="voiceButtonClass()"
+            :title="voiceButtonTitle()"
+            :aria-label="voiceButtonTitle()"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+            </svg>
+            <template x-if="voiceState === 'LISTENING'">
+              <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            </template>
+          </button>
+
+          <!-- Text Fallback Input Box -->
           <input
             type="text"
             x-model="inputMessage"
-            placeholder="Ask about stock, invoices, or recipe variance..."
-            class="flex-1 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
-            @keydown.enter="if(inputMessage) { messages.push({ role: 'user', text: inputMessage }); inputMessage = ''; }"
+            placeholder="Say 'Hey Dragon' or ask about stock, batches, pricing..."
+            class="flex-1 rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-emerald-600"
+            @keydown.enter="sendTextMessage()"
           />
+
+          <!-- Text Send Button -->
           <button
             type="button"
-            class="touch-target p-2 text-white bg-brand rounded-md shadow-warm hover:brightness-105 active:scale-95"
+            class="touch-target p-2.5 text-white bg-[#164e3b] hover:bg-[#0f392b] rounded-lg shadow-warm active:scale-95 transition-all"
             aria-label="Send message"
-            @click="if(inputMessage) { messages.push({ role: 'user', text: inputMessage }); inputMessage = ''; }"
+            @click="sendTextMessage()"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>
         </div>
-        <p class="text-[10px] text-ink-muted text-center">
-          Answers use role-scoped data only. The assistant cannot alter ERP transactions.
+
+        <!-- Assistant Safeguard Disclosure -->
+        <p class="text-[11px] text-ink-muted text-center leading-tight">
+          Role-scoped read access. Spoken operational vouchers require manual confirmation.
         </p>
       </div>
     </div>

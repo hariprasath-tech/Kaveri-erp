@@ -1,0 +1,83 @@
+{% extends "base_app.html" %}
+
+{% block title %}Warehouses & Plants — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'inventory:dashboard' %}" class="hover:underline">Inventory</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Warehouses</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Warehouses & Storage Facilities</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Physical processing plants, cold rooms, and regional depots.</p>
+    </div>
+    {% if can_manage_warehouse %}
+    <div>
+      <a href="{% url 'inventory:warehouse_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Warehouse</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sub-Nav Tabs -->
+  {% include "inventory/nav_tabs.html" with active_tab="warehouses" %}
+
+  <!-- Warehouse Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for wh in warehouses %}
+    <div class="bg-surface border border-line rounded-lg p-5 shadow-warm-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
+            {{ wh.code }}
+          </span>
+          {% if wh.is_active %}
+            <span class="flex items-center gap-1 text-xs text-emerald-600 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Active
+            </span>
+          {% else %}
+            <span class="flex items-center gap-1 text-xs text-ink-muted">
+              <span class="w-2 h-2 rounded-full bg-ink-muted"></span> Inactive
+            </span>
+          {% endif %}
+        </div>
+        <h3 class="text-lg font-bold text-ink mb-1">{{ wh.name }}</h3>
+        <p class="text-xs text-ink-muted mb-3">{{ wh.plant_name }}</p>
+        {% if wh.address %}
+          <p class="text-xs text-ink-muted/80 bg-surface-2 p-2 rounded border border-line mb-4 font-mono">{{ wh.address }}</p>
+        {% endif %}
+      </div>
+
+      <div class="pt-3 border-t border-line flex items-center justify-between text-xs">
+        <div class="space-x-3 text-ink-muted">
+          <a href="{% url 'inventory:location_list' %}?warehouse={{ wh.id }}" class="hover:text-ink hover:underline">
+            <strong>{{ wh.location_count }}</strong> Locations &rarr;
+          </a>
+          <span>&bull;</span>
+          <a href="{% url 'inventory:stock_overview' %}?warehouse={{ wh.id }}" class="hover:text-ink hover:underline">
+            <strong>{{ wh.active_balances }}</strong> Stock Balances &rarr;
+          </a>
+        </div>
+        {% if can_manage_warehouse %}
+        <a href="{% url 'inventory:warehouse_edit' wh.id %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">
+          Edit &rarr;
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-span-3 text-center py-12 text-ink-muted">
+      No warehouses found.
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

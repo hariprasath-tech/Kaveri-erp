@@ -1,0 +1,115 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Operational P&L & Contribution Margin — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'reports:hub' %}" class="text-ink-muted hover:text-ink text-sm">&larr; Reports Hub</a>
+        <span class="text-ink-muted">/</span>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Operational Profit &amp; Loss</h1>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">Executive summary of manufacturing revenues, cost of goods sold (COGS), and EBITDA margin.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn btn-secondary text-xs sm:text-sm flex items-center gap-1.5" onclick="alert('Exporting Operational P&L PDF...')">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        <span>Download PDF</span>
+      </button>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- P&L Waterfall Card -->
+  <div class="erp-card p-5 sm:p-6 space-y-6">
+    <div class="flex items-center justify-between pb-3 border-b border-line">
+      <h2 class="text-base font-bold text-ink">Statement of Operational Operations</h2>
+      <span class="text-xs font-mono text-ink-muted">Period: {{ pnl.period }}</span>
+    </div>
+
+    <!-- Revenue Section -->
+    <div class="flex items-center justify-between py-2 border-b border-line/60">
+      <span class="text-base font-bold text-ink">Gross Realized Sales Revenue</span>
+      <span class="text-lg font-bold font-mono text-ink">₹{{ pnl.gross_revenue }}</span>
+    </div>
+
+    <!-- COGS Section -->
+    <div class="pl-4 border-l-2 border-line space-y-2 font-mono text-xs">
+      <div class="text-xs font-sans font-bold text-ink uppercase tracking-wider mb-2">Cost of Goods Sold (COGS)</div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Raw Material Consumption (Flour, Dal, Spices, Oil)</span>
+        <span class="text-ink">₹{{ pnl.cogs.raw_materials }}</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Continuous Frying Energy (Diesel / Fuel)</span>
+        <span class="text-ink">₹{{ pnl.cogs.frying_energy_diesel }}</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Primary &amp; Secondary Packaging Supplies (Pouches, Cartons)</span>
+        <span class="text-ink">₹{{ pnl.cogs.packaging_supplies }}</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Direct Plant Factory Labor (Extrusion, Frying &amp; Packing)</span>
+        <span class="text-ink">₹{{ pnl.cogs.direct_plant_labor }}</span>
+      </div>
+      <div class="flex items-center justify-between py-2 border-t border-line font-bold text-amber-600 dark:text-amber-400">
+        <span class="font-sans uppercase">Total Cost of Goods Sold</span>
+        <span>(₹{{ pnl.cogs.total_cogs }})</span>
+      </div>
+    </div>
+
+    <!-- Gross Profit -->
+    <div class="flex items-center justify-between py-3 px-4 rounded-lg bg-surface-2 border border-line">
+      <div>
+        <span class="text-base font-bold text-ink">Gross Contribution Profit</span>
+        <span class="ml-2 text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold">({{ pnl.gross_margin_percent }})</span>
+      </div>
+      <span class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">₹{{ pnl.gross_profit }}</span>
+    </div>
+
+    <!-- Operating Expenses Section -->
+    <div class="pl-4 border-l-2 border-line space-y-2 font-mono text-xs">
+      <div class="text-xs font-sans font-bold text-ink uppercase tracking-wider mb-2">Operating Expenses (OPEX)</div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Finished Goods Outbound Logistics &amp; Transport</span>
+        <span class="text-ink">₹{{ pnl.operating_expenses.transporter_logistics }}</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Plant Electricity &amp; Utilities (TNEB Industrial Tariff)</span>
+        <span class="text-ink">₹{{ pnl.operating_expenses.plant_electricity_tneb }}</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Factory Administration &amp; Supervision</span>
+        <span class="text-ink">₹{{ pnl.operating_expenses.factory_administration }}</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="font-sans text-ink-muted">Depreciation on Plant &amp; Fryer Machinery</span>
+        <span class="text-ink">₹{{ pnl.operating_expenses.depreciation_equipment }}</span>
+      </div>
+      <div class="flex items-center justify-between py-2 border-t border-line font-bold text-amber-600 dark:text-amber-400">
+        <span class="font-sans uppercase">Total Operating Expenses</span>
+        <span>(₹{{ pnl.operating_expenses.total_opex }})</span>
+      </div>
+    </div>
+
+    <!-- EBITDA -->
+    <div class="flex items-center justify-between py-4 px-4 rounded-lg bg-emerald-900/10 border border-emerald-500/30">
+      <div>
+        <span class="text-lg font-bold text-ink">Operating EBITDA</span>
+        <span class="ml-2 text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold">({{ pnl.ebitda_margin_percent }} Margin)</span>
+      </div>
+      <span class="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300">₹{{ pnl.operating_ebitda }}</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

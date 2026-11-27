@@ -1,0 +1,175 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Salesman Order Terminal — Kaveri Foods ERP{% endblock %}
+{% block breadcrumb_title %}Salesman Terminal{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+  <!-- Top Salesman Header Banner -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-5 sm:p-6 rounded-xl border border-line bg-surface shadow-warm">
+    <div class="flex items-center gap-4">
+      <div class="w-13 h-13 rounded-xl bg-gradient-to-br from-[#ea580c] to-[#9a3412] text-white flex items-center justify-center font-bold text-lg shadow-warm-sm flex-shrink-0 border border-amber-400/20">
+        SM
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">Salesman Order Terminal</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+            Beat: Trichy Central
+          </span>
+        </div>
+        <p class="text-sm text-ink-muted mt-1">Field order booking, customer credit balances, and catalogue price lists.</p>
+      </div>
+    </div>
+
+    <!-- Mobile-First Quick Action Buttons -->
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <a
+        href="{% url 'masters:product_list' %}"
+        class="touch-target px-3.5 py-2 text-sm font-semibold rounded-md border border-line bg-surface-2 hover:bg-surface text-ink transition-colors flex items-center gap-1.5 shadow-warm-sm"
+      >
+        <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>Product Catalogue</span>
+      </a>
+
+      <a
+        href="{% url 'masters:customer_list' %}"
+        class="touch-target px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#0f392b] text-white transition-colors flex items-center gap-1.5 shadow-warm-sm"
+      >
+        <svg class="w-4 h-4 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Add Retailer</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Performance Progress Bar & Daily Targets -->
+  <div class="p-5 sm:p-6 rounded-xl bg-surface border border-line shadow-warm space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <span class="text-xs font-mono uppercase font-semibold text-ink-muted">Today's Booking Performance</span>
+        <div class="flex items-baseline gap-2 mt-0.5">
+          <span class="font-display text-2xl sm:text-3xl font-bold text-ink font-mono">₹{{ preview_data.today_achieved_inr }}</span>
+          <span class="text-sm text-ink-muted font-mono">/ ₹{{ preview_data.daily_target_inr }} Target</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+          {{ preview_data.today_progress_percent }}% Achieved
+        </span>
+      </div>
+    </div>
+    <div class="w-full bg-surface-2 h-3 rounded-full overflow-hidden border border-line/60">
+      <div class="bg-gradient-to-r from-emerald-600 to-emerald-500 h-full rounded-full transition-all" style="width: {{ preview_data.today_progress_percent }}%;"></div>
+    </div>
+    <div class="flex items-center justify-between text-xs text-ink-muted pt-1">
+      <span>Monthly MTD: ₹{{ preview_data.monthly_achieved_inr }}</span>
+      <span class="font-mono">Monthly Target: ₹{{ preview_data.monthly_target_inr }}</span>
+    </div>
+  </div>
+
+  <!-- Dual Work Surface: Today's Beat Schedule + Retailer Directory -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Today's Route Beat Schedule -->
+    <div class="lg:col-span-1 rounded-xl bg-surface border border-line shadow-warm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-base font-bold text-ink">Today's Route Beat</h2>
+          <p class="text-xs text-ink-muted">Assigned stores for order collection.</p>
+        </div>
+        <span class="text-xs font-mono font-semibold text-emerald-600">3/5 Done</span>
+      </div>
+
+      <div class="space-y-2.5">
+        {% for store in preview_data.beat_schedule %}
+        <div class="p-3 rounded-lg border border-line/80 flex items-center justify-between {% if store.visited %}bg-surface-2/40 opacity-80{% else %}bg-surface-2 hover:border-emerald-600/40 transition-colors{% endif %}">
+          <div class="min-w-0 pr-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-semibold text-ink truncate">{{ store.shop_name }}</span>
+              {% if store.visited %}
+              <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              {% endif %}
+            </div>
+            <span class="text-xs text-ink-muted block truncate">{{ store.area }}</span>
+          </div>
+          <div class="text-right flex-shrink-0">
+            {% if store.balance_inr != "0.00" %}
+            <span class="text-xs font-mono font-semibold text-amber-600 block">Due ₹{{ store.balance_inr }}</span>
+            {% else %}
+            <span class="text-xs font-mono text-emerald-600 block">No Due</span>
+            {% endif %}
+            <span class="text-[10px] text-ink-muted uppercase font-mono">{% if store.visited %}Visited{% else %}Pending{% endif %}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent Sales Bookings (Preview Queue for Phase B4) -->
+    <div class="lg:col-span-2 rounded-xl bg-surface border border-line shadow-warm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display text-base font-bold text-ink">Recent Sales Bookings</h2>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B4 Planned</span>
+          </div>
+          <p class="text-xs text-ink-muted">Confirmed orders awaiting factory dispatch.</p>
+        </div>
+        <a href="{% url 'masters:customer_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 font-medium hover:underline">
+          View Customers &rarr;
+        </a>
+      </div>
+
+      <div class="overflow-x-auto border border-line rounded-lg">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-surface-2 border-b border-line text-xs font-mono uppercase text-ink-muted">
+            <tr>
+              <th class="px-4 py-3">Order #</th>
+              <th class="px-4 py-3">Customer / Retailer</th>
+              <th class="px-4 py-3 text-right">Amount</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3 text-right">Time</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line/60">
+            {% for order in preview_data.recent_bookings %}
+            <tr class="hover:bg-surface-2/60 transition-colors">
+              <td class="px-4 py-3 font-mono font-semibold text-ink">{{ order.order_number }}</td>
+              <td class="px-4 py-3">
+                <div class="font-medium text-ink">{{ order.customer_name }}</div>
+                <div class="text-xs text-ink-muted truncate max-w-xs">{{ order.location }}</div>
+              </td>
+              <td class="px-4 py-3 text-right font-mono font-bold text-ink">₹{{ order.amount_inr }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                  {{ order.status }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right text-xs text-ink-muted font-mono">{{ order.booked_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Quick Ordering Callout -->
+      <div class="p-4 rounded-lg bg-surface-2 border border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+        <div>
+          <span class="font-semibold text-ink block">Need to verify current product prices?</span>
+          <span class="text-ink-muted">Customer-specific standard pricing can be verified directly in the Master Data module.</span>
+        </div>
+        <a href="{% url 'masters:product_list' %}" class="px-3 py-1.5 rounded-md bg-[#164e3b] text-white font-medium hover:bg-[#0f392b] text-center flex-shrink-0 transition-colors">
+          View Selling Prices
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

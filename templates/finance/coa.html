@@ -1,0 +1,92 @@
+{% extends "base_app.html" %}
+{% load static %}
+
+{% block title %}Chart of Accounts (COA) Hierarchy — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">Chart of Accounts (COA) Hierarchy</h1>
+        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">COA</span>
+      </div>
+      <p class="text-sm text-ink-muted mt-1">5-tier accounting tree mapping asset accounts, liabilities, equity, revenues, and production costs.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'finance:dashboard' %}" class="btn btn-secondary text-xs sm:text-sm">
+        &larr; Finance Hub
+      </a>
+    </div>
+  </div>
+
+  {% if is_preview %}
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <span>Preview Contract Mode — Verified F3.2 Batch 5 Schema (Zero Database Mutation)</span>
+  </div>
+  {% endif %}
+
+  <!-- Search Filter -->
+  <div class="erp-card p-4 overflow-hidden max-w-full">
+    <form method="GET" class="flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search by account code, name, or classification..."
+               class="w-full px-4 py-2 text-sm rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+      </div>
+      <button type="submit" class="btn btn-secondary text-xs sm:text-sm px-4 py-2 flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+        <span>Search</span>
+      </button>
+      {% if search_q %}
+      <a href="{% url 'finance:coa' %}" class="text-xs text-ink-muted hover:text-ink underline self-center">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Accounts Hierarchy Accordion / Groups -->
+  <div class="space-y-4">
+    {% for group in coa_tree %}
+    <div class="erp-card overflow-hidden max-w-full" x-data="{ open: true }">
+      <div class="p-4 border-b border-line bg-surface-2/60 flex items-center justify-between cursor-pointer select-none" @click="open = !open">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-ink-muted transition-transform" :class="open ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+          <h2 class="text-sm font-bold font-mono text-ink uppercase">{{ group.category }}</h2>
+        </div>
+        <span class="text-xs font-mono text-ink-muted">{{ group.accounts|length }} Accounts</span>
+      </div>
+
+      <div x-show="open" class="overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[500px]">
+          <thead class="bg-surface text-xs font-mono uppercase text-ink-muted border-b border-line">
+            <tr>
+              <th class="px-4 py-2.5">Code</th>
+              <th class="px-4 py-2.5">Account Name</th>
+              <th class="px-4 py-2.5">Classification</th>
+              <th class="px-4 py-2.5 text-right">Current Balance</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-xs">
+            {% for acc in group.accounts %}
+            <tr class="hover:bg-surface-2/50 transition-colors">
+              <td class="px-4 py-2.5 font-bold text-emerald-700 dark:text-emerald-400">{{ acc.code }}</td>
+              <td class="px-4 py-2.5 font-sans font-medium text-ink">{{ acc.name }}</td>
+              <td class="px-4 py-2.5 text-ink-muted">{{ acc.type }}</td>
+              <td class="px-4 py-2.5 text-right font-bold text-ink">
+                ₹{{ acc.balance }} <span class="text-[10px] text-ink-muted font-normal">{{ acc.debit_credit }}</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="px-4 py-4 text-center text-ink-muted font-sans text-xs">No accounts match search query.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

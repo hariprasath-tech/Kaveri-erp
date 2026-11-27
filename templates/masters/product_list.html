@@ -1,0 +1,196 @@
+{% extends "base_app.html" %}
+
+{% block title %}Products Master — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'masters:dashboard' %}" class="hover:underline">Master Data</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Products Master</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Products & Finished Goods</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Raw materials, packaging pouches, savory batches (Murukku, Mixture), HSN codes, and buffer thresholds.</p>
+    </div>
+    <div class="flex items-center flex-wrap gap-2">
+      <a href="{% url 'imports:dashboard' %}" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-[#164e3b] dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span>Import</span>
+      </a>
+      <div class="relative" x-data="{ open: false }">
+        <button @click="open = !open" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-line bg-surface hover:bg-surface-2 text-ink shadow-sm transition-colors">
+          <svg class="w-4 h-4 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Export</span>
+          <svg class="w-3 h-3 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+        </button>
+        <div x-show="open" @click.away="open = false" x-cloak class="absolute right-0 mt-1 w-40 bg-surface border border-line rounded-md shadow-lg py-1 z-20 text-sm">
+          <a href="{% url 'masters:export' 'products' 'xlsx' %}" class="block px-3.5 py-2 hover:bg-surface-2 text-ink">Export Excel (.xlsx)</a>
+          <a href="{% url 'masters:export' 'products' 'csv' %}" class="block px-3.5 py-2 hover:bg-surface-2 text-ink">Export CSV (.csv)</a>
+        </div>
+      </div>
+      {% if can_manage %}
+      <a href="{% url 'masters:product_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Product SKU</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <div class="sm:col-span-4 relative">
+      <input type="text" name="q" value="{{ search_q }}" placeholder="Search SKU, name, barcode, HSN..." class="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" />
+      <svg class="w-4 h-4 text-ink-muted absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <div class="sm:col-span-3">
+      <select name="category" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.pk }}" {% if category_id == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-3">
+      <select name="type" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]">
+        <option value="">All Product Types</option>
+        {% for code, label in product_types %}
+        <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2 flex items-center gap-2">
+      <button type="submit" class="w-full py-2 text-sm font-semibold rounded-md bg-surface-2 hover:bg-line text-ink border border-line transition-colors">Filter</button>
+      {% if search_q or category_id or selected_type or status_filter != 'all' %}
+      <a href="{% url 'masters:product_list' %}" class="px-2.5 py-2 text-sm text-ink-muted hover:text-ink">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Products List: Mobile Cards + Desktop Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <!-- Mobile Card View (viewport < md) -->
+    <div class="md:hidden divide-y divide-line">
+      {% for p in page_obj %}
+      <div class="p-4 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-bold text-[#164e3b] dark:text-emerald-400 block">{{ p.code }}</span>
+            <a href="{% url 'masters:product_detail' p.pk %}" class="font-semibold text-ink hover:underline text-base leading-snug">{{ p.name }}</a>
+          </div>
+          {% if p.is_active %}
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shrink-0">Active</span>
+          {% else %}
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-surface-2 text-ink-muted border border-line shrink-0">Inactive</span>
+          {% endif %}
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs text-ink-muted pt-1">
+          <div>Category: <span class="text-ink font-medium">{{ p.category.name }}</span></div>
+          <div>Type: <span class="text-ink font-medium">{{ p.get_product_type_display }}</span></div>
+          <div>UOM: <span class="font-mono text-ink font-medium">{{ p.base_uom.code }}</span></div>
+          <div>HSN: <span class="font-mono text-ink font-medium">{{ p.hsn_code|default:"-" }}</span></div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-line/60">
+          <div class="text-xs text-ink-muted">Std Price: <span class="text-sm font-mono font-bold text-ink">₹{{ p.standard_price }}</span></div>
+          <div class="flex items-center gap-2">
+            <a href="{% url 'masters:product_detail' p.pk %}" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3.5 py-2 text-xs font-medium text-ink bg-surface-2 hover:bg-line rounded border border-line">View</a>
+            {% if can_manage %}
+            <a href="{% url 'masters:product_edit' p.pk %}" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3.5 py-2 text-xs font-semibold text-white bg-[#164e3b] hover:bg-[#123e2f] rounded">Edit</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="py-8 text-center text-ink-muted">No products found matching the criteria.</div>
+      {% endfor %}
+    </div>
+
+    <!-- Desktop Data Table (viewport >= md) -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs font-mono uppercase bg-surface-2 text-ink-muted border-b border-line">
+          <tr>
+            <th class="py-3 px-4">SKU Code</th>
+            <th class="py-3 px-4">Product Name</th>
+            <th class="py-3 px-4">Category</th>
+            <th class="py-3 px-4">Type</th>
+            <th class="py-3 px-4">Base UOM</th>
+            <th class="py-3 px-4 font-mono">HSN Code</th>
+            <th class="py-3 px-4 text-right">Standard Price</th>
+            <th class="py-3 px-4 text-center">Status</th>
+            <th class="py-3 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="product-table-body" class="divide-y divide-line">
+          {% for p in page_obj %}
+          <tr id="product-row-{{ p.pk }}" class="hover:bg-surface-2/60 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-[#164e3b] dark:text-emerald-400">
+              <a href="{% url 'masters:product_detail' p.pk %}" class="hover:underline">{{ p.code }}</a>
+            </td>
+            <td class="py-3 px-4 font-semibold text-ink">
+              <a href="{% url 'masters:product_detail' p.pk %}" class="hover:underline product-row-name">{{ p.name }}</a>
+              {% if p.barcode %}
+              <span class="block text-xs font-mono text-ink-muted mt-0.5">EAN: {{ p.barcode }}</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-ink-muted">{{ p.category.name }}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-xs font-mono border border-line bg-surface-2 text-ink">
+                {{ p.get_product_type_display }}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-mono font-medium text-ink">{{ p.base_uom.code }}</td>
+            <td class="py-3 px-4 font-mono text-ink-muted">{{ p.hsn_code|default:"-" }}</td>
+            <td class="py-3 px-4 font-mono text-right font-bold text-ink product-row-price">₹{{ p.standard_price }}</td>
+            <td class="py-3 px-4 text-center">
+              {% if p.is_active %}
+              <span class="product-row-status px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Active</span>
+              {% else %}
+              <span class="product-row-status px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-2 text-ink-muted border border-line">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-right space-x-2">
+              <a href="{% url 'masters:product_detail' p.pk %}" class="text-ink-muted hover:text-ink font-medium">View</a>
+              {% if can_manage %}
+              <a href="{% url 'masters:product_edit' p.pk %}" class="text-[#164e3b] dark:text-emerald-400 hover:underline font-medium">Edit</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="py-8 text-center text-ink-muted">No products found matching the criteria.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="p-4 border-t border-line flex items-center justify-between text-sm text-ink-muted">
+      <div>Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} products</div>
+      <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}" class="px-3 py-1.5 rounded border border-line hover:bg-surface-2 text-ink">Previous</a>
+        {% endif %}
+        <span class="px-3 py-1.5 font-mono">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}" class="px-3 py-1.5 rounded border border-line hover:bg-surface-2 text-ink">Next</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base_app.html" %}
+
+{% block title %}Storage Locations — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'inventory:dashboard' %}" class="hover:underline">Inventory</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">Storage Locations</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">Storage Locations & Bins</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Aisles, racks, pallet bays, and cold compartments within warehouses.</p>
+    </div>
+    {% if can_manage_warehouse %}
+    <div>
+      <a href="{% url 'inventory:location_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-md bg-[#164e3b] hover:bg-[#123e2f] text-white shadow-warm-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Location</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sub-Nav Tabs -->
+  {% include "inventory/nav_tabs.html" with active_tab="locations" %}
+
+  <!-- Filter -->
+  <form method="get" class="bg-surface border border-line rounded-lg p-3.5 shadow-warm-sm flex items-center gap-3">
+    <div class="w-72">
+      <select name="warehouse" class="w-full px-3 py-2 text-sm rounded-md border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-[#164e3b]" onchange="this.form.submit()">
+        <option value="">All Warehouses</option>
+        {% for wh in warehouses %}
+          <option value="{{ wh.id }}" {% if selected_warehouse == wh.id|stringformat:"s" %}selected{% endif %}>{{ wh.name }} [{{ wh.code }}]</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if selected_warehouse %}
+      <a href="{% url 'inventory:location_list' %}" class="text-xs text-ink-muted hover:text-ink underline">Clear Filter</a>
+    {% endif %}
+  </form>
+
+  <!-- Locations Table -->
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2 text-ink-muted uppercase font-mono text-xs tracking-wider border-b border-line">
+          <tr>
+            <th class="px-4 py-3">Warehouse</th>
+            <th class="px-3 py-3">Location Code</th>
+            <th class="px-3 py-3">Area Name</th>
+            <th class="px-3 py-3">Sub-Location / Shelf</th>
+            <th class="px-3 py-3 text-center">Status</th>
+            {% if can_manage_warehouse %}
+              <th class="px-4 py-3 text-right">Action</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-ink">
+          {% for loc in locations %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="px-4 py-3 font-semibold text-xs font-mono">
+              {{ loc.warehouse.code }} &bull; {{ loc.warehouse.name }}
+            </td>
+            <td class="px-3 py-3 font-mono font-bold text-[#164e3b] dark:text-emerald-400">
+              {{ loc.code }}
+            </td>
+            <td class="px-3 py-3">
+              {{ loc.name }}
+            </td>
+            <td class="px-3 py-3 text-xs text-ink-muted font-mono">
+              {% if loc.sub_location %}{{ loc.sub_location }}{% else %}—{% endif %}
+            </td>
+            <td class="px-3 py-3 text-center">
+              {% if loc.is_active %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">Active</span>
+              {% else %}
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-2 text-ink-muted border border-line">Inactive</span>
+              {% endif %}
+            </td>
+            {% if can_manage_warehouse %}
+            <td class="px-4 py-3 text-right text-xs">
+              <a href="{% url 'inventory:location_edit' loc.id %}" class="text-[#164e3b] dark:text-emerald-400 font-semibold hover:underline">
+                Edit
+              </a>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="px-4 py-12 text-center text-ink-muted text-sm">
+              No storage locations configured.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base_app.html" %}
+
+{% block title %}HR & Plant Workforce — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6 max-w-full">
+  <!-- Preview Contract Mode Banner -->
+  <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <h4 class="text-xs font-mono font-bold tracking-wider uppercase">Preview Contract Mode — Verified F3.2 Batch 6 Schema (Zero Database Mutation)</h4>
+        <p class="text-xs text-amber-700/80 dark:text-amber-400/80">Module 11: HR, Labor, Workforce & Attendance Engine. All operational metrics rendered deterministically.</p>
+      </div>
+    </div>
+    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 flex-shrink-0">
+      Phase B8 Ready
+    </span>
+  </div>
+
+  <!-- Header & Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink font-heading">Plant HR & Workforce Center</h1>
+      <p class="text-sm text-ink-muted">Factory employee roster, shift roll calls, contractor labor logs, and plant payroll.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="{% url 'hr:attendance' %}" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-surface-2 text-ink hover:bg-surface-3 border border-line transition-all">
+        <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Morning Roll Call
+      </a>
+      <a href="{% url 'hr:employee_list' %}" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary-hover shadow-sm transition-all">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Employee Directory
+      </a>
+    </div>
+  </div>
+
+  <!-- Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm-sm overflow-hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-ink-muted uppercase tracking-wider font-mono">Total Plant Staff</span>
+        <span class="p-1.5 rounded-md bg-emerald-500/10 text-emerald-600">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">{{ metrics.total_workforce }}</span>
+        <span class="text-xs text-ink-muted">operators & staff</span>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm-sm overflow-hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-ink-muted uppercase tracking-wider font-mono">Present On Shift</span>
+        <span class="p-1.5 rounded-md bg-emerald-500/10 text-emerald-600">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">{{ metrics.active_on_shift }}</span>
+        <span class="text-xs text-ink-muted">({{ metrics.attendance_rate }} rate)</span>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm-sm overflow-hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-ink-muted uppercase tracking-wider font-mono">Contract Labor</span>
+        <span class="p-1.5 rounded-md bg-blue-500/10 text-blue-600">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">{{ metrics.contract_labor_today }}</span>
+        <span class="text-xs text-ink-muted">third-party daily</span>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-xl bg-surface border border-line shadow-warm-sm overflow-hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-ink-muted uppercase tracking-wider font-mono">Safety Days</span>
+        <span class="p-1.5 rounded-md bg-amber-500/10 text-amber-600">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold font-mono text-ink">{{ metrics.safety_incident_free_days }}</span>
+        <span class="text-xs text-ink-muted">accident-free</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Roster Table -->
+  <div class="p-5 rounded-xl bg-surface border border-line shadow-warm-sm overflow-hidden">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-sm font-semibold text-ink font-heading">Today's Plant Shift Timetable</h3>
+      <a href="{% url 'hr:shifts' %}" class="text-xs text-primary hover:underline font-mono">Full Roster &rarr;</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[600px]">
+        <thead>
+          <tr class="border-b border-line text-xs font-mono font-medium text-ink-muted uppercase bg-surface-2/50">
+            <th class="py-2.5 px-3">Shift Name</th>
+            <th class="py-2.5 px-3">Operating Timing</th>
+            <th class="py-2.5 px-3">Shift Supervisor</th>
+            <th class="py-2.5 px-3">Active Headcount</th>
+            <th class="py-2.5 px-3">Live Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-sm">
+          {% for shift in metrics.upcoming_shifts %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-3 font-medium text-ink">{{ shift.shift }}</td>
+            <td class="py-3 px-3 font-mono text-xs text-ink-muted">{{ shift.time }}</td>
+            <td class="py-3 px-3 text-ink">{{ shift.supervisor }}</td>
+            <td class="py-3 px-3 font-mono text-ink font-semibold">{{ shift.headcount }} operators</td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium {% if shift.status == 'In Progress' %}bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20{% else %}bg-surface-2 text-ink-muted border border-line{% endif %}">
+                {{ shift.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick Nav Hub -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+    <a href="{% url 'hr:employee_list' %}" class="p-4 rounded-xl bg-surface hover:bg-surface-2 border border-line transition-all group">
+      <span class="text-xs font-mono text-ink-muted uppercase">Roster</span>
+      <h4 class="text-sm font-semibold text-ink group-hover:text-primary mt-1">Employee Directory</h4>
+      <p class="text-xs text-ink-muted mt-0.5">Permanent & contract master roster.</p>
+    </a>
+    <a href="{% url 'hr:attendance' %}" class="p-4 rounded-xl bg-surface hover:bg-surface-2 border border-line transition-all group">
+      <span class="text-xs font-mono text-ink-muted uppercase">Timekeeping</span>
+      <h4 class="text-sm font-semibold text-ink group-hover:text-primary mt-1">Shift Attendance</h4>
+      <p class="text-xs text-ink-muted mt-0.5">Biometric logs & morning roll call.</p>
+    </a>
+    <a href="{% url 'hr:payroll_list' %}" class="p-4 rounded-xl bg-surface hover:bg-surface-2 border border-line transition-all group">
+      <span class="text-xs font-mono text-ink-muted uppercase">Disbursements</span>
+      <h4 class="text-sm font-semibold text-ink group-hover:text-primary mt-1">Wages & Payroll</h4>
+      <p class="text-xs text-ink-muted mt-0.5">Salary registers, PF & ESI calculations.</p>
+    </a>
+    <a href="{% url 'hr:labor_list' %}" class="p-4 rounded-xl bg-surface hover:bg-surface-2 border border-line transition-all group">
+      <span class="text-xs font-mono text-ink-muted uppercase">Contractors</span>
+      <h4 class="text-sm font-semibold text-ink group-hover:text-primary mt-1">Contract Labor</h4>
+      <p class="text-xs text-ink-muted mt-0.5">Daily wage suppliers & KYC verification.</p>
+    </a>
+  </div>
+</div>
+{% endblock %}

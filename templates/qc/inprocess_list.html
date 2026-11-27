@@ -1,0 +1,60 @@
+{% extends "base_app.html" %}
+
+{% block title %}In-Process Frying & Extrusion Tests — Kaveri Foods ERP{% endblock %}
+
+{% block app_content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-ink-muted uppercase tracking-wider mb-1">
+        <a href="{% url 'qc:dashboard' %}" class="hover:underline">Quality Control</a>
+        <span>/</span>
+        <span class="text-[#164e3b] dark:text-emerald-400 font-bold">In-Process Testing</span>
+      </div>
+      <h1 class="text-2xl font-display font-bold text-ink tracking-tight">In-Process Frying & Extrusion Quality Logs</h1>
+      <p class="text-sm text-ink-muted mt-0.5">Real-time hourly shop floor monitoring for frying oil degradation (FFA %), cooking temperature (178°C ± 2°C), and salt distribution.</p>
+    </div>
+  </div>
+
+  <div class="bg-surface border border-line rounded-lg shadow-warm-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-surface-2/70 text-xs text-ink-muted font-mono uppercase border-b border-line">
+          <tr>
+            <th class="py-3 px-4">Check Code</th>
+            <th class="py-3 px-4">Batch Run</th>
+            <th class="py-3 px-4">Product Name</th>
+            <th class="py-3 px-4">Line</th>
+            <th class="py-3 px-4">Time</th>
+            <th class="py-3 px-4 text-right">Oil Temp</th>
+            <th class="py-3 px-4 text-right">Oil FFA %</th>
+            <th class="py-3 px-4 text-right">Salt %</th>
+            <th class="py-3 px-4 text-center">Crispness</th>
+            <th class="py-3 px-4 text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for log in logs %}
+          <tr class="hover:bg-surface-2/40 transition-colors">
+            <td class="py-3 px-4 font-mono text-xs font-medium text-ink">{{ log.check_code }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ log.batch_run }}</td>
+            <td class="py-3 px-4 font-medium text-ink">{{ log.product_name }}</td>
+            <td class="py-3 px-4 text-xs text-ink">{{ log.line }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink-muted">{{ log.timestamp }}</td>
+            <td class="py-3 px-4 font-mono text-xs font-bold text-ink text-right">{{ log.oil_temperature }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink text-right">{{ log.oil_ffa_percent }}</td>
+            <td class="py-3 px-4 font-mono text-xs text-ink text-right">{{ log.salt_percent }}</td>
+            <td class="py-3 px-4 text-xs text-center font-bold text-emerald-600">{{ log.crispness }}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-100 text-emerald-800">
+                {{ log.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
