@@ -39,6 +39,8 @@ blob-report/
 kaveri_erp_*.mp4
 *.mp4
 !static/video/factory_bg.mp4
+artifacts/demo/raw/
+*.webm
 
 # Scratch, test scripts, and runtime logs
 scratch/

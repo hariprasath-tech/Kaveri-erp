@@ -12,8 +12,8 @@
       <img src="{% static 'img/icons/icon.svg' %}" alt="Kaveri Foods Emblem" class="w-7 h-7 object-contain" width="28" height="28">
     </div>
     <div class="flex flex-col text-left">
-      <span class="font-display font-bold text-lg text-white tracking-tight leading-tight drop-shadow-md kaveri-brand-shine">Kaveri Foods</span>
-      <span class="text-[11.5px] uppercase tracking-wider text-emerald-300 font-mono font-medium">Order-to-Audit ERP</span>
+      <span class="font-display font-bold text-lg text-white tracking-tight leading-tight drop-shadow-md" style="color: #ffffff !important; text-shadow: 0 2px 8px rgba(0,0,0,0.85);">Kaveri Foods</span>
+      <span class="text-[11.5px] uppercase tracking-wider text-emerald-300 font-mono font-medium" style="color: #6ee7b7 !important; text-shadow: 0 1px 4px rgba(0,0,0,0.85);">Order-to-Audit ERP</span>
     </div>
   </a>
 
@@ -41,18 +41,18 @@
 <div class="relative min-h-screen w-full flex flex-col justify-between items-center py-20 px-4 sm:px-6 selection:bg-emerald-500/30 overflow-x-hidden">
 
   <!-- ========================================================================= -->
-  <!-- CINEMATIC MANUFACTURING ATMOSPHERE (CSS ANIMATED)                        -->
+  <!-- CINEMATIC MANUFACTURING ATMOSPHERE (CSS ANIMATED WITH GAUSSIAN BLUR)     -->
   <!-- ========================================================================= -->
   <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-    <!-- Layer 1: Ken Burns Slow Continuous Zoom & Drift Background -->
+    <!-- Layer 1: Ken Burns Slow Continuous Zoom & Drift Background with Gaussian Blur -->
     <div
-      class="cinematic-bg absolute inset-[-5%] w-[110%] h-[110%] bg-cover bg-center bg-no-repeat filter brightness-[0.44] contrast-[1.10] saturate-[0.88]"
-      style="background-image: url('{% static 'img/generated/factory_production.webp' %}');"
+      class="cinematic-bg absolute inset-[-8%] w-[116%] h-[116%] bg-cover bg-center bg-no-repeat"
+      style="background-image: url('{% static 'img/generated/factory_production.webp' %}'); filter: blur(12px) brightness(0.38) contrast(1.12) saturate(0.92); -webkit-filter: blur(12px) brightness(0.38) contrast(1.12) saturate(0.92);"
     ></div>
 
-    <!-- Layer 2: Deep Atmospheric Emerald & Charcoal Overlays for Readability -->
-    <div class="absolute inset-0 bg-gradient-to-t from-[#020b07]/96 via-[#051a11]/80 to-[#020b07]/92"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(16,185,129,0.08)_0%,_rgba(2,8,5,0.70)_65%,_rgba(0,0,0,0.92)_100%)]"></div>
+    <!-- Layer 2: Deep Atmospheric Emerald & Charcoal Overlays for Maximum Readability -->
+    <div class="absolute inset-0 bg-gradient-to-t from-[#020b07]/95 via-[#051a11]/85 to-[#020b07]/92"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(16,185,129,0.06)_0%,_rgba(2,8,5,0.72)_65%,_rgba(0,0,0,0.94)_100%)]"></div>
 
     <!-- Layer 3: Moving Ambient Industrial Light Sweep -->
     <div class="ambient-light-sweep absolute inset-0"></div>
@@ -81,7 +81,7 @@
     <!-- Premium Terminal Login Card (Width 490px, Desktop Responsive) -->
     <div
       id="login-card"
-      class="w-full max-w-[490px] bg-[#061810]/88 dark:bg-[#05150e]/92 backdrop-blur-2xl border border-emerald-500/25 border-t-emerald-400/40 rounded-2xl p-7 sm:p-9 md:p-10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.92)] anim-terminal-entrance text-white relative"
+      class="w-full max-w-[490px] bg-[#04140c]/94 dark:bg-[#03100a]/96 backdrop-blur-3xl border border-emerald-500/35 border-t-emerald-400/50 rounded-2xl p-7 sm:p-9 md:p-10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.96)] anim-terminal-entrance text-white relative"
     >
       <!-- Top Edge Specular Highlight Line -->
       <div class="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" aria-hidden="true"></div>
@@ -91,10 +91,10 @@
         <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1b5e48] via-[#103e30] to-[#072018] items-center justify-center mb-3.5 shadow-2xl border border-emerald-400/35 p-3 group hover:scale-105 transition-transform">
           <img src="{% static 'img/icons/icon.svg' %}" alt="Kaveri Foods Emblem" class="w-9 h-9 object-contain" width="36" height="36">
         </div>
-        <h1 class="font-display text-[30px] sm:text-[32px] md:text-[34px] font-bold text-white tracking-tight leading-tight">
+        <h1 class="font-display text-[30px] sm:text-[32px] md:text-[34px] font-bold text-white tracking-tight leading-tight drop-shadow-md">
           Sign in to Terminal
         </h1>
-        <p class="text-[15px] sm:text-[16px] text-emerald-100/80 mt-2 leading-relaxed">
+        <p class="text-[15px] sm:text-[16px] text-emerald-100/90 mt-2 leading-relaxed font-medium">
           Enter your authorized operator credentials to access the ERP
         </p>
       </div>
@@ -175,12 +175,12 @@
 
         <!-- Username / Email Field -->
         <div>
-          <label for="id_username" class="block text-[14.5px] sm:text-[15px] font-medium text-emerald-100 mb-2">
+          <label for="id_username" class="block text-[14.5px] sm:text-[15px] font-semibold text-white mb-2 tracking-wide">
             Username or Email
           </label>
           <div class="relative flex items-center">
             <!-- 48px fixed icon wrapper to isolate SVG and guarantee zero text collision -->
-            <div class="absolute inset-y-0 left-0 w-12 flex items-center justify-center pointer-events-none text-emerald-400/70 z-10" aria-hidden="true">
+            <div class="absolute inset-y-0 left-0 w-12 flex items-center justify-center pointer-events-none text-emerald-400/80 z-10" aria-hidden="true">
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
               </svg>
@@ -192,12 +192,12 @@
         <!-- Password Field with Visibility Toggle & Forgot Password Link -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label for="id_password" class="block text-[14.5px] sm:text-[15px] font-medium text-emerald-100">
+            <label for="id_password" class="block text-[14.5px] sm:text-[15px] font-semibold text-white tracking-wide">
               Password
             </label>
             <a
               href="{% url 'accounts:forgot_password' %}"
-              class="text-[14px] sm:text-[14.5px] font-medium text-emerald-300 hover:text-white transition-colors focus:outline-none focus-visible:underline"
+              class="text-[14px] sm:text-[14.5px] font-semibold text-emerald-300 hover:text-white transition-colors focus:outline-none focus-visible:underline"
               tabindex="0"
             >
               Forgot Password?
@@ -293,10 +293,61 @@
 <!-- STYLING & CINEMATIC KEYFRAME ANIMATIONS                                  -->
 <!-- ========================================================================= -->
 <style>
-  /* Login Terminal Card Dimensions (Desktop 490px, within 460-520px specification) */
+  /* Guaranteed Dark Obsidian Canvas for Login Experience */
+  body {
+    background-color: #030d08 !important;
+    color: #ffffff !important;
+  }
+
+  /* Full-bleed blurred background positioning */
+  .cinematic-bg {
+    position: absolute !important;
+    top: -5% !important;
+    left: -5% !important;
+    width: 110% !important;
+    height: 110% !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    filter: blur(12px) brightness(0.38) contrast(1.12) saturate(0.92) !important;
+    -webkit-filter: blur(12px) brightness(0.38) contrast(1.12) saturate(0.92) !important;
+    animation: cinematicZoomDrift 28s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Login Terminal Card Dimensions & High-Contrast Frosted Glass */
   #login-card {
     max-width: 490px !important;
     width: 100% !important;
+    background-color: rgba(6, 24, 16, 0.92) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    border: 1px solid rgba(52, 211, 153, 0.35) !important;
+    border-top: 1px solid rgba(52, 211, 153, 0.55) !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(16, 185, 129, 0.15) !important;
+    color: #ffffff !important;
+  }
+
+  /* Crystal-Clear Text & Headings */
+  #login-card h1 {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7) !important;
+  }
+  #login-card p {
+    color: rgba(209, 250, 229, 0.92) !important;
+  }
+  #login-card label {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+  }
+  #login-card a {
+    color: #6ee7b7 !important;
+  }
+  #login-card a:hover {
+    color: #ffffff !important;
   }
 
   /* Scoped Input Sizing & High-Contrast Typography */
@@ -304,22 +355,39 @@
   #login-card input[type="password"] {
     height: 52px !important;
     font-size: 16px !important;
-    background-color: rgba(4, 18, 12, 0.72) !important;
+    background-color: rgba(3, 15, 10, 0.88) !important;
     color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.22) !important;
+    border: 1px solid rgba(52, 211, 153, 0.35) !important;
     padding-left: 3.125rem !important; /* 50px guarantees comfortable space past 48px icon container */
     padding-right: 3rem !important;
     border-radius: 0.75rem !important;
   }
   #login-card input[type="text"]:focus,
   #login-card input[type="password"]:focus {
-    background-color: rgba(4, 18, 12, 0.92) !important;
+    background-color: rgba(2, 12, 8, 0.98) !important;
     border-color: #34d399 !important;
-    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25) !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.30) !important;
+    outline: none !important;
   }
   #login-card input::placeholder {
-    color: rgba(167, 243, 208, 0.5) !important;
+    color: rgba(167, 243, 208, 0.60) !important;
     font-size: 15.5px !important;
+  }
+
+  /* High-Contrast Interactive Submit Button */
+  #login-card button[type="submit"] {
+    background: linear-gradient(135deg, #1b634c 0%, #114333 50%, #0c3327 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.40) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
+    height: 54px !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.28) !important;
+  }
+  #login-card button[type="submit"]:hover {
+    background: linear-gradient(135deg, #237b5f 0%, #155742 50%, #0f4031 100%) !important;
+    box-shadow: 0 6px 25px rgba(16, 185, 129, 0.42) !important;
   }
 
   /* Smooth Terminal Card Entrance */

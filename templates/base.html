@@ -39,6 +39,9 @@
 
   <!-- Compiled Tailwind CSS with Fallback to Core CSS -->
   <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+  <style>
+    [x-cloak] { display: none !important; }
+  </style>
 
   {% block extra_head %}{% endblock %}
 </head>

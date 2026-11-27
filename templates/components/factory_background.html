@@ -1,77 +1,15 @@
 {% load static %}
-{# Shared Global Factory Video Background Layer with Translucent Overlay & Offline Support #}
-<div id="factory-bg-container" class="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
-  <!-- Static Poster Image Fallback (Always available, instantly rendered) -->
+{# Shared Global Factory Image Background Layer with User-Provided Machinery Image #}
+<div id="factory-bg-container" style="position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; user-select: none;" aria-hidden="true">
+  <!-- User-Specified Factory Machinery Background Image (Warm Amber / Brown Industrial Atmosphere) -->
   <div
-    id="factory-bg-poster"
-    class="absolute inset-0 bg-cover bg-center transition-opacity duration-700 filter brightness-[0.65] dark:brightness-[0.40] contrast-[1.05]"
-    style="background-image: url('{% static 'video/factory_bg_poster.webp' %}');"
+    id="factory-bg-image"
+    style="position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px; background-size: cover; background-position: center 25%; background-repeat: no-repeat; background-image: url('{% static 'img/generated/dashboard_factory_bg.jpg' %}'); filter: brightness(0.70) contrast(1.12) saturate(1.15); -webkit-filter: brightness(0.70) contrast(1.12) saturate(1.15); transform: scale(1.02);"
   ></div>
 
-  <!-- Optimized Continuous Looping Manufacturing Video -->
-  <video
-    id="factory-bg-video"
-    autoplay
-    loop
-    muted
-    playsinline
-    preload="auto"
-    poster="{% static 'video/factory_bg_poster.webp' %}"
-    class="absolute inset-0 w-full h-full object-cover filter brightness-[0.70] dark:brightness-[0.38] contrast-[1.08] transition-opacity duration-700"
-  >
-    <source src="{% static 'video/factory_bg.webm' %}" type="video/webm">
-    <source src="{% static 'video/factory_bg.mp4' %}" type="video/mp4">
-  </video>
+  <!-- Warm Neutral Translucent Scrim (NO Blue Tint - Preserves Natural Factory Tones & Guarantees WCAG Contrast) -->
+  <div class="factory-scrim-layer" style="position: absolute; inset: 0; background: rgba(15, 12, 9, 0.42); backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);"></div>
 
-  <!-- Translucent Readability Scrim / Backdrop Layer (WCAG 2.2 AA Contrast Protection) -->
-  <div class="absolute inset-0 bg-bg/92 dark:bg-[#120f0c]/90 backdrop-blur-[1.5px] transition-colors duration-300"></div>
-
-  <!-- Subtle Ambient Radial Factory Lighting Gradient -->
-  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(22,78,59,0.08)_0%,_transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.06)_0%,_transparent_65%)]"></div>
+  <!-- Subtle Bottom Edge Dark Vignette for Visual Anchoring -->
+  <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(15,12,9,0.20) 0%, transparent 40%, rgba(15,12,9,0.50) 100%);"></div>
 </div>
-
-<script>
-  (function() {
-    var video = document.getElementById('factory-bg-video');
-    if (!video) return;
-
-    // Respect Reduced Motion or Motion: Off Setting
-    function checkMotion() {
-      var motionOff = document.documentElement.getAttribute('data-motion') === 'off' ||
-                      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (motionOff) {
-        video.pause();
-        video.style.display = 'none';
-      } else {
-        video.style.display = 'block';
-        if (!document.hidden && video.paused) {
-          video.play().catch(function() {});
-        }
-      }
-    }
-
-    checkMotion();
-
-    // Pause video when tab/page is hidden to conserve CPU & battery
-    document.addEventListener('visibilitychange', function() {
-      if (document.hidden) {
-        video.pause();
-      } else {
-        checkMotion();
-      }
-    });
-
-    // Listen for custom motion toggle events
-    window.addEventListener('kaveri-motion-changed', checkMotion);
-
-    // Fade-in video smoothly once playing to avoid flash
-    video.addEventListener('playing', function() {
-      video.classList.add('opacity-100');
-    });
-
-    // Fallback if video fails to load or offline without cache
-    video.addEventListener('error', function() {
-      video.style.display = 'none';
-    });
-  })();
-</script>

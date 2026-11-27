@@ -62,8 +62,10 @@
       var splashSeen = sessionStorage.getItem('kaveri-splash-seen');
       var isExplicitSplash = new URLSearchParams(window.location.search).get('splash') === '1';
 
-      if (motionReduced || (splashSeen && !isExplicitSplash)) {
-        // Skip splash on subsequent page visits or when reduced motion is preferred
+      var isLoginPage = window.location.pathname.indexOf('/accounts/login') !== -1;
+
+      if (isLoginPage || motionReduced || (splashSeen && !isExplicitSplash)) {
+        // Skip splash on login page, subsequent page visits, or when reduced motion is preferred
         splashEl.style.display = 'none';
         return;
       }

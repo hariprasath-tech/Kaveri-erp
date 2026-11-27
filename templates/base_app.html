@@ -9,7 +9,13 @@
 <div
   x-data="{
     sidebarOpen: false,
-    desktopCollapsed: false,
+    desktopCollapsed: localStorage.getItem('kaveri_sidebar_collapsed') === 'true',
+    toggleDesktop() {
+      this.desktopCollapsed = !this.desktopCollapsed;
+      try {
+        localStorage.setItem('kaveri_sidebar_collapsed', this.desktopCollapsed);
+      } catch (e) {}
+    },
     operationsOpen: true,
     commerceOpen: true,
     financeOpen: true,
@@ -53,9 +59,8 @@
 
   <!-- Desktop Sticky Sidebar -->
   <aside
-    class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-line lg:bg-surface z-30 flex-shrink-0 w-64 min-w-[16rem]"
-    style="width: 16rem; min-width: 16rem;"
-    :style="desktopCollapsed ? 'width: 5rem !important; min-width: 5rem !important;' : 'width: 16rem !important; min-width: 16rem !important;'"
+    class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-line lg:bg-surface z-30 flex-shrink-0 transition-all duration-200 overflow-hidden"
+    :class="desktopCollapsed ? 'w-20 min-w-[5rem] max-w-[5rem]' : 'w-64 min-w-[16rem] max-w-[16rem]'"
     aria-label="Desktop Navigation"
   >
     {% include "components/sidebar.html" with is_mobile=False %}
