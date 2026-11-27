@@ -1,8 +1,8 @@
 {% load static %}
-{# Kaveri Foods ERP - Enterprise 14-Module Sidebar Navigation Component #}
-{# Props: is_mobile (bool), active_nav (str:
-dashboard|masters|imports|inventory|procurement|production|qc|sales|orders|dispatch|finance|gst|ledger|audit|reports|settings|health)
-#}
+{% comment %}
+Kaveri Foods ERP - Enterprise 14-Module Sidebar Navigation Component
+Props: is_mobile (bool), active_nav (str: dashboard|masters|imports|inventory|procurement|production|qc|sales|orders|dispatch|finance|gst|ledger|audit|reports|settings|health)
+{% endcomment %}
 
 <div class="h-full flex flex-col justify-between overflow-y-auto overflow-x-hidden">
   <div class="flex-1 flex flex-col">
@@ -274,7 +274,6 @@ dashboard|masters|imports|inventory|procurement|production|qc|sales|orders|dispa
           </a>
         </div>
       </div>
-  </div>
 
   <!-- 4. Finance & Statutory Group -->
   <div class="space-y-1">
@@ -370,14 +369,10 @@ dashboard|masters|imports|inventory|procurement|production|qc|sales|orders|dispa
             {% if active_nav == 'reports' %}
             <span class="w-1.5 h-1.5 rounded-full bg-[#ea580c]"></span>
             {% endif %}
+            <span class="text-[11px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase B7</span>
           </a>
         </div>
-        <span
-          class="text-[11px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">Phase
-          B7</span>
       </div>
-    </div>
-  </div>
 
   <!-- 5. System Administration & Diagnostics Group -->
   <div class="space-y-1">
